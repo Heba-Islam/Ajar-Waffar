@@ -1,0 +1,37 @@
+﻿using Ajar_Waffer.Domain.Entities.IdentityModule;
+using Ajar_Waffer.Persistence.Data.Configurations;
+using Domain.Entities;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection.Emit;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Ajar_Waffer.Persistence.Data.DbContexts
+{
+    public class Ajar_WafferDbContext : IdentityDbContext<ApplicationUser>
+    {
+        public Ajar_WafferDbContext(DbContextOptions<Ajar_WafferDbContext> options) : base(options)
+        {
+        }
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            base.OnModelCreating(builder);
+            // Configure the relationship between ApplicationUser and Address
+            builder.ApplyConfigurationsFromAssembly(typeof(AssemblyFile).Assembly);
+            builder.Entity<ApplicationUser>()
+                .HasOne(a => a.Address)
+                .WithOne(ad => ad.User)
+                .HasForeignKey<Address>(ad => ad.UserId);
+            builder.Entity<ApplicationUser>().ToTable("Users");
+
+            builder.Entity<ApplicationUser>().Ignore(u => u.FullName);
+        }
+
+        public DbSet<OtpCode> OtpCodes { get; set; }
+
+    }
+}

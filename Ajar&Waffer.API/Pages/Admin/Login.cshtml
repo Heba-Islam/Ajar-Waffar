@@ -1,0 +1,85 @@
+﻿@page
+@model Ajar_Waffer.API.Pages.Admin.LoginModel
+@{
+    ViewData["Title"] = "تسجيل الدخول";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Login — Ajar & Wafar</title>
+    <link rel="stylesheet" href="~/css/admin/admin.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin/login.css" asp-append-version="true" />
+</head>
+<body class="login-body">
+
+    <div class="login-wrapper">
+        <div class="login-card">
+
+            <!-- Logo -->
+            <div class="login-logo">
+                <div class="login-logo-icon">AW</div>
+                <h1>Ajar &amp; Wafar</h1>
+                <p data-ar="لوحة تحكم الإدارة" data-en="Admin Panel">لوحة تحكم الإدارة</p>
+            </div>
+
+            <!-- Error -->
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="login-error">
+                    ⚠️ @Model.ErrorMessage
+                </div>
+            }
+
+            <!-- Form -->
+            <form method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="login-field">
+                    <label data-ar="البريد الإلكتروني" data-en="Email">البريد الإلكتروني</label>
+                    <input type="email"
+                           asp-for="Input.Email"
+                           placeholder="admin@ajarwafar.com"
+                           autocomplete="email" />
+                    <span asp-validation-for="Input.Email" class="login-field-error"></span>
+                </div>
+
+                <div class="login-field">
+                    <label data-ar="كلمة المرور" data-en="Password">كلمة المرور</label>
+                    <div class="login-input-row">
+                        <input type="password"
+                               asp-for="Input.Password"
+                               id="passwordInput"
+                               placeholder="••••••••"
+                               autocomplete="current-password" />
+                        <button type="button" onclick="togglePass()">👁</button>
+                    </div>
+                    <span asp-validation-for="Input.Password" class="login-field-error"></span>
+                </div>
+
+                <button type="submit" class="login-btn">
+                    <span data-ar="دخول" data-en="Login">دخول</span>
+                </button>
+            </form>
+
+            <!-- Lang Toggle -->
+            <div class="login-lang">
+                <button class="lang-btn active" id="btn-ar" onclick="setLang('ar')">AR</button>
+                <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="~/js/admin/admin.js" asp-append-version="true"></script>
+    <script>
+        function togglePass() {
+            const input = document.getElementById('passwordInput');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+    </script>
+</body>
+</html>

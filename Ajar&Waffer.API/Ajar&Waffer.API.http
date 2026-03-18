@@ -1,0 +1,6 @@
+@Ajar_Waffer.API_HostAddress = http://localhost:5011
+
+GET {{Ajar_Waffer.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

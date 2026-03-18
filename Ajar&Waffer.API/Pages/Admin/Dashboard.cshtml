@@ -1,0 +1,72 @@
+﻿@page
+@model Ajar_Waffer.API.Pages.Admin.DashboardModel
+@{
+    ViewData["Title"] = "الإحصائيات";
+    ViewData["ActivePage"] = "Dashboard";
+    Layout = "/Pages/Admin/Shared/_AdminLayout.cshtml";
+}
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label" data-ar="إجمالي المستخدمين" data-en="Total Users">إجمالي المستخدمين</div>
+        <div class="stat-value">@Model.TotalUsers.ToString("N0")</div>
+        <div class="stat-change stat-up">+@Model.ActiveUsers نشط</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label" data-ar="المستخدمين النشطين" data-en="Active Users">المستخدمين النشطين</div>
+        <div class="stat-value">@Model.ActiveUsers.ToString("N0")</div>
+        <div class="stat-change stat-down">@Model.InactiveUsers موقوف</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label" data-ar="الإيميل المفعّل" data-en="Verified Emails">الإيميل المفعّل</div>
+        <div class="stat-value">@Model.VerifiedUsers.ToString("N0")</div>
+        <div class="stat-change stat-up">من @Model.TotalUsers</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label" data-ar="المنتجات النشطة" data-en="Active Products">المنتجات النشطة</div>
+        <div class="stat-value">@Model.ActiveProducts.ToString("N0")</div>
+        <div class="stat-change stat-up" data-ar="قريباً" data-en="Coming soon">قريباً</div>
+    </div>
+</div>
+
+<!-- Recent Users -->
+<div class="section-title" data-ar="أحدث المستخدمين" data-en="Recent Users">أحدث المستخدمين</div>
+
+<div class="table-wrap">
+    <div class="th-row" style="grid-template-columns: 2fr 1.5fr 1fr 1fr;">
+        <span data-ar="المستخدم" data-en="User">المستخدم</span>
+        <span data-ar="البريد" data-en="Email">البريد</span>
+        <span data-ar="تاريخ التسجيل" data-en="Joined">تاريخ التسجيل</span>
+        <span data-ar="الحالة" data-en="Status">الحالة</span>
+    </div>
+
+    @foreach (var user in Model.RecentUsers)
+    {
+        var initials = user.FirstName[0].ToString() + user.LastName[0].ToString();
+        var avColors = new[] { "av-blue", "av-green", "av-amber", "av-pink" };
+        var avColor = avColors[Math.Abs(user.Email!.GetHashCode()) % avColors.Length];
+
+        <div class="td-row" style="grid-template-columns: 2fr 1.5fr 1fr 1fr;">
+            <div style="display:flex;align-items:center;gap:10px;">
+                @if (!string.IsNullOrEmpty(user.ImageUrl))
+                {
+                    <img src="@user.ImageUrl" style="width:28px;height:28px;border-radius:50%;object-fit:cover;" />
+                }
+                else
+                {
+                    <div class="u-av @avColor">@initials</div>
+                }
+                <span>@user.FirstName @user.LastName</span>
+            </div>
+            <span class="td-email">@user.Email</span>
+            <span class="td-email">@user.CreatedAt.ToString("dd/MM/yyyy")</span>
+            <span class="pill @(user.IsActive ? "pill-on" : "pill-off")">
+                <span data-ar="@(user.IsActive ? "نشط" : "موقوف")"
+                      data-en="@(user.IsActive ? "Active" : "Inactive")">
+                    @(user.IsActive ? "نشط" : "موقوف")
+                </span>
+            </span>
+        </div>
+    }
+</div>
