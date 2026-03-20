@@ -1,0 +1,79 @@
+﻿@page
+@{
+    ViewData["Title"] = "الإشعارات";
+    ViewData["ActivePage"] = "Notifications";
+    Layout = "/Pages/Admin/Shared/_AdminLayout.cshtml";
+}
+
+<div style="display:grid;grid-template-columns:1fr 1.2fr;gap:16px;">
+
+    <!-- Left — Send New Notification -->
+    <div class="table-wrap" style="padding:0;overflow:hidden;">
+        <div style="padding:16px 20px;border-bottom:0.5px solid var(--border);">
+            <div class="section-title" style="margin:0;"
+                 data-ar="إرسال إشعار جديد" data-en="Send New Notification">
+                إرسال إشعار جديد
+            </div>
+        </div>
+        <div style="padding:20px;">
+            <form>
+                <!-- To -->
+                <div style="margin-bottom:16px;">
+                    <label style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:6px;"
+                           data-ar="إرسال إلى" data-en="Send To">إرسال إلى</label>
+                    <select style="width:100%;padding:9px 12px;border-radius:8px;
+                                   border:0.5px solid var(--border);background:var(--bg-surface);
+                                   color:var(--text-primary);font-size:13px;outline:none;">
+                        <option data-ar="كل المستخدمين" data-en="All Users">كل المستخدمين</option>
+                    </select>
+                </div>
+
+                <!-- Title -->
+                <div style="margin-bottom:16px;">
+                    <label style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:6px;"
+                           data-ar="عنوان الإشعار" data-en="Title">عنوان الإشعار</label>
+                    <input type="text"
+                           placeholder="عنوان الإشعار..."
+                           style="width:100%;padding:9px 12px;border-radius:8px;
+                                  border:0.5px solid var(--border);background:var(--bg-surface);
+                                  color:var(--text-primary);font-size:13px;outline:none;" />
+                </div>
+
+                <!-- Message -->
+                <div style="margin-bottom:20px;">
+                    <label style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:6px;"
+                           data-ar="نص الإشعار" data-en="Message">نص الإشعار</label>
+                    <textarea rows="4"
+                              placeholder="اكتب نص الإشعار هنا..."
+                              style="width:100%;padding:9px 12px;border-radius:8px;
+                                     border:0.5px solid var(--border);background:var(--bg-surface);
+                                     color:var(--text-primary);font-size:13px;outline:none;
+                                     resize:vertical;font-family:inherit;"></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary" style="width:100%;">
+                    <span data-ar="إرسال الإشعار" data-en="Send Notification">إرسال الإشعار</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Right — Recent Notifications -->
+    <div class="table-wrap" style="padding:0;overflow:hidden;">
+        <div style="padding:16px 20px;border-bottom:0.5px solid var(--border);">
+            <div class="section-title" style="margin:0;"
+                 data-ar="آخر الإشعارات المرسلة" data-en="Recent Notifications">
+                آخر الإشعارات المرسلة
+            </div>
+        </div>
+
+        <div style="padding:60px;text-align:center;">
+            <div style="font-size:32px;margin-bottom:12px;">🔔</div>
+            <div style="font-size:14px;color:var(--text-primary);margin-bottom:6px;"
+                 data-ar="لا يوجد إشعارات مرسلة بعد" data-en="No notifications sent yet">
+                لا يوجد إشعارات مرسلة بعد
+            </div>
+        </div>
+    </div>
+
+</div>

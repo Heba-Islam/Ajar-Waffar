@@ -1,0 +1,55 @@
+﻿@page
+@{
+    ViewData["Title"] = "الشات";
+    ViewData["ActivePage"] = "Chat";
+    Layout = "/Pages/Admin/Shared/_AdminLayout.cshtml";
+}
+
+<div style="display:grid;grid-template-columns:280px 1fr;gap:0;height:calc(100vh - 130px);
+            border-radius:10px;overflow:hidden;border:0.5px solid var(--border);">
+
+    <!-- Left — Conversations List -->
+    <div style="background:var(--bg-surface);border-left:0.5px solid var(--border);
+                display:flex;flex-direction:column;">
+
+        <!-- Search -->
+        <div style="padding:12px;border-bottom:0.5px solid var(--border);">
+            <input type="text"
+                   placeholder="بحث في المحادثات..."
+                   style="width:100%;padding:8px 12px;border-radius:8px;
+                          border:0.5px solid var(--border);background:var(--bg-base);
+                          color:var(--text-primary);font-size:12px;outline:none;" />
+        </div>
+
+        <!-- Empty State -->
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;
+                    justify-content:center;padding:30px;text-align:center;">
+            <div style="font-size:28px;margin-bottom:10px;">💬</div>
+            <div style="font-size:13px;color:var(--text-primary);margin-bottom:4px;"
+                 data-ar="لا يوجد محادثات" data-en="No conversations">
+                لا يوجد محادثات
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);"
+                 data-ar="ستظهر هنا بعد ربط الـ Chat module"
+                 data-en="Will appear after connecting Chat module">
+                ستظهر هنا بعد ربط الـ Chat module
+            </div>
+        </div>
+    </div>
+
+    <!-- Right — Chat Window -->
+    <div style="background:var(--bg-base);display:flex;flex-direction:column;
+                align-items:center;justify-content:center;">
+        <div style="font-size:40px;margin-bottom:16px;">💬</div>
+        <div style="font-size:15px;font-weight:500;color:var(--text-primary);margin-bottom:8px;"
+             data-ar="اختر محادثة" data-en="Select a conversation">
+            اختر محادثة
+        </div>
+        <div style="font-size:13px;color:var(--text-muted);"
+             data-ar="اختر محادثة من القائمة لعرضها"
+             data-en="Select a conversation from the list to view it">
+            اختر محادثة من القائمة لعرضها
+        </div>
+    </div>
+
+</div>

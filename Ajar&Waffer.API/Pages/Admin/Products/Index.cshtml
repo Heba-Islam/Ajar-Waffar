@@ -1,0 +1,58 @@
+﻿@page
+@{
+    ViewData["Title"] = "المنتجات";
+    ViewData["ActivePage"] = "Products";
+    Layout = "/Pages/Admin/Shared/_AdminLayout.cshtml";
+}
+
+<!-- Header -->
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+    <div class="page-tabs">
+        <button class="page-tab active">
+            <span data-ar="الكل" data-en="All">الكل</span>
+            <span style="font-size:11px;opacity:0.6">(0)</span>
+        </button>
+        <button class="page-tab">
+            <span data-ar="نشط" data-en="Active">نشط</span>
+        </button>
+        <button class="page-tab">
+            <span data-ar="موقوف" data-en="Inactive">موقوف</span>
+        </button>
+    </div>
+    <form style="display:flex;gap:8px;">
+        <input type="text" placeholder="بحث عن منتج..."
+               style="padding:7px 12px;border-radius:8px;border:0.5px solid var(--border);
+                      background:var(--bg-surface);color:var(--text-primary);
+                      font-size:13px;width:220px;outline:none;" />
+        <button type="submit" class="btn-primary">
+            <span data-ar="بحث" data-en="Search">بحث</span>
+        </button>
+    </form>
+</div>
+
+<!-- Table -->
+<div class="table-wrap">
+    <div class="th-row" style="grid-template-columns:60px 2fr 1.5fr 1fr 1fr 1fr 1fr;">
+        <span></span>
+        <span data-ar="المنتج" data-en="Product">المنتج</span>
+        <span data-ar="صاحب المنتج" data-en="Owner">صاحب المنتج</span>
+        <span data-ar="السعر" data-en="Price">السعر</span>
+        <span data-ar="تاريخ الإضافة" data-en="Added">تاريخ الإضافة</span>
+        <span data-ar="الحالة" data-en="Status">الحالة</span>
+        <span data-ar="إجراءات" data-en="Actions">إجراءات</span>
+    </div>
+
+    <!-- Empty State -->
+    <div style="padding:60px;text-align:center;">
+        <div style="font-size:32px;margin-bottom:12px;">📦</div>
+        <div style="font-size:14px;color:var(--text-primary);margin-bottom:6px;"
+             data-ar="لا يوجد منتجات بعد" data-en="No products yet">
+            لا يوجد منتجات بعد
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);"
+             data-ar="ستظهر المنتجات هنا بعد ربط الـ Products module"
+             data-en="Products will appear here after connecting the Products module">
+            ستظهر المنتجات هنا بعد ربط الـ Products module
+        </div>
+    </div>
+</div>
