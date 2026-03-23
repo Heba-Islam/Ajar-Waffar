@@ -1,4 +1,6 @@
 ﻿using Ajar_Waffer.Domain.Entities.IdentityModule;
+using Ajar_Waffer.Domain.Entities.ItemModule;
+using Ajar_Waffer.Domain.Entities.ReviewModule;
 using Ajar_Waffer.Persistence.Data.Configurations;
 using Domain.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -6,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Reflection.Emit;
 using System.Text;
 using System.Threading.Tasks;
@@ -20,7 +23,10 @@ namespace Ajar_Waffer.Persistence.Data.DbContexts
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+
+            #region User - Address Configuration
             // Configure the relationship between ApplicationUser and Address
+
             builder.ApplyConfigurationsFromAssembly(typeof(AssemblyFile).Assembly);
             builder.Entity<ApplicationUser>()
                 .HasOne(a => a.Address)
@@ -28,10 +34,17 @@ namespace Ajar_Waffer.Persistence.Data.DbContexts
                 .HasForeignKey<Address>(ad => ad.UserId);
             builder.Entity<ApplicationUser>().ToTable("Users");
 
-            builder.Entity<ApplicationUser>().Ignore(u => u.FullName);
+            builder.Entity<ApplicationUser>().Ignore(u => u.FullName); 
+            #endregion
+
+            builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+
         }
 
         public DbSet<OtpCode> OtpCodes { get; set; }
+        public DbSet<Item> Items { get; set; }
+        public DbSet<Category> Categories { get; set; }
+        public DbSet<Review> Reviews { get; set; }
 
     }
 }

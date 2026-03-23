@@ -39,11 +39,14 @@ namespace Ajar_Waffer.API
             {
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
             });
+
             builder.Services.AddScoped<IDataIntializer, IdentityDataInitializer>();
+
             builder.Services.Configure<ApiBehaviorOptions>(options =>
             {
                 options.InvalidModelStateResponseFactory = ApiResponseFactory.GenerateApiValidationResponse;
             });
+
             builder.Services.AddDataProtection();
             builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
             {
