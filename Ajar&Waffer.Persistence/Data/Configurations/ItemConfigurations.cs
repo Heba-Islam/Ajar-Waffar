@@ -25,7 +25,10 @@ namespace Ajar_Waffer.Persistence.Data.Configurations
                 .HasPrecision(18, 2);
 
             builder.Property(i => i.Insurance)
-                .HasPrecision(18, 2);
+                   .HasPrecision(18, 2);
+
+            builder.Property(i => i.AverageRate)
+                   .HasPrecision(3, 2);
 
             builder.Property(i => i.Condition)
                 .HasConversion<string>(); 

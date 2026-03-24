@@ -19,6 +19,7 @@ namespace Ajar_Waffer.Domain.Entities.ItemModule
         public decimal Insurance { get; set; }
         public bool IsAvailable { get; set; } = true;
         public ItemCondition Condition { get; set; } = default!;
+        public decimal AverageRate { get; set; } = 0;
 
         public string RentUnit { get; set; } = default!;
 
