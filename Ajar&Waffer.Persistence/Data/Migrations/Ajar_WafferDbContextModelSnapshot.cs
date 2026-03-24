@@ -458,7 +458,7 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                     b.HasOne("Ajar_Waffer.Domain.Entities.IdentityModule.ApplicationUser", "Author")
                         .WithMany()
                         .HasForeignKey("AuthorId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Ajar_Waffer.Domain.Entities.ItemModule.Item", "Item")

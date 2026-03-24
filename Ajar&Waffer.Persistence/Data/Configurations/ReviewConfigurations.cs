@@ -25,7 +25,7 @@ namespace Ajar_Waffer.Persistence.Data.Configurations
             builder.HasOne(r => r.Author)
                 .WithMany()
                 .HasForeignKey(r => r.AuthorId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(r => r.Item)
                 .WithMany(i => i.Reviews)

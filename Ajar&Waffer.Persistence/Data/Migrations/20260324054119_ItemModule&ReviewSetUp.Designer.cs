@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Ajar_Waffer.Persistence.Data.Migrations
 {
     [DbContext(typeof(Ajar_WafferDbContext))]
-    [Migration("20260323045616_addedItemModule")]
-    partial class addedItemModule
+    [Migration("20260324054119_ItemModule&ReviewSetUp")]
+    partial class ItemModuleReviewSetUp
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -169,6 +169,10 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("AverageRate")
+                        .HasPrecision(3, 2)
+                        .HasColumnType("decimal(3,2)");
 
                     b.Property<int>("CategoryId")
                         .HasColumnType("int");
@@ -457,7 +461,7 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                     b.HasOne("Ajar_Waffer.Domain.Entities.IdentityModule.ApplicationUser", "Author")
                         .WithMany()
                         .HasForeignKey("AuthorId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Ajar_Waffer.Domain.Entities.ItemModule.Item", "Item")

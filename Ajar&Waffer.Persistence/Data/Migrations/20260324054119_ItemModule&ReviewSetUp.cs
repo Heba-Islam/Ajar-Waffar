@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Ajar_Waffer.Persistence.Data.Migrations
 {
     /// <inheritdoc />
-    public partial class addedItemModule : Migration
+    public partial class ItemModuleReviewSetUp : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -36,6 +36,7 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                     Insurance = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
                     IsAvailable = table.Column<bool>(type: "bit", nullable: false),
                     Condition = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    AverageRate = table.Column<decimal>(type: "decimal(3,2)", precision: 3, scale: 2, nullable: false),
                     RentUnit = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     ImageUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ImagePublicId = table.Column<string>(type: "nvarchar(max)", nullable: true),
@@ -86,7 +87,7 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                         column: x => x.AuthorId,
                         principalTable: "Users",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateIndex(
