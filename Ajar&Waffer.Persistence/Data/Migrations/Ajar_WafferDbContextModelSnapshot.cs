@@ -183,12 +183,6 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
-                    b.Property<string>("ImagePublicId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ImageUrl")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<decimal>("Insurance")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
@@ -220,6 +214,32 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                     b.HasIndex("OwnerId");
 
                     b.ToTable("Items");
+                });
+
+            modelBuilder.Entity("Ajar_Waffer.Domain.Entities.ItemModule.ItemImage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PublicId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ItemId");
+
+                    b.ToTable("ItemImage");
                 });
 
             modelBuilder.Entity("Ajar_Waffer.Domain.Entities.ReviewModule.Review", b =>
@@ -437,7 +457,7 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
             modelBuilder.Entity("Ajar_Waffer.Domain.Entities.ItemModule.Item", b =>
                 {
                     b.HasOne("Ajar_Waffer.Domain.Entities.ItemModule.Category", "Category")
-                        .WithMany()
+                        .WithMany("Items")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -451,6 +471,17 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                     b.Navigation("Category");
 
                     b.Navigation("Owner");
+                });
+
+            modelBuilder.Entity("Ajar_Waffer.Domain.Entities.ItemModule.ItemImage", b =>
+                {
+                    b.HasOne("Ajar_Waffer.Domain.Entities.ItemModule.Item", "Item")
+                        .WithMany("Images")
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Item");
                 });
 
             modelBuilder.Entity("Ajar_Waffer.Domain.Entities.ReviewModule.Review", b =>
@@ -528,8 +559,15 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                     b.Navigation("Address");
                 });
 
+            modelBuilder.Entity("Ajar_Waffer.Domain.Entities.ItemModule.Category", b =>
+                {
+                    b.Navigation("Items");
+                });
+
             modelBuilder.Entity("Ajar_Waffer.Domain.Entities.ItemModule.Item", b =>
                 {
+                    b.Navigation("Images");
+
                     b.Navigation("Reviews");
                 });
 #pragma warning restore 612, 618

@@ -41,6 +41,7 @@ namespace Ajar_Waffer.API
             });
 
             builder.Services.AddScoped<IDataIntializer, IdentityDataInitializer>();
+            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
             builder.Services.Configure<ApiBehaviorOptions>(options =>
             {

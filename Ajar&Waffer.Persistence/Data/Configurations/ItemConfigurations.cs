@@ -44,7 +44,7 @@ namespace Ajar_Waffer.Persistence.Data.Configurations
 
             //1 Item belongs to 1 category, 1 Category can have multiple Items
             builder.HasOne(i => i.Category)
-                .WithMany()
+                .WithMany(c=> c.Items)
                 .HasForeignKey(i => i.CategoryId)
                 .OnDelete(DeleteBehavior.Restrict);
         }

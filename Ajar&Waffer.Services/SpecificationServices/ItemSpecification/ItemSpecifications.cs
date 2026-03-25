@@ -22,10 +22,12 @@ namespace Ajar_Waffer.Services.SpecificationServices.ItemSpecification
         {
             AddInclude(i => i.Category);
             AddInclude(i => i.Owner);
+            AddInclude(i => i.Owner.Address!);
+            AddInclude(i => i.Images);
 
             // Sorting
 
-            switch(p.Sort)
+            switch (p.Sort)
             {
                 case ItemSortingOptions.PriceAsc:
                     AddOrderBy(i => i.Price);
@@ -59,6 +61,9 @@ namespace Ajar_Waffer.Services.SpecificationServices.ItemSpecification
             AddInclude(i => i.Category);
             AddInclude(i => i.Owner);
             AddInclude(i => i.Reviews);
+            AddInclude(i => i.Owner.Address!);
+            AddInclude(i => i.Images);
+
         }
     }
 }

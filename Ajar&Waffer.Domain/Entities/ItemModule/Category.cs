@@ -6,9 +6,10 @@ using System.Threading.Tasks;
 
 namespace Ajar_Waffer.Domain.Entities.ItemModule
 {
-    public class Category
+    public class Category:BaseEntity<int>
     {
-        public int Id { get; set; }
         public string Name { get; set; } = default!;
+        public ICollection<Item> Items { get; set; } = [];
+
     }
 }

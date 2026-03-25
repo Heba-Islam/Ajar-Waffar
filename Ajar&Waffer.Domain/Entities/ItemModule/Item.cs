@@ -23,8 +23,7 @@ namespace Ajar_Waffer.Domain.Entities.ItemModule
 
         public string RentUnit { get; set; } = default!;
 
-        public string? ImageUrl { get; set; }
-        public string? ImagePublicId { get; set; }
+        public ICollection<ItemImage> Images { get; set; } = [];
 
         #region Navigation Properties
         public string OwnerId { get; set; } = default!;
