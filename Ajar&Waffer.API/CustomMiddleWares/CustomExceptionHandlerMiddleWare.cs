@@ -61,12 +61,12 @@ namespace Ajar_Waffer.API.CustomMiddleWares
                         "",
                         "EndPoint Not Found")
                 },
-                "حدث خطأ غير متوقع",
-                "Unexpected server error",
-                500
+                    statusCode: 404,
+                    messageAr: "المسار المطلوب غير موجود",
+                    messageEn: "Endpoint not found"
                 );
 
-                httpContext.Response.StatusCode = 500;
+                httpContext.Response.StatusCode = 404;
                 httpContext.Response.ContentType = "application/json";
 
                 await httpContext.Response.WriteAsync(

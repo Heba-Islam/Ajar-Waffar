@@ -1,4 +1,5 @@
 ﻿
+using Ajar_Waffer.Domain.Entities.ChatModule;
 using Microsoft.AspNetCore.Identity;
 using System;
 using System.Collections.Generic;
@@ -22,6 +23,17 @@ namespace Ajar_Waffer.Domain.Entities.IdentityModule
 
         public string? ImageUrl { get ; set; }
         public string? ImagePublicId { get; set; }
-        
+
+        #region ExternalLogin
+        public ICollection<ExternalLogin> ExternalLogins { get; set; } = new List<ExternalLogin>();
+        #endregion
+
+        #region Chat
+        public ICollection<Message> SentMessages { get; set; } = new List<Message>();
+        public ICollection<Message> ReceivedMessages { get; set; } = new List<Message>();
+        public ICollection<UserLocation> Locations { get; set; } = new List<UserLocation>();
+
+        #endregion
+
     }
 }

@@ -1,4 +1,5 @@
-﻿using Ajar_Waffer.Domain.Entities.IdentityModule;
+﻿using Ajar_Waffer.Domain.Entities.ChatModule;
+using Ajar_Waffer.Domain.Entities.IdentityModule;
 using Ajar_Waffer.Persistence.Data.Configurations;
 using Domain.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -32,6 +33,8 @@ namespace Ajar_Waffer.Persistence.Data.DbContexts
         }
 
         public DbSet<OtpCode> OtpCodes { get; set; }
+        public DbSet<Message> Messages { get; set; }
+        public DbSet<UserLocation> UserLocations { get; set; }
 
     }
 }
