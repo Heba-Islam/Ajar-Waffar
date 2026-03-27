@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Ajar_Waffer.Domain.Entities.ItemModule
 {
-    public class ItemImage : BaseEntity<int>
+    public class ItemImages : BaseEntity<int>
     {
         public string Url { get; set; } = default!;
         public string PublicId { get; set; } = default!;

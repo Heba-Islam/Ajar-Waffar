@@ -9,14 +9,14 @@ using System.Threading.Tasks;
 
 namespace Ajar_Waffer.Persistence.Data.Configurations
 {
-    public class ItemImageConfiguration : IEntityTypeConfiguration<ItemImage>
+    public class ItemImagesConfiguration : IEntityTypeConfiguration<ItemImages>
     {
-        public void Configure(EntityTypeBuilder<ItemImage> builder)
+        public void Configure(EntityTypeBuilder<ItemImages> builder)
         {
             builder.HasOne(i => i.Item)
-       .WithMany(i => i.Images)
-       .HasForeignKey(i => i.ItemId)
-       .OnDelete(DeleteBehavior.Cascade); // delete item → delete all its images
+           .WithMany(i => i.Images )
+           .HasForeignKey(i => i.ItemId)
+           .OnDelete(DeleteBehavior.Cascade); 
         }
     }
 }

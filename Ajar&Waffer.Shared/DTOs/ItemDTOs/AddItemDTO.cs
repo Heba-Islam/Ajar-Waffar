@@ -14,9 +14,10 @@ namespace Ajar_Waffer.Shared.DTOs.ItemDTOs
        decimal Insurance,
        string Condition,
        string RentUnit,
-       int CategoryId,
+       string CategoryName,
        IEnumerable<IFormFile>? Images,
-       string? City
+       string? City,
+        bool IsAvailable
 
     );
 }

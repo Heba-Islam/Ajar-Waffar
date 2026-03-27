@@ -10,6 +10,7 @@ using Ajar_Waffer.Persistence.Repositories;
 using Ajar_Waffer.Services;
 using Ajar_Waffer.ServicesAbstraction;
 using Domain.Interfaces;
+using ECommerce.Services.MappingProfiles;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -17,6 +18,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using StackExchange.Redis;
 using System;
 using System.Text;
 
@@ -40,8 +42,17 @@ namespace Ajar_Waffer.API
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
             });
 
-            builder.Services.AddScoped<IDataIntializer, IdentityDataInitializer>();
+            builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
+            {
+                return ConnectionMultiplexer.Connect(builder.Configuration.GetConnectionString("RedisConnection")!);
+            });
+
+            builder.Services.AddAutoMapper(typeof(ServiceAssemblyReference).Assembly);
+
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+            builder.Services.AddScoped<IItemService, ItemService>();
+            builder.Services.AddScoped<ICacheRepository, CacheRepository>();
+            builder.Services.AddScoped<ICacheService, CacheService>();
 
             builder.Services.Configure<ApiBehaviorOptions>(options =>
             {
@@ -95,6 +106,8 @@ namespace Ajar_Waffer.API
             builder.Services.AddAuthorization();
             builder.Services.AddRazorPages();
 
+            builder.Services.AddScoped<IDataIntializer, DataInitializer>();
+
 
 
             builder.Services.AddCors(options =>
@@ -113,11 +126,11 @@ namespace Ajar_Waffer.API
             await app.SeedDataAsync();
 
             // Configure the HTTP request pipeline.
-            if (app.Environment.IsDevelopment())
-            {
+            //if (app.Environment.IsDevelopment())
+           // {
                 app.UseSwagger();
                 app.UseSwaggerUI();
-            }
+           // }
             app.UseMiddleware<CustomExceptionHandlerMiddleWare>();
             app.UseStaticFiles();
             app.UseHttpsRedirection();

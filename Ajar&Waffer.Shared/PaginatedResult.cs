@@ -6,13 +6,19 @@ using System.Threading.Tasks;
 
 namespace Ajar_Waffer.Shared
 {
-    public record PaginatedResult<T>(
-     int PageIndex,
-     int PageSize,
-     int TotalCount,
-     IEnumerable<T> Data
-     )
+    public class PaginatedResult<T>
     {
-        public int TotalPages => (int)Math.Ceiling((double)TotalCount / PageSize);
-    };
+        public PaginatedResult(int pageIndex, int pageSize, int count, IEnumerable<T> data)
+        {
+            PageIndex = pageIndex;
+            PageSize = pageSize;
+            Count = count;
+            Data = data;
+        }
+
+        public int PageIndex { get; set; }
+        public int PageSize { get; set; }
+        public int Count { get; set; }
+        public IEnumerable<T> Data { get; set; }
+    }
 }

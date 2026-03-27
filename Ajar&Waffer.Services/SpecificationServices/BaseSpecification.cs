@@ -26,6 +26,7 @@ namespace Ajar_Waffer.Services.SpecificationServices
 
         protected void AddInclude(Expression<Func<T, object>> include)
             => Includes.Add(include);
+
         #endregion
 
         #region Sorting 

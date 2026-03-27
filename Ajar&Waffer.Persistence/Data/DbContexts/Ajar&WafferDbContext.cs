@@ -34,9 +34,10 @@ namespace Ajar_Waffer.Persistence.Data.DbContexts
                 .HasForeignKey<Address>(ad => ad.UserId);
             builder.Entity<ApplicationUser>().ToTable("Users");
 
-            builder.Entity<ApplicationUser>().Ignore(u => u.FullName); 
+            builder.Entity<ApplicationUser>().Ignore(u => u.FullName);
             #endregion
-
+            builder.Entity<ItemImages>()
+            .ToTable("ItemImages");
             builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
         }
@@ -45,6 +46,8 @@ namespace Ajar_Waffer.Persistence.Data.DbContexts
         public DbSet<Item> Items { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<Review> Reviews { get; set; }
+
+        public DbSet<ItemImages> ItemImages { get; set; }
 
     }
 }

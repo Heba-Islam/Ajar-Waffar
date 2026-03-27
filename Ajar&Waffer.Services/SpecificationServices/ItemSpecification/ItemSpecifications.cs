@@ -22,7 +22,6 @@ namespace Ajar_Waffer.Services.SpecificationServices.ItemSpecification
         {
             AddInclude(i => i.Category);
             AddInclude(i => i.Owner);
-            AddInclude(i => i.Owner.Address!);
             AddInclude(i => i.Images);
 
             // Sorting

@@ -216,7 +216,7 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                     b.ToTable("Items");
                 });
 
-            modelBuilder.Entity("Ajar_Waffer.Domain.Entities.ItemModule.ItemImage", b =>
+            modelBuilder.Entity("Ajar_Waffer.Domain.Entities.ItemModule.ItemImages", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -239,7 +239,7 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
 
                     b.HasIndex("ItemId");
 
-                    b.ToTable("ItemImage");
+                    b.ToTable("ItemImages", (string)null);
                 });
 
             modelBuilder.Entity("Ajar_Waffer.Domain.Entities.ReviewModule.Review", b =>
@@ -473,7 +473,7 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                     b.Navigation("Owner");
                 });
 
-            modelBuilder.Entity("Ajar_Waffer.Domain.Entities.ItemModule.ItemImage", b =>
+            modelBuilder.Entity("Ajar_Waffer.Domain.Entities.ItemModule.ItemImages", b =>
                 {
                     b.HasOne("Ajar_Waffer.Domain.Entities.ItemModule.Item", "Item")
                         .WithMany("Images")

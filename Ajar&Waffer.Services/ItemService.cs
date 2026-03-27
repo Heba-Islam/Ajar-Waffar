@@ -31,14 +31,14 @@ namespace Ajar_Waffer.Services
         {
             // validate condition
             if (!Enum.TryParse<ItemCondition>(request.Condition, out var condition))
-              return Result<ItemResponseDTO>.Failure(
+                return Result<ItemResponseDTO>.Failure(
                     new List<Error>
                     {
-            Error.Validation(
-                ErrorCodes.ValidationError,
-                "حالة المنتج غير صحيحة ، يجب أن تكون : جديد, استخدام خفيف, أو مستخدم",
-                "Invalid item condition, must be: New, Used, HeavilyUsed "
-              )
+                Error.Validation(
+                    ErrorCodes.ValidationError,
+                    "حالة المنتج غير صحيحة ، يجب أن تكون : أول استخدام, جديد, استخدام خفيف, أو مستخدم",
+                    "Invalid item condition, must be: Brand New, New, Used, HeavilyUsed"
+                )
                     },
                     "حالة المنتج غير صحيحة",
                     "Invalid item condition"
@@ -49,21 +49,42 @@ namespace Ajar_Waffer.Services
                 return Result<ItemResponseDTO>.Failure(
                     new List<Error>
                     {
-            Error.Validation(
-                ErrorCodes.ValidationError,
-                "نوع الإيجار غير صحيح يجب أن يكون: يومي, أسبوعي, أو شهري",
-                "Invalid rent unit, must be: daily, weekly, monthly "
-              )
+                Error.Validation(
+                    ErrorCodes.ValidationError,
+                    "نوع الإيجار غير صحيح يجب أن يكون: يومي, أسبوعي, أو شهري",
+                    "Invalid rent unit, must be: daily, weekly, monthly"
+                )
                     },
                     "وحدة الإيجار غير صحيحة",
                     "Invalid rent unit"
                 );
 
+            // validate category by name
+            var categorySpec = new CategoryByNameSpecification(request.CategoryName);
+            var category = await _uow.GetRepository<Category, int>().GetByIdAsync(categorySpec);
+
+            if (category is null)
+                return Result<ItemResponseDTO>.Failure(
+                    new List<Error>
+                    {
+                Error.NotFound(
+                    ErrorCodes.CategoryNotFound,
+                    "الفئة غير موجودة",
+                    "Category not found"
+                )
+                    },
+                    "الفئة غير موجودة",
+                    "Category not found",
+                    404
+                );
+
+            // build entity
             var item = _mapper.Map<Item>(request);
 
             item.OwnerId = ownerId;
             item.Condition = condition;
             item.RentUnit = rentUnit.ToString();
+            item.CategoryId = category.Id;      
 
             // handle image upload
             if (request.Images is not null && request.Images.Any())
@@ -71,16 +92,15 @@ namespace Ajar_Waffer.Services
                 foreach (var image in request.Images)
                 {
                     var uploadResult = await _fileStorageService.UploadImageAsync(image, "items");
-                    if (!uploadResult.IsSuccess)
-                    {
-                        return Result<ItemResponseDTO>.Failure(
-                           null,
-                           "فشل رفع الصورة",
-                           "Image upload failed"
-                            );
-                    }
 
-                    item.Images.Add(new ItemImage
+                    if (!uploadResult.IsSuccess)
+                        return Result<ItemResponseDTO>.Failure(
+                            null,
+                            "فشل رفع الصورة",
+                            "Image upload failed"
+                        );
+
+                    item.Images.Add(new ItemImages
                     {
                         Url = uploadResult.Data!.Url,
                         PublicId = uploadResult.Data!.PublicId
@@ -130,9 +150,10 @@ namespace Ajar_Waffer.Services
         public async Task<Result<PaginatedResult<ItemResponseDTO>>> GetAllItemsAsync(ItemQueryParams p)
         {
             var spec = new ItemSpecifications(p);
-            var countSpec = new ItemSpecifications(p);
+            var countSpec = new ItemCountSpecification(p);    
 
-            var items = await _uow.GetRepository<Item, int>().GetAllAsync(spec);
+            var repo = _uow.GetRepository<Item,int>();
+            var items = await repo.GetAllAsync(spec);
             var count = await _uow.GetRepository<Item, int>().CountAsync(countSpec);
             var data = _mapper.Map<IEnumerable<ItemResponseDTO>>(items);
 
@@ -207,15 +228,15 @@ namespace Ajar_Waffer.Services
 
             if (item is null)
                 return Result<ItemResponseDTO>.Failure(
-                    new List<Error> { Error.NotFound(ErrorCodes.ItemNotFound, "العنصر غير موجود", "Item not found") },
-                    "العنصر غير موجود",
+                    new List<Error> { Error.NotFound(ErrorCodes.ItemNotFound, "المنتج غير موجود", "Item not found") },
+                    "المنتج غير موجود",
                     "Item not found",
                     404
                 );
 
             if (item.OwnerId != requesterId)
                 return Result<ItemResponseDTO>.Failure(
-                    new List<Error> { Error.Unauthorized(ErrorCodes.ItemUnauthorized, "ليس لديك صلاحية تعديل هذا العنصر", "You are not authorized to update this item") },
+                    new List<Error> { Error.Unauthorized(ErrorCodes.ItemUnauthorized, "ليس لديك صلاحية تعديل هذا المنتج", "You are not authorized to update this item") },
                     "ليس لديك صلاحية",
                     "Unauthorized",
                     401
@@ -226,14 +247,15 @@ namespace Ajar_Waffer.Services
             {
                 if (!Enum.TryParse<ItemCondition>(request.Condition, out var condition))
                     return Result<ItemResponseDTO>.Failure(
-                        new List<Error> { Error.Validation(ErrorCodes.ValidationError, "حالة العنصر غير صالحة", "Invalid item condition") },
-                        "حالة العنصر غير صالحة",
+                        new List<Error> { Error.Validation(ErrorCodes.ValidationError, "حالة المنتج غير صالحة", "Invalid item condition") },
+                        "حالة المنتج غير صالحة",
                         "Invalid item condition",
                         400
                     );
                 item.Condition = condition;
             }
 
+            // validate rent unit if sent
             if (request.RentUnit is not null)
             {
                 if (!Enum.TryParse<RentUnit>(request.RentUnit, out var rentUnit))
@@ -246,10 +268,12 @@ namespace Ajar_Waffer.Services
                 item.RentUnit = rentUnit.ToString();
             }
 
-            // validate category if sent
-            if (request.CategoryId.HasValue)
+            // validate category by name if sent
+            if (request.CategoryName is not null) 
             {
-                var category = await _uow.GetRepository<Category, int>().GetByIdAsync(request.CategoryId.Value);
+                var categorySpec = new CategoryByNameSpecification(request.CategoryName);
+                var category = await _uow.GetRepository<Category, int>().GetByIdAsync(categorySpec);
+
                 if (category is null)
                     return Result<ItemResponseDTO>.Failure(
                         new List<Error> { Error.NotFound(ErrorCodes.CategoryNotFound, "الفئة غير موجودة", "Category not found") },
@@ -257,17 +281,16 @@ namespace Ajar_Waffer.Services
                         "Category not found",
                         404
                     );
-                item.CategoryId = request.CategoryId.Value;
+                item.CategoryId = category.Id; 
             }
 
-            if (request.Name is not null) 
+            // apply simple fields
+            if (request.Name is not null)
                 item.Name = request.Name;
-            if (request.Description is not null) 
+            if (request.Description is not null)
                 item.Description = request.Description;
-            if (request.Price.HasValue) 
-                item.Price = request.Price.Value;
-            if (request.Insurance.HasValue) 
-                item.Insurance = request.Insurance.Value;
+                item.Price = request.Price;
+                item.Insurance = request.Insurance;
 
             // handle images if new ones were sent
             if (request.Images is not null && request.Images.Any())
@@ -300,7 +323,7 @@ namespace Ajar_Waffer.Services
                             500
                         );
 
-                    item.Images.Add(new ItemImage
+                    item.Images.Add(new ItemImages
                     {
                         Url = uploadResult.Data!.Url,
                         PublicId = uploadResult.Data!.PublicId

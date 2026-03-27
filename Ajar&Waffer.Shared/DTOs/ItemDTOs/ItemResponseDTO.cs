@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
+
 
 namespace Ajar_Waffer.Shared.DTOs.ItemDTOs
 {
@@ -16,7 +18,7 @@ namespace Ajar_Waffer.Shared.DTOs.ItemDTOs
     string RentUnit,
     bool IsAvailable,
     decimal AverageRate,
-    IEnumerable<string> ImageUrls,
+    IEnumerable<string> ItemImages,
     string CategoryName,
     string OwnerName,
     string? OwnerPictureUrl,

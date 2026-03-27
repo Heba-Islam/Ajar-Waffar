@@ -27,7 +27,7 @@ namespace Ajar_Waffer.Services.MappingProfiles
                     opt => opt.MapFrom(src => src.Condition.ToString()))
                 .ForCtorParam(nameof(ItemResponseDTO.RentUnit),
                     opt => opt.MapFrom(src => src.RentUnit.ToString()))
-                .ForCtorParam(nameof(ItemResponseDTO.ImageUrls),
+                .ForCtorParam(nameof(ItemResponseDTO.ItemImages),
                     opt => opt.MapFrom(src => src.Images.Select(img => img.Url)));
 
             CreateMap<AddItemDTO, Item>()
@@ -35,8 +35,7 @@ namespace Ajar_Waffer.Services.MappingProfiles
                     opt => opt.MapFrom(src => Enum.Parse<ItemCondition>(src.Condition)))
                 .ForMember(dest => dest.RentUnit,
                     opt => opt.MapFrom(src => Enum.Parse<RentUnit>(src.RentUnit)))
-                .ForMember(dest => dest.Category, 
-                    opt => opt.MapFrom(src => new Category { Id = src.CategoryId}))
+                    .ForMember(dest => dest.Images, opt => opt.Ignore())       
                 .ForMember(dest => dest.OwnerId, opt => opt.Ignore())
                 .ForMember(dest => dest.AverageRate, opt => opt.Ignore())
                 .ForMember(dest => dest.Reviews, opt => opt.Ignore());
@@ -46,9 +45,12 @@ namespace Ajar_Waffer.Services.MappingProfiles
                     opt => opt.MapFrom(src => Enum.Parse<ItemCondition>(src.Condition)))
                 .ForMember(dest => dest.RentUnit,
                     opt => opt.MapFrom(src => Enum.Parse<RentUnit>(src.RentUnit)))
+                .ForMember(dest => dest.Price, opt => opt.Condition(src => src.Price > 0))
+                .ForMember(dest => dest.Insurance, opt => opt.Condition(src => src.Insurance > 0))
                 .ForMember(dest => dest.OwnerId, opt => opt.Ignore())
                 .ForMember(dest => dest.AverageRate, opt => opt.Ignore())
                 .ForMember(dest => dest.Reviews, opt => opt.Ignore());
+
         }
     }
 }
