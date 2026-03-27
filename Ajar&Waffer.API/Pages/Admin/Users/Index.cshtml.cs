@@ -27,7 +27,9 @@ public class IndexModel : PageModel
     public int CurrentPage { get; set; } = 1;
     public int TotalPages { get; set; }
 
-    public async Task OnGetAsync(string filter = "all", string search = "", int page = 1)
+    public async Task OnGetAsync([FromQuery] string filter = "all",
+    [FromQuery] string search = "",
+    [FromQuery] int page = 1)
     {
         Filter = filter;
         Search = search;
@@ -54,6 +56,8 @@ public class IndexModel : PageModel
 
         TotalCount = await query.CountAsync();
         TotalPages = (int)Math.Ceiling(TotalCount / (double)PageSize);
+
+        //throw new Exception($"Page={page}, PageSize={PageSize}, TotalCount={TotalCount}, TotalPages={TotalPages}, Skip={(page - 1) * PageSize}");
 
         Users = await query
             .OrderByDescending(u => u.CreatedAt)

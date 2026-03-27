@@ -29,16 +29,136 @@ namespace Ajar_Waffer.Services
         private readonly IFileStorageService _fileStorageService;
         private readonly IOtpRepository _otpRepository;
         private readonly IEmailService _emailService;
+        private readonly IOAuthService _oAuthService;
 
         public AuthenticationService(UserManager<ApplicationUser> userManager,
             IConfiguration configuration, IFileStorageService fileStorageService,
-            IOtpRepository otpRepository, IEmailService emailService)
+            IOtpRepository otpRepository, IEmailService emailService,
+            IOAuthService oAuthService)
         {
             _userManager = userManager;
             _configuration = configuration;
             _fileStorageService = fileStorageService;
             _otpRepository = otpRepository;
             _emailService = emailService;
+            _oAuthService = oAuthService;
+        }
+
+        public async Task<Result<AuthResponseDTO>> OAuthLoginAsync(OAuthLoginRequestDTO request)
+        {
+            // 1. تحقق من الـ token مع Google/Facebook
+            OAuthUserInfoDTO userInfo;
+            try
+            {
+                userInfo = await _oAuthService.ValidateAndGetUserInfoAsync(
+                request.Provider, request.AccessToken);
+            }
+            catch (HttpRequestException ex)
+            {
+                return Result<AuthResponseDTO>.Failure(
+                    new List<Error> { Error.Failure("INVALID_TOKEN", ex.Message, ex.Message) },
+                    "التوكن غير صالح",
+                    "Invalid provider token",
+                    401);
+            }
+            catch (ArgumentException ex)
+            {
+                return Result<AuthResponseDTO>.Failure(
+                    new List<Error> { Error.Failure("UNSUPPORTED_PROVIDER", ex.Message, ex.Message) },
+                    "المزود غير مدعوم",
+                    ex.Message,
+                    400);
+            }
+
+            // 2. دور على ExternalLogin موجود
+            var existingUser = await _userManager.Users
+                .Include(u => u.ExternalLogins)
+                .FirstOrDefaultAsync(u =>
+                    u.ExternalLogins.Any(e =>
+                        e.Provider == request.Provider &&
+                        e.ProviderUserId == userInfo.ProviderUserId));
+
+            ApplicationUser user;
+
+            if (existingUser is not null)
+            {
+                // المستخدم سبق وسجل بنفس الـ provider
+                user = existingUser;
+            }
+            else
+            {
+                // دور على user بنفس الـ email (ربما سجل بـ email/password قبل كده)
+                var userByEmail = await _userManager.FindByEmailAsync(userInfo.Email);
+
+                if (userByEmail is not null)
+                {
+                    user = userByEmail;
+                }
+                else
+                {
+                    // مستخدم جديد خالص → create
+                    user = new ApplicationUser
+                    {
+                        UserName = userInfo.Email,
+                        Email = userInfo.Email,
+                        FirstName = userInfo.FirstName,
+                        LastName = userInfo.LastName,
+                        ImageUrl = userInfo.ImageUrl,
+                        IsEmailConfirmed = true, // OAuth providers بيتحققوا من الـ email
+                        EmailConfirmed = true,
+                        IsActive = true,
+                        CreatedAt = DateTime.UtcNow
+                    };
+
+                    var createResult = await _userManager.CreateAsync(user);
+                    if (!createResult.Succeeded)
+                    {
+                        var errors = createResult.Errors
+                            .Select(e => Error.Failure(e.Code, e.Description, e.Description))
+                            .ToList();
+
+                        return Result<AuthResponseDTO>.Failure(
+                            errors,
+                            "فشل إنشاء الحساب",
+                            "Failed to create user account",
+                            400);
+                    }
+                }
+
+                // اربط الـ ExternalLogin بالـ user
+                user.ExternalLogins.Add(new ExternalLogin
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = user.Id,
+                    Provider = request.Provider,
+                    ProviderUserId = userInfo.ProviderUserId,
+                    LinkedAt = DateTime.UtcNow
+                });
+
+                await _userManager.UpdateAsync(user);
+            }
+            
+            var userAddress = await _userManager.Users.Include(x => x.Address).FirstOrDefaultAsync(id => id.Id == user.Id);
+            var data = new AuthResponseDTO
+            {
+                Id = user.Id,
+                Email = user.Email!,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                PhoneNumber = user.PhoneNumber,
+                City = userAddress?.Address?.City,
+                street = userAddress?.Address?.Street,
+                Governorate = userAddress?.Address?.Governorate,
+                ImagePublicId = user.ImagePublicId,
+                ImageUrl = user.ImageUrl ?? null,
+                Token = await CreateTokenAsync(user),
+                TokenExpirey = GetTokenExpiry()
+            };
+            return Result<AuthResponseDTO>.Success(
+                data,
+                "تم تسجيل الدخول بنجاح",
+                "Login successful");
+        
         }
 
         public async Task<Result<AuthResponseDTO>> LoginAsync(LoginDTO loginDTO)
