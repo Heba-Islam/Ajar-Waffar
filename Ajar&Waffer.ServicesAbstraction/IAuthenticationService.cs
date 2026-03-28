@@ -22,5 +22,7 @@ namespace Ajar_Waffer.ServicesAbstraction
         Task<Result<AddressAndPhoneNumberDTO>> GetAddressAysnc(string userId);
         Task<Result<AuthResponseDTO>> UpdateUserAysnc(string userId, UpdateUserDTO updateUserDTO);
 
+        Task<Result<AuthResponseDTO>> OAuthLoginAsync(OAuthLoginRequestDTO request);
+
     }
 }

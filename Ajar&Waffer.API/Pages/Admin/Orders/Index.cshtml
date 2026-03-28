@@ -1,0 +1,59 @@
+﻿@page
+@{
+    ViewData["Title"] = "الطلبات";
+    ViewData["ActivePage"] = "Orders";
+    Layout = "/Pages/Admin/Shared/_AdminLayout.cshtml";
+}
+
+<!-- Stats -->
+<div class="stats-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:20px;">
+    <div class="stat-card">
+        <div class="stat-label" data-ar="إجمالي الطلبات" data-en="Total Orders">إجمالي الطلبات</div>
+        <div class="stat-value">0</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label" data-ar="قيد التنفيذ" data-en="Pending">قيد التنفيذ</div>
+        <div class="stat-value">0</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label" data-ar="مكتملة" data-en="Completed">مكتملة</div>
+        <div class="stat-value">0</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label" data-ar="ملغية" data-en="Cancelled">ملغية</div>
+        <div class="stat-value">0</div>
+    </div>
+</div>
+
+<!-- Tabs -->
+<div class="page-tabs" style="margin-bottom:16px;">
+    <button class="page-tab active"><span data-ar="الكل" data-en="All">الكل</span></button>
+    <button class="page-tab"><span data-ar="قيد التنفيذ" data-en="Pending">قيد التنفيذ</span></button>
+    <button class="page-tab"><span data-ar="مكتملة" data-en="Completed">مكتملة</span></button>
+    <button class="page-tab"><span data-ar="ملغية" data-en="Cancelled">ملغية</span></button>
+</div>
+
+<!-- Table -->
+<div class="table-wrap">
+    <div class="th-row" style="grid-template-columns:1fr 1.5fr 1.5fr 1fr 1fr 1fr;">
+        <span data-ar="رقم الطلب" data-en="Order #">رقم الطلب</span>
+        <span data-ar="المستأجر" data-en="Renter">المستأجر</span>
+        <span data-ar="المنتج" data-en="Product">المنتج</span>
+        <span data-ar="التاريخ" data-en="Date">التاريخ</span>
+        <span data-ar="المبلغ" data-en="Amount">المبلغ</span>
+        <span data-ar="الحالة" data-en="Status">الحالة</span>
+    </div>
+
+    <div style="padding:60px;text-align:center;">
+        <div style="font-size:32px;margin-bottom:12px;">🛒</div>
+        <div style="font-size:14px;color:var(--text-primary);margin-bottom:6px;"
+             data-ar="لا يوجد طلبات بعد" data-en="No orders yet">
+            لا يوجد طلبات بعد
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);"
+             data-ar="ستظهر الطلبات هنا بعد ربط الـ Orders module"
+             data-en="Orders will appear here after connecting the Orders module">
+            ستظهر الطلبات هنا بعد ربط الـ Orders module
+        </div>
+    </div>
+</div>

@@ -21,6 +21,17 @@ namespace Ajar_Waffer.Presentation.Controllers
             _authenticationService = authenticationService;
         }
 
+        // POST api/auth/oauth
+        [HttpPost("oauth")]
+        public async Task<IActionResult> OAuthLogin([FromBody] OAuthLoginRequestDTO request)
+        {
+            var result = await _authenticationService.OAuthLoginAsync(request);
+
+            return result.IsSuccess
+                ? Ok(result)
+                : StatusCode(result.StatusCode, result);
+        }
+
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromForm] RegisterDTO registerDTO)
         {
