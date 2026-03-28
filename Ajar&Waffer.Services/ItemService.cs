@@ -5,6 +5,7 @@ using Ajar_Waffer.Services.SpecificationServices.ItemSpecification;
 using Ajar_Waffer.ServicesAbstraction;
 using Ajar_Waffer.Shared;
 using Ajar_Waffer.Shared.CommonResult;
+using Ajar_Waffer.Shared.DTOs.CategoryDTOs;
 using Ajar_Waffer.Shared.DTOs.ItemDTOs;
 using Ajar_Waffer.Shared.Helpers;
 using AutoMapper;
@@ -156,6 +157,18 @@ namespace Ajar_Waffer.Services
                 true,
                 "تم حذف المنتج بنجاح",
                 "Item deleted successfully"
+            );
+        }
+
+        public async Task<Result<IEnumerable<CategoryResponseDTO>>> GetAllCategoriesAsync()
+        {
+            var categories = await _uow.GetRepository<Category, int>().GetAllAsync();
+            var data = _mapper.Map<IEnumerable<CategoryResponseDTO>>(categories);
+
+            return Result<IEnumerable<CategoryResponseDTO>>.Success(
+                data,
+                "تم احضار الفئات بنجاح",
+                "Categories fetched successfully"
             );
         }
 

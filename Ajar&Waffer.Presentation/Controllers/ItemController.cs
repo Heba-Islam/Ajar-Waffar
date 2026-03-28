@@ -25,9 +25,6 @@ namespace Ajar_Waffer.Presentation.Controllers
                 _itemService = itemService;
             }
 
-            // ─────────────────────────────────────────
-            // GET /api/items
-            // ─────────────────────────────────────────
             [HttpGet]
             [RedisCache]
             public async Task<IActionResult> GetAllItems([FromQuery] ItemQueryParams p)
@@ -36,9 +33,6 @@ namespace Ajar_Waffer.Presentation.Controllers
                 return HandleResult(result);
             }
 
-        // ─────────────────────────────────────────
-        // GET /api/items/{id}
-        // ─────────────────────────────────────────
         [HttpGet("{id:int}")]
             public async Task<IActionResult> GetItemById(int id)
             {
@@ -46,9 +40,7 @@ namespace Ajar_Waffer.Presentation.Controllers
                 return HandleResult(result);
         }
 
-        // ─────────────────────────────────────────
-        // POST /api/items
-        // ─────────────────────────────────────────
+
         [HttpPost]
             [Authorize]
             public async Task<IActionResult> CreateItem([FromForm] AddItemDTO request)
@@ -62,9 +54,7 @@ namespace Ajar_Waffer.Presentation.Controllers
                 return HandleResult(result);
         }
 
-        // ─────────────────────────────────────────
-        // PUT /api/items/{id}
-        // ─────────────────────────────────────────
+
         [HttpPut("{id:int}")]
             [Authorize]
             public async Task<IActionResult> UpdateItem(int id, [FromForm] UpdateItemDTO request)
@@ -78,9 +68,6 @@ namespace Ajar_Waffer.Presentation.Controllers
                 return HandleResult(result);
             }
 
-            // ─────────────────────────────────────────
-            // DELETE /api/items/{id}
-            // ─────────────────────────────────────────
             [HttpDelete("{id:int}")]
             [Authorize]
             public async Task<IActionResult> DeleteItem(int id)
@@ -95,9 +82,7 @@ namespace Ajar_Waffer.Presentation.Controllers
 
         }
 
-        // ─────────────────────────────────────────
-        // PATCH /api/items/{id}/availability
-        // ─────────────────────────────────────────
+
         [HttpPatch("{id:int}/availability")]
             [Authorize]
             public async Task<IActionResult> ToggleAvailability(int id)
@@ -111,9 +96,7 @@ namespace Ajar_Waffer.Presentation.Controllers
                 return HandleResult(result);
         }
 
-        // ─────────────────────────────────────────
-        // GET /api/items/my-listings
-        // ─────────────────────────────────────────
+
         [HttpGet("my-listings")]
             [Authorize]
             [RedisCache]
@@ -126,6 +109,13 @@ namespace Ajar_Waffer.Presentation.Controllers
 
                 var result = await _itemService.GetMyListingsAsync(p, ownerId);
                 return HandleResult(result);
+        }
+
+        [HttpGet("categories")]
+        public async Task<IActionResult> GetAllCategories()
+        {
+            var result = await _itemService.GetAllCategoriesAsync();
+            return StatusCode(result.StatusCode, result);
         }
     }
     }
