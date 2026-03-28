@@ -1,0 +1,132 @@
+﻿@page
+@model Ajar_Waffer.API.Pages.Admin.Users.DetailsModel
+@{
+    ViewData["Title"] = "تفاصيل المستخدم";
+    ViewData["ActivePage"] = "Users";
+    Layout = "/Pages/Admin/Shared/_AdminLayout.cshtml";
+}
+
+@if (Model.UserDetails is null)
+{
+    <div style="padding:40px;text-align:center;color:var(--text-muted);">
+        <span data-ar="المستخدم غير موجود" data-en="User not found">المستخدم غير موجود</span>
+    </div>
+    return;
+}
+
+@{
+    var user = Model.UserDetails;
+    var initials = user.FirstName[0].ToString() + user.LastName[0].ToString();
+    var avColors = new[] { "av-blue", "av-green", "av-amber", "av-pink" };
+    var avColor = avColors[Math.Abs(user.Email!.GetHashCode()) % avColors.Length];
+}
+
+<!-- Back Button -->
+<a href="/Admin/Users"
+   style="display:inline-flex;align-items:center;gap:6px;font-size:13px;
+          color:var(--text-secondary);text-decoration:none;margin-bottom:20px;">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6" />
+    </svg>
+    <span data-ar="رجوع للمستخدمين" data-en="Back to Users">رجوع للمستخدمين</span>
+</a>
+
+<div style="display:grid;grid-template-columns:1fr 1.5fr;gap:16px;">
+
+    <!-- Left Card — صورة + معلومات أساسية -->
+    <div class="table-wrap" style="padding:24px;text-align:center;">
+
+        @if (!string.IsNullOrEmpty(user.ImageUrl))
+        {
+            <img src="@user.ImageUrl"
+                 style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin-bottom:12px;" />
+        }
+        else
+        {
+            <div class="u-av @avColor"
+                 style="width:80px;height:80px;font-size:24px;margin:0 auto 12px;">
+                @initials
+            </div>
+        }
+
+        <div style="font-size:18px;font-weight:500;color:var(--text-primary);margin-bottom:4px;">
+            @user.FirstName @user.LastName
+        </div>
+
+        <div class="td-email" style="margin-bottom:16px;">@user.Email</div>
+
+        <!-- Status Pill -->
+        <span class="pill @(user.IsActive ? "pill-on" : "pill-off")" style="margin-bottom:16px;display:inline-block;">
+            <span data-ar="@(user.IsActive ? "نشط" : "موقوف")"
+                  data-en="@(user.IsActive ? "Active" : "Inactive")">
+                @(user.IsActive ? "نشط" : "موقوف")
+            </span>
+        </span>
+
+        <!-- Toggle Status Button -->
+        <form method="post" asp-page-handler="ToggleStatus" style="margin-top:8px;">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@user.Id" />
+            <button type="submit"
+                    class="@(user.IsActive ? "btn-danger" : "btn-primary")"
+                    style="width:100%;">
+                <span data-ar="@(user.IsActive ? "تعطيل الحساب" : "تفعيل الحساب")"
+                      data-en="@(user.IsActive ? "Disable Account" : "Enable Account")">
+                    @(user.IsActive ? "تعطيل الحساب" : "تفعيل الحساب")
+                </span>
+            </button>
+        </form>
+
+    </div>
+
+    <!-- Right Card — تفاصيل -->
+    <div class="table-wrap" style="padding:0;overflow:hidden;">
+
+        <div style="padding:16px 20px;border-bottom:0.5px solid var(--border);">
+            <div class="section-title" style="margin:0;"
+                 data-ar="معلومات المستخدم" data-en="User Information">
+                معلومات المستخدم
+            </div>
+        </div>
+
+        @{
+            var rows = new[]
+            {
+                new { LabelAr = "الاسم الأول",    LabelEn = "First Name",    Value = user.FirstName },
+                new { LabelAr = "الاسم الأخير",   LabelEn = "Last Name",     Value = user.LastName },
+                new { LabelAr = "البريد",          LabelEn = "Email",         Value = user.Email ?? "-" },
+                new { LabelAr = "رقم الهاتف",     LabelEn = "Phone",         Value = user.PhoneNumber ?? "-" },
+                new { LabelAr = "تاريخ التسجيل",  LabelEn = "Joined",        Value = user.CreatedAt.ToString("dd/MM/yyyy") },
+                new { LabelAr = "تفعيل الإيميل",  LabelEn = "Email Verified",Value = user.IsEmailConfirmed ? "✅" : "❌" },
+                new { LabelAr = "الدور",           LabelEn = "Role",          Value = string.Join(", ", Model.Roles) },
+                };
+        }
+
+        @foreach (var row in rows)
+        {
+            <div style="display:grid;grid-template-columns:1fr 2fr;padding:12px 20px;
+                            border-bottom:0.5px solid var(--border);">
+                <span style="font-size:12px;color:var(--text-muted);">
+                    <span data-ar="@row.LabelAr" data-en="@row.LabelEn">@row.LabelAr</span>
+                </span>
+                <span style="font-size:13px;color:var(--text-primary);">@row.Value</span>
+            </div>
+        }
+
+        @if (user.Address is not null)
+        {
+            <div style="display:grid;grid-template-columns:1fr 2fr;padding:12px 20px;
+                            border-bottom:0.5px solid var(--border);">
+                <span style="font-size:12px;color:var(--text-muted);">
+                    <span data-ar="المحافظة" data-en="Governorate">المحافظة</span>
+                </span>
+                <span style="font-size:13px;color:var(--text-primary);">
+                    @user.Address.Governorate — @user.Address.City — @user.Address.Street
+                </span>
+            </div>
+        }
+
+    </div>
+
+</div>

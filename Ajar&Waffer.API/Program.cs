@@ -79,6 +79,7 @@ namespace Ajar_Waffer.API
             builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
             builder.Services.AddScoped<IEmailService, EmailService>();
             builder.Services.AddScoped<IOtpRepository, OtpRepository>();
+            builder.Services.AddHttpClient<IOAuthService, OAuthService>();
             builder.Services.AddAuthentication(option =>
             {
                 option.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;

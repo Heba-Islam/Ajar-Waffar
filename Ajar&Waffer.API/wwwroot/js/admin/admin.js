@@ -45,6 +45,20 @@ function initLang() {
     setLang(saved);
 }
 
+function logout() {
+    fetch('/Admin/Logout', {
+        method: 'POST',
+        headers: {
+            'RequestVerificationToken': document.cookie
+                .split('; ')
+                .find(row => row.startsWith('XSRF-TOKEN='))
+                ?.split('=')[1] ?? ''
+        }
+    }).then(() => {
+        window.location.href = '/Admin/Login';
+    });
+}
+
 // ===== INIT =====
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
