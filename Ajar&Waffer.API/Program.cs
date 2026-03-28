@@ -44,7 +44,9 @@ namespace Ajar_Waffer.API
 
             builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
             {
-                return ConnectionMultiplexer.Connect(builder.Configuration.GetConnectionString("RedisConnection")!);
+                return ConnectionMultiplexer.Connect(
+                    builder.Configuration.GetConnectionString("RedisConnection")!
+                );
             });
 
             builder.Services.AddAutoMapper(typeof(ServiceAssemblyReference).Assembly);
