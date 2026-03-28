@@ -1,5 +1,6 @@
 ﻿using Ajar_Waffer.Domain.Entities.ItemModule;
 using Ajar_Waffer.Domain.Entities.ItemModule.Enums;
+using Ajar_Waffer.Shared.DTOs.CategoryDTOs;
 using Ajar_Waffer.Shared.DTOs.ItemDTOs;
 using AutoMapper;
 using System;
@@ -38,8 +39,11 @@ namespace Ajar_Waffer.Services.MappingProfiles
                .ForMember(dest => dest.OwnerId, opt => opt.Ignore())
                .ForMember(dest => dest.CategoryId, opt => opt.Ignore()) 
                .ForMember(dest => dest.AverageRate, opt => opt.Ignore())   
-               .ForMember(dest => dest.Reviews, opt => opt.Ignore());  
+               .ForMember(dest => dest.Reviews, opt => opt.Ignore());
 
+            CreateMap<Category, CategoryResponseDTO>()
+              .ForCtorParam(nameof(CategoryResponseDTO.Id), opt => opt.MapFrom(src => src.Id))
+              .ForCtorParam(nameof(CategoryResponseDTO.Name), opt => opt.MapFrom(src => src.Name));
         }
     }
 }

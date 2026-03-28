@@ -1,5 +1,6 @@
 ﻿using Ajar_Waffer.Shared;
 using Ajar_Waffer.Shared.CommonResult;
+using Ajar_Waffer.Shared.DTOs.CategoryDTOs;
 using Ajar_Waffer.Shared.DTOs.ItemDTOs;
 using System;
 using System.Collections.Generic;
@@ -18,5 +19,7 @@ namespace Ajar_Waffer.ServicesAbstraction
         Task<Result<bool>> DeleteItemAsync(int id, string requesterId);
         Task<Result<bool>> ToggleAvailabilityAsync(int id, string requesterId);
         Task<Result<PaginatedResult<ItemResponseDTO>>> GetMyListingsAsync(ItemQueryParams p, string ownerId);
+        Task<Result<IEnumerable<CategoryResponseDTO>>> GetAllCategoriesAsync();
+
     }
 }
