@@ -6,6 +6,7 @@ using Ajar_Waffer.ServicesAbstraction;
 using Ajar_Waffer.Shared;
 using Ajar_Waffer.Shared.CommonResult;
 using Ajar_Waffer.Shared.DTOs.ItemDTOs;
+using Ajar_Waffer.Shared.Helpers;
 using AutoMapper;
 using System;
 using System.Collections.Generic;
@@ -29,15 +30,20 @@ namespace Ajar_Waffer.Services
         }
         public async Task<Result<ItemResponseDTO>> AddItemAsync(AddItemDTO request, string ownerId)
         {
+            // map Arabic to English first
+            var mappedCondition = ArabicMapper.MapCondition(request.Condition);
+            var mappedRentUnit = ArabicMapper.MapRentUnit(request.RentUnit);
+            var mappedCategory = ArabicMapper.MapCategory(request.CategoryName);
+
             // validate condition
-            if (!Enum.TryParse<ItemCondition>(request.Condition, out var condition))
+            if (!Enum.TryParse<ItemCondition>(mappedCondition, out var condition))
                 return Result<ItemResponseDTO>.Failure(
                     new List<Error>
                     {
                 Error.Validation(
                     ErrorCodes.ValidationError,
-                    "حالة المنتج غير صحيحة ، يجب أن تكون : أول استخدام, جديد, استخدام خفيف, أو مستخدم",
-                    "Invalid item condition, must be: Brand New, New, Used, HeavilyUsed"
+                    "حالة المنتج غير صحيحة ، يجب أن تكون : أول استخدام, جديد, مستخدم, أو مستخدم بشدة",
+                    "Invalid item condition, must be: BrandNew, New, Used or HeavilyUsed"
                 )
                     },
                     "حالة المنتج غير صحيحة",
@@ -45,22 +51,22 @@ namespace Ajar_Waffer.Services
                 );
 
             // validate rent unit
-            if (!Enum.TryParse<RentUnit>(request.RentUnit, out var rentUnit))
+            if (!Enum.TryParse<RentUnit>(mappedRentUnit, out var rentUnit))
                 return Result<ItemResponseDTO>.Failure(
                     new List<Error>
                     {
                 Error.Validation(
                     ErrorCodes.ValidationError,
                     "نوع الإيجار غير صحيح يجب أن يكون: يومي, أسبوعي, أو شهري",
-                    "Invalid rent unit, must be: daily, weekly, monthly"
+                    "Invalid rent unit, must be: Daily, Weekly or Monthly"
                 )
                     },
                     "وحدة الإيجار غير صحيحة",
                     "Invalid rent unit"
                 );
 
-            // validate category by name
-            var categorySpec = new CategoryByNameSpecification(request.CategoryName);
+            // validate category by mapped name
+            var categorySpec = new CategoryByNameSpecification(mappedCategory);
             var category = await _uow.GetRepository<Category, int>().GetByIdAsync(categorySpec);
 
             if (category is null)
@@ -80,11 +86,10 @@ namespace Ajar_Waffer.Services
 
             // build entity
             var item = _mapper.Map<Item>(request);
-
             item.OwnerId = ownerId;
             item.Condition = condition;
             item.RentUnit = rentUnit.ToString();
-            item.CategoryId = category.Id;      
+            item.CategoryId = category.Id;
 
             // handle image upload
             if (request.Images is not null && request.Images.Any())
@@ -95,9 +100,16 @@ namespace Ajar_Waffer.Services
 
                     if (!uploadResult.IsSuccess)
                         return Result<ItemResponseDTO>.Failure(
-                            null,
+                            new List<Error>
+                            {
+                        Error.Failure(
                             "فشل رفع الصورة",
                             "Image upload failed"
+                        )
+                            },
+                            "فشل رفع الصورة",
+                            "Image upload failed",
+                            500
                         );
 
                     item.Images.Add(new ItemImages
@@ -226,6 +238,7 @@ namespace Ajar_Waffer.Services
             var spec = new ItemByIdSpecification(id);
             var item = await _uow.GetRepository<Item, int>().GetByIdAsync(spec);
 
+           
             if (item is null)
                 return Result<ItemResponseDTO>.Failure(
                     new List<Error> { Error.NotFound(ErrorCodes.ItemNotFound, "المنتج غير موجود", "Item not found") },
@@ -243,14 +256,23 @@ namespace Ajar_Waffer.Services
                 );
 
             // validate condition if sent
+
             if (request.Condition is not null)
             {
-                if (!Enum.TryParse<ItemCondition>(request.Condition, out var condition))
+                // validate condition
+                var mappedCondition = ArabicMapper.MapCondition(request.Condition);
+                if (!Enum.TryParse<ItemCondition>(mappedCondition, out var condition))
                     return Result<ItemResponseDTO>.Failure(
-                        new List<Error> { Error.Validation(ErrorCodes.ValidationError, "حالة المنتج غير صالحة", "Invalid item condition") },
-                        "حالة المنتج غير صالحة",
-                        "Invalid item condition",
-                        400
+                        new List<Error>
+                        {
+                Error.Validation(
+                    ErrorCodes.ValidationError,
+                    "حالة المنتج غير صحيحة ، يجب أن تكون : أول استخدام, جديد, مستخدم, أو مستخدم بشدة",
+                    "Invalid item condition, must be: BrandNew, New, Used or HeavilyUsed"
+                )
+                        },
+                        "حالة المنتج غير صحيحة",
+                        "Invalid item condition"
                     );
                 item.Condition = condition;
             }
@@ -258,30 +280,45 @@ namespace Ajar_Waffer.Services
             // validate rent unit if sent
             if (request.RentUnit is not null)
             {
-                if (!Enum.TryParse<RentUnit>(request.RentUnit, out var rentUnit))
+                var mappedRentUnit = ArabicMapper.MapRentUnit(request.RentUnit);
+                if (!Enum.TryParse<RentUnit>(mappedRentUnit, out var rentUnit))
                     return Result<ItemResponseDTO>.Failure(
-                        new List<Error> { Error.Validation(ErrorCodes.ValidationError, "وحدة الإيجار غير صالحة", "Invalid rent unit") },
-                        "وحدة الإيجار غير صالحة",
-                        "Invalid rent unit",
-                        400
+                        new List<Error>
+                        {
+                Error.Validation(
+                    ErrorCodes.ValidationError,
+                    "نوع الإيجار غير صحيح يجب أن يكون: يومي, أسبوعي, أو شهري",
+                    "Invalid rent unit, must be: Daily, Weekly or Monthly"
+                )
+                        },
+                        "وحدة الإيجار غير صحيحة",
+                        "Invalid rent unit"
                     );
                 item.RentUnit = rentUnit.ToString();
             }
 
             // validate category by name if sent
-            if (request.CategoryName is not null) 
+            if (request.CategoryName is not null)
             {
-                var categorySpec = new CategoryByNameSpecification(request.CategoryName);
+                var mappedCategory = ArabicMapper.MapCategory(request.CategoryName);
+                var categorySpec = new CategoryByNameSpecification(mappedCategory);
                 var category = await _uow.GetRepository<Category, int>().GetByIdAsync(categorySpec);
 
                 if (category is null)
                     return Result<ItemResponseDTO>.Failure(
-                        new List<Error> { Error.NotFound(ErrorCodes.CategoryNotFound, "الفئة غير موجودة", "Category not found") },
+                        new List<Error>
+                        {
+                Error.NotFound(
+                    ErrorCodes.CategoryNotFound,
+                    "الفئة غير موجودة",
+                    "Category not found"
+                )
+                        },
                         "الفئة غير موجودة",
                         "Category not found",
                         404
                     );
-                item.CategoryId = category.Id; 
+                item.CategoryId = category.Id;
             }
 
             // apply simple fields
@@ -289,8 +326,10 @@ namespace Ajar_Waffer.Services
                 item.Name = request.Name;
             if (request.Description is not null)
                 item.Description = request.Description;
-                item.Price = request.Price;
-                item.Insurance = request.Insurance;
+            if (request.Price.HasValue)              
+                item.Price = request.Price.Value;
+            if (request.Insurance.HasValue) 
+                item.Insurance = request.Insurance.Value;
 
             // handle images if new ones were sent
             if (request.Images is not null && request.Images.Any())

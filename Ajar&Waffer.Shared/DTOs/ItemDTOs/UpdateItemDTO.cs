@@ -9,15 +9,15 @@ namespace Ajar_Waffer.Shared.DTOs.ItemDTOs
 {
     public record UpdateItemDTO
     (
-        string Name,
-       string Description,
-       decimal Price,
-       decimal Insurance,
-       string Condition,
-       string RentUnit,
-       string CategoryName,
-       IEnumerable<IFormFile>? Images,
-       string? City,
-        bool IsAvailable
+         string? Name,
+    string? Description,
+    decimal? Price,
+    decimal? Insurance,
+    string? Condition,
+    string? RentUnit,
+    string? CategoryName,
+    IEnumerable<IFormFile>? Images,
+    string? City,
+    bool? IsAvailable
     );
 }

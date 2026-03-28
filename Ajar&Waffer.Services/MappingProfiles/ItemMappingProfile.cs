@@ -28,28 +28,17 @@ namespace Ajar_Waffer.Services.MappingProfiles
                 .ForCtorParam(nameof(ItemResponseDTO.RentUnit),
                     opt => opt.MapFrom(src => src.RentUnit.ToString()))
                 .ForCtorParam(nameof(ItemResponseDTO.ItemImages),
-                    opt => opt.MapFrom(src => src.Images.Select(img => img.Url)));
+                    opt => opt.MapFrom(src => src.Images.Select(img => img.Url)))
+                ;
 
             CreateMap<AddItemDTO, Item>()
-                .ForMember(dest => dest.Condition,
-                    opt => opt.MapFrom(src => Enum.Parse<ItemCondition>(src.Condition)))
-                .ForMember(dest => dest.RentUnit,
-                    opt => opt.MapFrom(src => Enum.Parse<RentUnit>(src.RentUnit)))
-                    .ForMember(dest => dest.Images, opt => opt.Ignore())       
-                .ForMember(dest => dest.OwnerId, opt => opt.Ignore())
-                .ForMember(dest => dest.AverageRate, opt => opt.Ignore())
-                .ForMember(dest => dest.Reviews, opt => opt.Ignore());
-
-            CreateMap<UpdateItemDTO, Item>()
-                .ForMember(dest => dest.Condition,
-                    opt => opt.MapFrom(src => Enum.Parse<ItemCondition>(src.Condition)))
-                .ForMember(dest => dest.RentUnit,
-                    opt => opt.MapFrom(src => Enum.Parse<RentUnit>(src.RentUnit)))
-                .ForMember(dest => dest.Price, opt => opt.Condition(src => src.Price > 0))
-                .ForMember(dest => dest.Insurance, opt => opt.Condition(src => src.Insurance > 0))
-                .ForMember(dest => dest.OwnerId, opt => opt.Ignore())
-                .ForMember(dest => dest.AverageRate, opt => opt.Ignore())
-                .ForMember(dest => dest.Reviews, opt => opt.Ignore());
+               .ForMember(dest => dest.Condition, opt => opt.Ignore())
+               .ForMember(dest => dest.RentUnit, opt => opt.Ignore())
+               .ForMember(dest => dest.Images, opt => opt.Ignore())
+               .ForMember(dest => dest.OwnerId, opt => opt.Ignore())
+               .ForMember(dest => dest.CategoryId, opt => opt.Ignore()) 
+               .ForMember(dest => dest.AverageRate, opt => opt.Ignore())   
+               .ForMember(dest => dest.Reviews, opt => opt.Ignore());  
 
         }
     }
