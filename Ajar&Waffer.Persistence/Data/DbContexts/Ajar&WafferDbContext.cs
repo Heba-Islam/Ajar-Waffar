@@ -1,4 +1,5 @@
-﻿using Ajar_Waffer.Domain.Entities.IdentityModule;
+﻿using Ajar_Waffer.Domain.Entities.ChatModule;
+using Ajar_Waffer.Domain.Entities.IdentityModule;
 using Ajar_Waffer.Persistence.Data.Configurations;
 using Domain.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -6,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Reflection.Emit;
 using System.Text;
 using System.Threading.Tasks;
@@ -20,7 +22,10 @@ namespace Ajar_Waffer.Persistence.Data.DbContexts
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+
+            #region User - Address Configuration
             // Configure the relationship between ApplicationUser and Address
+
             builder.ApplyConfigurationsFromAssembly(typeof(AssemblyFile).Assembly);
             builder.Entity<ApplicationUser>()
                 .HasOne(a => a.Address)
@@ -29,9 +34,16 @@ namespace Ajar_Waffer.Persistence.Data.DbContexts
             builder.Entity<ApplicationUser>().ToTable("Users");
 
             builder.Entity<ApplicationUser>().Ignore(u => u.FullName);
+            #endregion
+            builder.Entity<ItemImages>()
+            .ToTable("ItemImages");
+            builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+
         }
 
         public DbSet<OtpCode> OtpCodes { get; set; }
+        public DbSet<Message> Messages { get; set; }
+        public DbSet<UserLocation> UserLocations { get; set; }
 
     }
 }

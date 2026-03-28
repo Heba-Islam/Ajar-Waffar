@@ -21,4 +21,8 @@
     <ProjectReference Include="..\Ajar&amp;Waffer.Presentation\Ajar&amp;Waffer.Presentation.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Controllers\" />
+  </ItemGroup>
+
 </Project>
