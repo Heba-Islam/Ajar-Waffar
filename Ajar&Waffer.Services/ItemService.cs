@@ -115,8 +115,8 @@ namespace Ajar_Waffer.Services
 
                     item.Images.Add(new ItemImages
                     {
-                        Url = uploadResult.Data!.Url,
-                        PublicId = uploadResult.Data!.PublicId
+                        Url = uploadResult.Data!.Url!,
+                        PublicId = uploadResult.Data!.PublicId!
                     });
                 }
             }
@@ -377,8 +377,8 @@ namespace Ajar_Waffer.Services
 
                     item.Images.Add(new ItemImages
                     {
-                        Url = uploadResult.Data!.Url,
-                        PublicId = uploadResult.Data!.PublicId
+                        Url = uploadResult.Data!.Url!,
+                        PublicId = uploadResult.Data!.PublicId!
                     });
                 }
             }
