@@ -1,5 +1,7 @@
 ﻿using Ajar_Waffer.Domain.Entities.ChatModule;
 using Ajar_Waffer.Domain.Entities.IdentityModule;
+using Ajar_Waffer.Domain.Entities.ItemModule;
+using Ajar_Waffer.Domain.Entities.ReviewModule;
 using Ajar_Waffer.Persistence.Data.Configurations;
 using Domain.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -44,6 +46,11 @@ namespace Ajar_Waffer.Persistence.Data.DbContexts
         public DbSet<OtpCode> OtpCodes { get; set; }
         public DbSet<Message> Messages { get; set; }
         public DbSet<UserLocation> UserLocations { get; set; }
+        public DbSet<Item> Items { get; set; }
+        public DbSet<Category> Categories { get; set; }
+        public DbSet<ItemImages> ItemImages { get; set; }
+        public DbSet<Review> Reviews { get; set; }
+
 
     }
 }
