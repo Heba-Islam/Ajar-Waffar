@@ -2,6 +2,7 @@
 using Ajar_Waffer.API.CustomMiddleWares;
 using Ajar_Waffer.API.Extensions;
 using Ajar_Waffer.API.Factories;
+using Ajar_Waffer.API.Hubs;
 using Ajar_Waffer.Domain.Entities.IdentityModule;
 using Ajar_Waffer.Domain.Interfaces;
 using Ajar_Waffer.Persistence.Data.DataSeed;
@@ -97,6 +98,19 @@ namespace Ajar_Waffer.API
                     ValidAudience = builder.Configuration["JwtOptions:Audience"],
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JwtOptions:SecretKey"]!))
                 };
+                option.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        var token = context.Request.Query["access_token"];
+                        if (!string.IsNullOrEmpty(token) &&
+                            context.HttpContext.Request.Path.StartsWithSegments("/chatHub"))
+                        {
+                            context.Token = token;
+                        }
+                        return Task.CompletedTask;
+                    }
+                };
             }).AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options =>
             {
                 options.LoginPath = "/Admin/Login";
@@ -108,6 +122,13 @@ namespace Ajar_Waffer.API
             });
             builder.Services.AddAuthorization();
             builder.Services.AddRazorPages();
+            builder.Services.AddSignalR();
+
+            builder.Services.AddScoped<IChatService, ChatService>();
+            builder.Services.AddScoped<INotificationService, NotificationService>();
+            builder.Services.AddScoped<IDeviceService, DeviceService>();
+            builder.Services.AddScoped<IFcmService, FcmService>();
+
 
             builder.Services.AddScoped<IDataIntializer, DataInitializer>();
 
@@ -139,6 +160,8 @@ namespace Ajar_Waffer.API
             app.UseHttpsRedirection();
 
             app.UseCors("AllowAll");
+
+            app.MapHub<ChatHub>("/chatHub");
 
             app.UseCookiePolicy(new CookiePolicyOptions
             {

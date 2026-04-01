@@ -1,6 +1,7 @@
 ﻿using Ajar_Waffer.Domain.Entities.ChatModule;
 using Ajar_Waffer.Domain.Entities.IdentityModule;
 using Ajar_Waffer.Domain.Entities.ItemModule;
+using Ajar_Waffer.Domain.Entities.NotificationModule;
 using Ajar_Waffer.Domain.Entities.ReviewModule;
 using Ajar_Waffer.Persistence.Data.Configurations;
 using Domain.Entities;
@@ -28,7 +29,6 @@ namespace Ajar_Waffer.Persistence.Data.DbContexts
             #region User - Address Configuration
             // Configure the relationship between ApplicationUser and Address
 
-            builder.ApplyConfigurationsFromAssembly(typeof(AssemblyFile).Assembly);
             builder.Entity<ApplicationUser>()
                 .HasOne(a => a.Address)
                 .WithOne(ad => ad.User)
@@ -50,6 +50,8 @@ namespace Ajar_Waffer.Persistence.Data.DbContexts
         public DbSet<Category> Categories { get; set; }
         public DbSet<ItemImages> ItemImages { get; set; }
         public DbSet<Review> Reviews { get; set; }
+
+        public DbSet<UserDevice> userDevices { get; set; }
 
 
     }

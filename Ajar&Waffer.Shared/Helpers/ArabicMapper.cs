@@ -11,10 +11,10 @@ namespace Ajar_Waffer.Shared.Helpers
     {
         public static string MapCondition(string input) => input.Trim() switch
         {
-            "أول استخدام" => "Brand New",
+            "أول استخدام" => "BrandNew",
             "جديد" => "New",
             "مستخدم" => "Used",
-            "مستخدم بشدة" => "Heavily Used",
+            "مستخدم بشدة" => "HeavilyUsed",
             _ => input   // if already English, pass through unchanged           
         };
 

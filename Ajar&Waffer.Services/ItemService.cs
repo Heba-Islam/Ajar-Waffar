@@ -31,6 +31,7 @@ namespace Ajar_Waffer.Services
         }
         public async Task<Result<ItemResponseDTO>> AddItemAsync(AddItemDTO request, string ownerId)
         {
+            Console.WriteLine($"OwnerId from token: {ownerId}");
             // map Arabic to English first
             var mappedCondition = ArabicMapper.MapCondition(request.Condition);
             var mappedRentUnit = ArabicMapper.MapRentUnit(request.RentUnit);
@@ -120,8 +121,23 @@ namespace Ajar_Waffer.Services
                     });
                 }
             }
+            else
+            {
+                return Result<ItemResponseDTO>.Failure(
+                    new List<Error>
+                    {
+                Error.Validation(
+                    ErrorCodes.ValidationError,
+                    "يجب رفع صورة واحدة على الأقل للمنتج",
+                    "At least one image must be uploaded for the item"
+                )
+                    },
+                    "يجب رفع صورة واحدة على الأقل",
+                    "At least one image is required"
+                );
+            }
 
-            await _uow.GetRepository<Item, int>().AddAsync(item);
+                await _uow.GetRepository<Item, int>().AddAsync(item);
             await _uow.SaveChangesAsync();
 
             return await GetItemByIdAsync(item.Id);

@@ -7,9 +7,8 @@ using System.Threading.Tasks;
 
 namespace Ajar_Waffer.Domain.Entities.ChatModule
 {
-    public class Message
+    public class Message: BaseEntity<int>
     {
-        public int Id { get; set; }
         public string Content { get; set; } = string.Empty;
         public MessageType Type { get; set; } = MessageType.Text;
         public DateTime SentAt { get; set; } = DateTime.UtcNow;

@@ -18,5 +18,12 @@ namespace Ajar_Waffer.Shared.CommonResult
         public const string InvalidRentUnit = "INVALID_RENT_UNIT";
         public const string CategoryNotFound = "CATEGORY_NOT_FOUND";
         public const string CityNotFound = "CITY_NOT_FOUND";
+
+        public const string MessageNotFound = "MESSAGE_NOT_FOUND";
+        public const string DeviceNotFound = "DEVICE_NOT_FOUND";
+        public const string InvalidFcmToken = "INVALID_FCM_TOKEN";
+        public const string MessageSendFailed = "MESSAGE_SEND_FAILED";
+        public const string LocationSendFailed = "LOCATION_SEND_FAILED";
+        public const string DeviceRegFailed = "DEVICE_REGISTRATION_FAILED";
     }
 }

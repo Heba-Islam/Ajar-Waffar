@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Ajar_Waffer.Persistence.Data.Migrations
 {
     /// <inheritdoc />
-    public partial class ItemModuleReviewSetUp : Migration
+    public partial class AddItemAndReviewModule : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -25,6 +25,29 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "UserDevice",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    FcmToken = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    DevicePlatform = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    RegisteredAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    LastSeenAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UserId = table.Column<string>(type: "nvarchar(450)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_UserDevice", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_UserDevice_Users_UserId",
+                        column: x => x.UserId,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Items",
                 columns: table => new
                 {
@@ -38,8 +61,6 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                     Condition = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     AverageRate = table.Column<decimal>(type: "decimal(3,2)", precision: 3, scale: 2, nullable: false),
                     RentUnit = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    ImageUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    ImagePublicId = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     OwnerId = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     CategoryId = table.Column<int>(type: "int", nullable: false)
                 },
@@ -56,6 +77,27 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                         name: "FK_Items_Users_OwnerId",
                         column: x => x.OwnerId,
                         principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ItemImages",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Url = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    PublicId = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ItemId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ItemImages", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ItemImages_Items_ItemId",
+                        column: x => x.ItemId,
+                        principalTable: "Items",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -91,6 +133,11 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                 });
 
             migrationBuilder.CreateIndex(
+                name: "IX_ItemImages_ItemId",
+                table: "ItemImages",
+                column: "ItemId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Items_CategoryId",
                 table: "Items",
                 column: "CategoryId");
@@ -109,13 +156,24 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                 name: "IX_Reviews_ItemId",
                 table: "Reviews",
                 column: "ItemId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserDevice_UserId_LastSeenAt",
+                table: "UserDevice",
+                columns: new[] { "UserId", "LastSeenAt" });
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
+                name: "ItemImages");
+
+            migrationBuilder.DropTable(
                 name: "Reviews");
+
+            migrationBuilder.DropTable(
+                name: "UserDevice");
 
             migrationBuilder.DropTable(
                 name: "Items");

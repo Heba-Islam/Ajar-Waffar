@@ -7,9 +7,8 @@ using System.Threading.Tasks;
 
 namespace Ajar_Waffer.Domain.Entities.ChatModule
 {
-    public class UserLocation
+    public class UserLocation: BaseEntity<int>
     {
-        public int Id { get; set; }
         public double Latitude { get; set; }
         public double Longitude { get; set; }
         public string? Address { get; set; }
