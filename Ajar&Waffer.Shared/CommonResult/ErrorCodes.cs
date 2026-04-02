@@ -19,11 +19,19 @@ namespace Ajar_Waffer.Shared.CommonResult
         public const string CategoryNotFound = "CATEGORY_NOT_FOUND";
         public const string CityNotFound = "CITY_NOT_FOUND";
 
+
         public const string MessageNotFound = "MESSAGE_NOT_FOUND";
         public const string DeviceNotFound = "DEVICE_NOT_FOUND";
         public const string InvalidFcmToken = "INVALID_FCM_TOKEN";
         public const string MessageSendFailed = "MESSAGE_SEND_FAILED";
         public const string LocationSendFailed = "LOCATION_SEND_FAILED";
         public const string DeviceRegFailed = "DEVICE_REGISTRATION_FAILED";
+
+
+        public const string ReviewNotFound = "REVIEW_NOT_FOUND";
+        public const string ReviewUnauthorized = "REVIEW_UNAUTHORIZED";
+        public const string ReviewAlreadyExists = "REVIEW_ALREADY_EXISTS";
+        public const string OrderNotCompleted = "ORDER_NOT_COMPLETED";
+        public const string InvalidReviewType = "INVALID_REVIEW_TYPE";
     }
 }

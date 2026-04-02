@@ -15,7 +15,7 @@ namespace Ajar_Waffer.Domain.Entities.IdentityModule
         public string FirstName { get; set; } = default!;
         public string LastName { get; set; } = default!;
         public string FullName => $"{FirstName} {LastName}";
-        public double Rating { get; set; } = 0.0;
+        public Decimal AverageRate { get; set; } = 0;
         public Address? Address { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public bool IsActive { get; set; } = true;

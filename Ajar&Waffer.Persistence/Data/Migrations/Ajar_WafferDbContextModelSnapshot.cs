@@ -136,6 +136,9 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("AverageRate")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
@@ -192,9 +195,6 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
 
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("bit");
-
-                    b.Property<double>("Rating")
-                        .HasColumnType("float");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
@@ -417,11 +417,19 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
+                    b.Property<int>("ReviewType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ReviewedUserId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AuthorId");
 
                     b.HasIndex("ItemId");
+
+                    b.HasIndex("ReviewedUserId");
 
                     b.ToTable("Reviews", t =>
                         {
@@ -706,9 +714,15 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Ajar_Waffer.Domain.Entities.IdentityModule.ApplicationUser", "ReviewedUser")
+                        .WithMany()
+                        .HasForeignKey("ReviewedUserId");
+
                     b.Navigation("Author");
 
                     b.Navigation("Item");
+
+                    b.Navigation("ReviewedUser");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

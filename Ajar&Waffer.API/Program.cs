@@ -129,6 +129,8 @@ namespace Ajar_Waffer.API
             builder.Services.AddScoped<IDeviceService, DeviceService>();
             builder.Services.AddScoped<IFcmService, FcmService>();
 
+            builder.Services.AddScoped<IReviewService, ReviewService>();
+
 
             builder.Services.AddScoped<IDataIntializer, DataInitializer>();
 

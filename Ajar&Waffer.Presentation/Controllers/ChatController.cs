@@ -1,4 +1,5 @@
 ﻿using Ajar_Waffer.ServicesAbstraction;
+using Ajar_Waffer.Shared.DTOs.ChatDTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -17,6 +18,26 @@ namespace Ajar_Waffer.Presentation.Controllers
 
         public ChatController(IChatService chatService)
             => _chatService = chatService;
+
+        // POST api/chat/Sendmessages
+        [HttpPost("sendMessage")]
+        public async Task<IActionResult> SendMessage([FromBody] SendMessageDto dto)
+        {
+            var senderId = GetUserId();
+            var senderName = User.Identity!.Name!;
+            var result = await _chatService.SendMessageAsync(senderId, senderName, dto);
+            return HandleResult(result);
+        }
+
+        // POST api/chat/SendLocation
+        [HttpPost("sendLocation")]
+        public async Task<IActionResult> SendLocation([FromBody] SendLocationDto dto)
+        {
+            var senderId = GetUserId();
+            var senderName = User.Identity!.Name!;
+            var result = await _chatService.SendLocationAsync(senderId, senderName, dto);
+            return HandleResult(result);
+        }
 
         // GET api/chat/conversations
         [HttpGet("conversations")]

@@ -24,6 +24,13 @@ namespace Ajar_Waffer.Shared.Notifications
                 Body: "شارك موقعه معك",
                 Data: new() { ["type"] = "location", ["messageId"] = messageId }
             );
+        public static (string Title, string Body, Dictionary<string, string> Data)
+            NewImage(string senderName, string messageId) =>
+            (
+                Title: senderName,
+                Body: "شارك صورة معك",
+                Data: new() { ["type"] = "image", ["messageId"] = messageId }
+            );
 
         // Orders
         public static (string Title, string Body, Dictionary<string, string> Data)

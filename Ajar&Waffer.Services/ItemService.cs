@@ -1,7 +1,9 @@
 ﻿using Ajar_Waffer.Domain.Entities.ItemModule;
 using Ajar_Waffer.Domain.Entities.ItemModule.Enums;
+using Ajar_Waffer.Domain.Entities.ReviewModule;
 using Ajar_Waffer.Domain.Interfaces;
 using Ajar_Waffer.Services.SpecificationServices.ItemSpecification;
+using Ajar_Waffer.Services.SpecificationServices.ReviewSpecifications;
 using Ajar_Waffer.ServicesAbstraction;
 using Ajar_Waffer.Shared;
 using Ajar_Waffer.Shared.CommonResult;
@@ -404,5 +406,26 @@ namespace Ajar_Waffer.Services
 
             return await GetItemByIdAsync(item.Id);
         }
+
+
+        #region Average Rate Update
+        public async Task UpdateAverageRateAsync(int itemId)
+        {
+            var spec = new ReviewSpecification(itemId, 1, int.MaxValue);
+            var reviews = await _uow.GetRepository<Review, int>()
+                              .GetAllAsync(spec);
+
+            var item = await _uow.GetRepository<Item, int>()
+                           .GetByIdAsync(itemId);
+            if (item is null) return;
+
+            item.AverageRate = reviews.Any()
+                ? reviews.Average(r => r.Rate)
+                : 0;
+
+            _uow.GetRepository<Item, int>().Update(item);
+            await _uow.SaveChangesAsync();
+        }
+        #endregion
     }
 }

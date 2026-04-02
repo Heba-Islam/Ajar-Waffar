@@ -1,4 +1,6 @@
-﻿namespace Ajar_Waffer.Shared.DTOs.ChatDTOs
+﻿using Microsoft.AspNetCore.Http;
+
+namespace Ajar_Waffer.Shared.DTOs.ChatDTOs
 {
     public class SendMessageDto
     {

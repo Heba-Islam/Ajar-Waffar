@@ -10,6 +10,7 @@ using AutoMapper;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -41,10 +42,12 @@ namespace Ajar_Waffer.Services
                 await _unitOfWork.GetRepository<Message, int>().AddAsync(message);
                 await _unitOfWork.SaveChangesAsync();
 
-                // استخدم الـ template
+               
                 var (title, body, data) = message.Type == MessageType.Location
                     ? NotificationTemplates.NewLocation(senderName, message.Id.ToString())
                     : NotificationTemplates.NewMessage(senderName, dto.Content, message.Id.ToString());
+
+
 
                 await _notificationService.SendToUserAsync(dto.ReceiverId, title, body, data);
 
