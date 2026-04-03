@@ -2,6 +2,7 @@
 using Ajar_Waffer.Domain.Entities.IdentityModule;
 using Ajar_Waffer.Domain.Entities.ItemModule;
 using Ajar_Waffer.Domain.Entities.NotificationModule;
+using Ajar_Waffer.Domain.Entities.RentalRequestModule;
 using Ajar_Waffer.Domain.Entities.ReviewModule;
 using Ajar_Waffer.Persistence.Data.Configurations;
 using Domain.Entities;
@@ -37,8 +38,10 @@ namespace Ajar_Waffer.Persistence.Data.DbContexts
 
             builder.Entity<ApplicationUser>().Ignore(u => u.FullName);
             #endregion
+
             builder.Entity<ItemImages>()
             .ToTable("ItemImages");
+
             builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
         }
@@ -52,6 +55,8 @@ namespace Ajar_Waffer.Persistence.Data.DbContexts
         public DbSet<Review> Reviews { get; set; }
 
         public DbSet<UserDevice> userDevices { get; set; }
+        public DbSet<RentalRequest> RentalRequests { get; set; }
+
 
 
     }

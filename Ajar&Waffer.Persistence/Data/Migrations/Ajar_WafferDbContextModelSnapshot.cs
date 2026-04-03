@@ -391,6 +391,64 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                     b.ToTable("userDevices");
                 });
 
+            modelBuilder.Entity("Ajar_Waffer.Domain.Entities.RentalRequestModule.RentalRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("City")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("FullName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Governorate")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RenteeId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Street")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("TotalPrice")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("rentalRequestStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ItemId");
+
+                    b.HasIndex("RenteeId");
+
+                    b.ToTable("RentalRequests");
+                });
+
             modelBuilder.Entity("Ajar_Waffer.Domain.Entities.ReviewModule.Review", b =>
                 {
                     b.Property<int>("Id")
@@ -690,6 +748,25 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Ajar_Waffer.Domain.Entities.RentalRequestModule.RentalRequest", b =>
+                {
+                    b.HasOne("Ajar_Waffer.Domain.Entities.ItemModule.Item", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Ajar_Waffer.Domain.Entities.IdentityModule.ApplicationUser", "Rentee")
+                        .WithMany()
+                        .HasForeignKey("RenteeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Item");
+
+                    b.Navigation("Rentee");
                 });
 
             modelBuilder.Entity("Ajar_Waffer.Domain.Entities.ReviewModule.Review", b =>
