@@ -22,6 +22,7 @@ namespace Ajar_Waffer.Shared.DTOs.ItemDTOs
     string CategoryName,
     string OwnerName,
     string? OwnerPictureUrl,
+    string OwnerId,
     string? City,
     decimal AverageRate
 );

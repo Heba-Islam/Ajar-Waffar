@@ -18,6 +18,7 @@ namespace Ajar_Waffer.Shared.DTOs.ItemDTOs
     string? CategoryName,
     IEnumerable<IFormFile>? Images,
     string? City,
-    bool? IsAvailable
+    bool? IsAvailable,
+    string? OwnterId
     );
 }

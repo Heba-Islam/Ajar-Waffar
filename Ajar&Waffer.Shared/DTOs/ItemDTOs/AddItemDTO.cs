@@ -9,6 +9,7 @@ namespace Ajar_Waffer.Shared.DTOs.ItemDTOs
 {
     public record AddItemDTO(
        string Name,
+       string OwnerId,
        string Description,
        decimal Price,
        decimal Insurance,

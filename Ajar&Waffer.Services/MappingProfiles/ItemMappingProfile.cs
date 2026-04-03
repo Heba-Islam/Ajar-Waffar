@@ -22,6 +22,8 @@ namespace Ajar_Waffer.Services.MappingProfiles
                     opt => opt.MapFrom(src => src.Owner.FullName))
                 .ForCtorParam(nameof(ItemResponseDTO.OwnerPictureUrl),
                     opt => opt.MapFrom(src => src.Owner.ImageUrl))
+                .ForCtorParam(nameof(ItemResponseDTO.OwnerId),
+                    opt => opt.MapFrom(src => src.Owner.Id))
                 .ForCtorParam(nameof(ItemResponseDTO.City),
                     opt => opt.MapFrom(src => src.Owner.Address != null? src.Owner.Address.City : null))
                 .ForCtorParam(nameof(ItemResponseDTO.Condition),
@@ -37,9 +39,11 @@ namespace Ajar_Waffer.Services.MappingProfiles
                .ForMember(dest => dest.RentUnit, opt => opt.Ignore())
                .ForMember(dest => dest.Images, opt => opt.Ignore())
                .ForMember(dest => dest.OwnerId, opt => opt.Ignore())
-               .ForMember(dest => dest.CategoryId, opt => opt.Ignore()) 
-               .ForMember(dest => dest.AverageRate, opt => opt.Ignore())   
-               .ForMember(dest => dest.Reviews, opt => opt.Ignore());
+               .ForMember(dest => dest.CategoryId, opt => opt.Ignore())
+               .ForMember(dest => dest.AverageRate, opt => opt.Ignore())
+               .ForMember(dest => dest.Reviews, opt => opt.Ignore())
+               .ForCtorParam(nameof(Item.OwnerId),
+                    opt => opt.MapFrom(src => src.OwnerId));
 
             CreateMap<Category, CategoryResponseDTO>()
               .ForCtorParam(nameof(CategoryResponseDTO.Id), opt => opt.MapFrom(src => src.Id))
