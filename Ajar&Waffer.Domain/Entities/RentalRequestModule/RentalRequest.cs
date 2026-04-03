@@ -12,7 +12,7 @@ namespace Ajar_Waffer.Domain.Entities.RentalRequestModule
     {
         public DateOnly StartDate { get; set; }
         public DateOnly EndDate { get; set; }
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime CreatedAt { get; set; }
         public decimal TotalPrice { get; set; } = default!;
         public RequestStatus rentalRequestStatus { get; set; } = default!;
 

@@ -6,6 +6,7 @@ using Ajar_Waffer.Domain.Entities.RentalRequestModule;
 using Ajar_Waffer.Domain.Entities.ReviewModule;
 using Ajar_Waffer.Persistence.Data.Configurations;
 using Domain.Entities;
+using FirebaseAdmin.Messaging;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -15,6 +16,7 @@ using System.Reflection;
 using System.Reflection.Emit;
 using System.Text;
 using System.Threading.Tasks;
+using Message = Ajar_Waffer.Domain.Entities.ChatModule.Message;
 
 namespace Ajar_Waffer.Persistence.Data.DbContexts
 {
@@ -58,6 +60,5 @@ namespace Ajar_Waffer.Persistence.Data.DbContexts
         public DbSet<RentalRequest> RentalRequests { get; set; }
 
 
-
-    }
+        }
 }
