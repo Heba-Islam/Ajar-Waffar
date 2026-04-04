@@ -12,6 +12,7 @@ namespace Ajar_Waffer.Shared.CommonResult
         public const string UserNotFound = "USER_NOT_FOUND";
         public const string InvalidCredentials = "INVALID_CREDENTIALS";
         public const string ValidationError = "VALIDATION_ERROR";
+
         public const string ItemNotFound = "ITEM_NOT_FOUND";
         public const string ItemUnauthorized = "ITEM_UNAUTHORIZED";
         public const string InvalidCondition = "INVALID_CONDITION";
@@ -33,5 +34,9 @@ namespace Ajar_Waffer.Shared.CommonResult
         public const string ReviewAlreadyExists = "REVIEW_ALREADY_EXISTS";
         public const string OrderNotCompleted = "ORDER_NOT_COMPLETED";
         public const string InvalidReviewType = "INVALID_REVIEW_TYPE";
+
+        public const string RentalRequestNotFound = "RENTAL_REQUEST_NOT_FOUND";
+        public const string RentalRequestUnauthorized = "RENTAL_REQUEST_UNAUTHORIZED";
+        public const string DidNotAgreeToRentalTerms = "DID_NOT_AGREE_TO_RENTAL_TERMS";
     }
 }

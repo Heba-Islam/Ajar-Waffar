@@ -35,5 +35,15 @@ namespace Ajar_Waffer.Shared.Helpers
             "معدات سفر" => "Travel Gear",
             _ => input
         };
+
+        public static string MapRentalRequestStatus(string input) => input.Trim() switch
+        {
+            "قيد الموافقة" => "Pending",
+            "الجارية" => "Approved",
+            "السابقة" => "Completed",
+            "المرفوضة" => "Rejected",
+            "الملغاة" => "Cancelled",
+            _ => input
+        };
     }
 }

@@ -48,58 +48,45 @@ namespace Ajar_Waffer.Services.MappingProfiles
                 .ForCtorParam(nameof(RentalRequestDetailsDTO.RentUnit),
                     opt => opt.MapFrom(src => src.Item.RentUnit))
                 .ForCtorParam(nameof(RentalRequestDetailsDTO.TotalPrice),
-                    opt => opt.MapFrom(src => src.TotalPrice));
-
-            CreateMap<CreateARequestDTO, RentalRequest>()
-          .ForMember(dest => dest.rentalRequestStatus,
-         opt => opt.MapFrom(src => RequestStatus.Pending))
-     .ForMember(dest => dest.StartDate,
-         opt => opt.MapFrom(src => src.FromDate))
-     .ForMember(dest => dest.EndDate,
-         opt => opt.MapFrom(src => src.ToDate))
-     .ForMember(dest => dest.TotalPrice,
-         opt => opt.MapFrom(src => src.TotalPrice))
-     .ForMember(dest => dest.FullName,
-         opt => opt.MapFrom(src => src.UserName))
-     .ForMember(dest => dest.PhoneNumber,
-         opt => opt.MapFrom(src => src.PhoneNumber))
-     .ForMember(dest => dest.City,
-         opt => opt.MapFrom(src => src.City))
-     .ForMember(dest => dest.Street,
-         opt => opt.MapFrom(src => src.Street))
-     .ForMember(dest => dest.Governorate,
-         opt => opt.MapFrom(src => src.Governorate))
-     .ForMember(dest => dest.Email,
-         opt => opt.MapFrom(src => src.Email));
+                    opt => opt.MapFrom(src => src.TotalPrice));        
 
             CreateMap<RentalRequest, OwnerRequestSummaryDTO>()
-    .ForMember(dest => dest.ItemName,
+    .ForCtorParam(nameof(OwnerRequestSummaryDTO.ItemImages),
+        opt => opt.MapFrom(src => src.Item.Images.Select(i => i.Url)))
+    .ForCtorParam(nameof(OwnerRequestSummaryDTO.ItemName),
         opt => opt.MapFrom(src => src.Item.Name))
-    .ForMember(dest => dest.Name,
+    .ForCtorParam(nameof(OwnerRequestSummaryDTO.Name),
         opt => opt.MapFrom(src => src.Rentee.FullName))
-    .ForMember(dest => dest.FromDate,
+    .ForCtorParam(nameof(OwnerRequestSummaryDTO.FromDate),
         opt => opt.MapFrom(src => src.StartDate))
-    .ForMember(dest => dest.ToDate,
+    .ForCtorParam(nameof(OwnerRequestSummaryDTO.ToDate),
         opt => opt.MapFrom(src => src.EndDate))
-    .ForMember(dest => dest.TotalPrice,
+    .ForCtorParam(nameof(OwnerRequestSummaryDTO.TotalPrice),
         opt => opt.MapFrom(src => src.TotalPrice))
-    .ForMember(dest => dest.ItemImages,
-        opt => opt.MapFrom(src => src.Item.Images.Select(i => i.Url)));
+    .ForCtorParam(nameof(OwnerRequestSummaryDTO.TimeLeftInDays),
+        opt => opt.MapFrom(src =>
+            src.rentalRequestStatus == RequestStatus.Approved
+                ? (int?)(src.EndDate.DayNumber - DateOnly.FromDateTime(DateTime.UtcNow).DayNumber)
+                : null));
 
             CreateMap<RentalRequest, RentalRequestSummaryDTO>()
-    .ForMember(dest => dest.ItemName,
+    .ForCtorParam(nameof(RentalRequestSummaryDTO.ItemImages),
+        opt => opt.MapFrom(src => src.Item.Images.Select(i => i.Url)))
+    .ForCtorParam(nameof(RentalRequestSummaryDTO.ItemName),
         opt => opt.MapFrom(src => src.Item.Name))
-    .ForMember(dest => dest.Name,
-        opt => opt.MapFrom(src => src.Item.Owner.FullName))
-    .ForMember(dest => dest.FromDate,
+    .ForCtorParam(nameof(RentalRequestSummaryDTO.Name),
+        opt => opt.MapFrom(src => src.Item.Owner.FullName))   // ← owner's name
+    .ForCtorParam(nameof(RentalRequestSummaryDTO.FromDate),
         opt => opt.MapFrom(src => src.StartDate))
-    .ForMember(dest => dest.ToDate,
+    .ForCtorParam(nameof(RentalRequestSummaryDTO.ToDate),
         opt => opt.MapFrom(src => src.EndDate))
-    .ForMember(dest => dest.TotalPrice,
+    .ForCtorParam(nameof(RentalRequestSummaryDTO.TotalPrice),
         opt => opt.MapFrom(src => src.TotalPrice))
-    .ForMember(dest => dest.ItemImages,
-        opt => opt.MapFrom(src => src.Item.Images.Select(i => i.Url)));
-
+    .ForCtorParam(nameof(RentalRequestSummaryDTO.TimeLeftInDays),
+        opt => opt.MapFrom(src =>
+            src.rentalRequestStatus == RequestStatus.Approved
+                ? (int?)(src.EndDate.DayNumber - DateOnly.FromDateTime(DateTime.UtcNow).DayNumber)
+                : null));
         }
     }
 }

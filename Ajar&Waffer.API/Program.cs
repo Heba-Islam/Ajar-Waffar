@@ -9,9 +9,11 @@ using Ajar_Waffer.Persistence.Data.DataSeed;
 using Ajar_Waffer.Persistence.Data.DbContexts;
 using Ajar_Waffer.Persistence.Repositories;
 using Ajar_Waffer.Services;
+using Ajar_Waffer.Services.BackgroundJobs;
 using Ajar_Waffer.ServicesAbstraction;
 using Domain.Interfaces;
 using ECommerce.Services.MappingProfiles;
+using Hangfire;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -130,7 +132,7 @@ namespace Ajar_Waffer.API
             builder.Services.AddScoped<IFcmService, FcmService>();
 
             builder.Services.AddScoped<IReviewService, ReviewService>();
-
+            builder.Services.AddScoped<IRentalRequestService, RentalRequestService>();
 
             builder.Services.AddScoped<IDataIntializer, DataInitializer>();
 
@@ -144,10 +146,18 @@ namespace Ajar_Waffer.API
                           .AllowAnyHeader()
                 );
             });
+            // add Hangfire
+            builder.Services.AddHangfire(config =>
+                config.UseSqlServerStorage(
+                    builder.Configuration.GetConnectionString("DefaultConnection")));
+            builder.Services.AddHangfireServer();
+            builder.Services.AddScoped<RentalCompletionJob>();
 
+            // after app is built — schedule daily job
+           
 
             var app = builder.Build();
-
+            
             await app.MigrateDatabaseAsync();
             await app.SeedDataAsync();
 
@@ -176,6 +186,13 @@ namespace Ajar_Waffer.API
             app.MapRazorPages();
 
             app.MapControllers();
+
+            app.UseHangfireDashboard();
+            RecurringJob.AddOrUpdate<RentalCompletionJob>(
+                "complete-expired-rentals",
+                job => job.ExecuteAsync(),
+                Cron.HourInterval(2)
+            );
 
             app.Run();
         }
