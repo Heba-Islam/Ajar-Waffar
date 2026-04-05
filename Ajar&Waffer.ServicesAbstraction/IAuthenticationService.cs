@@ -24,6 +24,9 @@ namespace Ajar_Waffer.ServicesAbstraction
         Task<Result<AddressAndPhoneNumberDTO>> GetAddressAysnc(string userId);
         Task<Result<AuthResponseDTO>> UpdateUserAysnc(string userId, UpdateUserDTO updateUserDTO);
         Task<Result<FileUploadResultDTO>> UpdateProfileImageAysnc(string userId, IFormFile newImage);
+        Task<Result<List<AuthResponseDTO>>> GetAllUsersAsync();
+        Task<Result<AuthResponseDTO>> GetUserByIdAsync(string userId);
+
         Task UpdateUserAverageRateAsync(string userId);
 
 
