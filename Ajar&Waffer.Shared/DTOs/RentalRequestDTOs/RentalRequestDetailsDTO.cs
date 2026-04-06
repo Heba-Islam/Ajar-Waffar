@@ -8,7 +8,7 @@ namespace Ajar_Waffer.Shared.DTOs.RentalRequestDTOs
 {
     public record  RentalRequestDetailsDTO
     (
-
+    int ItemId,
     IEnumerable<string> ItemImages,
     string ItemCondition,
     string ItemName,

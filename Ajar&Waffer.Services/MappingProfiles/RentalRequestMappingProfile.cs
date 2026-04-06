@@ -14,75 +14,81 @@ namespace Ajar_Waffer.Services.MappingProfiles
         public RentalRequestMappingProfile()
         {
             CreateMap<RentalRequest, RentalRequestDetailsDTO>()
-                .ForCtorParam(nameof(RentalRequestDetailsDTO.ItemImages),
+                .ForMember(nameof(RentalRequestDetailsDTO.ItemImages),
                     opt => opt.MapFrom(src => src.Item.Images.Select(i => i.Url)))
-                .ForCtorParam(nameof(RentalRequestDetailsDTO.ItemCondition),
+                .ForMember(nameof(RentalRequestDetailsDTO.ItemId),
+                    opt => opt.MapFrom(src => src.Item.Id))
+                .ForMember(nameof(RentalRequestDetailsDTO.ItemCondition),
                     opt => opt.MapFrom(src => src.Item.Condition.ToString()))
-                .ForCtorParam(nameof(RentalRequestDetailsDTO.ItemName),
+                .ForMember(nameof(RentalRequestDetailsDTO.ItemName),
                     opt => opt.MapFrom(src => src.Item.Name))
-                .ForCtorParam(nameof(RentalRequestDetailsDTO.ItemRate),
+                .ForMember(nameof(RentalRequestDetailsDTO.ItemRate),
                     opt => opt.MapFrom(src => src.Item.AverageRate))
-                .ForCtorParam(nameof(RentalRequestDetailsDTO.FromDate),
+                .ForMember(nameof(RentalRequestDetailsDTO.FromDate),
                     opt => opt.MapFrom(src => src.StartDate))
-                .ForCtorParam(nameof(RentalRequestDetailsDTO.ToDate),
+                .ForMember(nameof(RentalRequestDetailsDTO.ToDate),
                     opt => opt.MapFrom(src => src.EndDate))
-                .ForCtorParam(nameof(RentalRequestDetailsDTO.UserName),
+                .ForMember(nameof(RentalRequestDetailsDTO.UserName),
                     opt => opt.MapFrom(src => src.Rentee.FullName))
-                .ForCtorParam(nameof(RentalRequestDetailsDTO.Governorate),
+                .ForMember(nameof(RentalRequestDetailsDTO.Governorate),
                     opt => opt.MapFrom(src =>
                         src.Rentee.Address != null ? src.Rentee.Address.Governorate : null))
-                .ForCtorParam(nameof(RentalRequestDetailsDTO.City),
+                .ForMember(nameof(RentalRequestDetailsDTO.City),
                     opt => opt.MapFrom(src =>
                         src.Rentee.Address != null ? src.Rentee.Address.City : null))
-                .ForCtorParam(nameof(RentalRequestDetailsDTO.Street),
+                .ForMember(nameof(RentalRequestDetailsDTO.Street),
                     opt => opt.MapFrom(src =>
                         src.Rentee.Address != null ? src.Rentee.Address.Street : null))
-                .ForCtorParam(nameof(RentalRequestDetailsDTO.PhoneNumber),
+                .ForMember(nameof(RentalRequestDetailsDTO.PhoneNumber),
                     opt => opt.MapFrom(src => src.Rentee.PhoneNumber))
-                .ForCtorParam(nameof(RentalRequestDetailsDTO.Email),
+                .ForMember(nameof(RentalRequestDetailsDTO.Email),
                     opt => opt.MapFrom(src => src.Rentee.Email))
-                .ForCtorParam(nameof(RentalRequestDetailsDTO.Price),
+                .ForMember(nameof(RentalRequestDetailsDTO.Price),
                     opt => opt.MapFrom(src => src.Item.Price))
-                .ForCtorParam(nameof(RentalRequestDetailsDTO.Insurance),
+                .ForMember(nameof(RentalRequestDetailsDTO.Insurance),
                     opt => opt.MapFrom(src => src.Item.Insurance))
-                .ForCtorParam(nameof(RentalRequestDetailsDTO.RentUnit),
+                .ForMember(nameof(RentalRequestDetailsDTO.RentUnit),
                     opt => opt.MapFrom(src => src.Item.RentUnit))
-                .ForCtorParam(nameof(RentalRequestDetailsDTO.TotalPrice),
+                .ForMember(nameof(RentalRequestDetailsDTO.TotalPrice),
                     opt => opt.MapFrom(src => src.TotalPrice));        
 
             CreateMap<RentalRequest, OwnerRequestSummaryDTO>()
-    .ForCtorParam(nameof(OwnerRequestSummaryDTO.ItemImages),
+    .ForMember(nameof(OwnerRequestSummaryDTO.ItemImages),
         opt => opt.MapFrom(src => src.Item.Images.Select(i => i.Url)))
-    .ForCtorParam(nameof(OwnerRequestSummaryDTO.ItemName),
+    .ForMember(nameof(OwnerRequestSummaryDTO.ItemId),
+        opt => opt.MapFrom(src => src.Item.Id))
+    .ForMember(nameof(OwnerRequestSummaryDTO.ItemName),
         opt => opt.MapFrom(src => src.Item.Name))
-    .ForCtorParam(nameof(OwnerRequestSummaryDTO.Name),
+    .ForMember(nameof(OwnerRequestSummaryDTO.Name),
         opt => opt.MapFrom(src => src.Rentee.FullName))
-    .ForCtorParam(nameof(OwnerRequestSummaryDTO.FromDate),
+    .ForMember(nameof(OwnerRequestSummaryDTO.FromDate),
         opt => opt.MapFrom(src => src.StartDate))
-    .ForCtorParam(nameof(OwnerRequestSummaryDTO.ToDate),
+    .ForMember(nameof(OwnerRequestSummaryDTO.ToDate),
         opt => opt.MapFrom(src => src.EndDate))
-    .ForCtorParam(nameof(OwnerRequestSummaryDTO.TotalPrice),
+    .ForMember(nameof(OwnerRequestSummaryDTO.TotalPrice),
         opt => opt.MapFrom(src => src.TotalPrice))
-    .ForCtorParam(nameof(OwnerRequestSummaryDTO.TimeLeftInDays),
+    .ForMember(nameof(OwnerRequestSummaryDTO.TimeLeftInDays),
         opt => opt.MapFrom(src =>
             src.rentalRequestStatus == RequestStatus.Approved
                 ? (int?)(src.EndDate.DayNumber - DateOnly.FromDateTime(DateTime.UtcNow).DayNumber)
                 : null));
 
             CreateMap<RentalRequest, RentalRequestSummaryDTO>()
-    .ForCtorParam(nameof(RentalRequestSummaryDTO.ItemImages),
+    .ForMember(nameof(RentalRequestSummaryDTO.ItemImages),
         opt => opt.MapFrom(src => src.Item.Images.Select(i => i.Url)))
-    .ForCtorParam(nameof(RentalRequestSummaryDTO.ItemName),
+    .ForMember(nameof(RentalRequestSummaryDTO.ItemId),
+        opt => opt.MapFrom(src => src.Item.Id))
+    .ForMember(nameof(RentalRequestSummaryDTO.ItemName),
         opt => opt.MapFrom(src => src.Item.Name))
-    .ForCtorParam(nameof(RentalRequestSummaryDTO.Name),
+    .ForMember(nameof(RentalRequestSummaryDTO.Name),
         opt => opt.MapFrom(src => src.Item.Owner.FullName))   // ← owner's name
-    .ForCtorParam(nameof(RentalRequestSummaryDTO.FromDate),
+    .ForMember(nameof(RentalRequestSummaryDTO.FromDate),
         opt => opt.MapFrom(src => src.StartDate))
-    .ForCtorParam(nameof(RentalRequestSummaryDTO.ToDate),
+    .ForMember(nameof(RentalRequestSummaryDTO.ToDate),
         opt => opt.MapFrom(src => src.EndDate))
-    .ForCtorParam(nameof(RentalRequestSummaryDTO.TotalPrice),
+    .ForMember(nameof(RentalRequestSummaryDTO.TotalPrice),
         opt => opt.MapFrom(src => src.TotalPrice))
-    .ForCtorParam(nameof(RentalRequestSummaryDTO.TimeLeftInDays),
+    .ForMember(nameof(RentalRequestSummaryDTO.TimeLeftInDays),
         opt => opt.MapFrom(src =>
             src.rentalRequestStatus == RequestStatus.Approved
                 ? (int?)(src.EndDate.DayNumber - DateOnly.FromDateTime(DateTime.UtcNow).DayNumber)

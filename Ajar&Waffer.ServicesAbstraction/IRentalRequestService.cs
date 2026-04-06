@@ -12,6 +12,7 @@ namespace Ajar_Waffer.ServicesAbstraction
 {
     public interface IRentalRequestService
     {
+        //fix dtooooooooooooooooooooooooooooooooooooooooooooooooo
         Task<Result<RentalRequestDetailsDTO>> SendRequestAsync(CreateARequestDTO request, string renteeId);
         Task<Result<PaginatedResult<OwnerRequestSummaryDTO>>> GetReceivedRequestsAsync(string ownerId, int pageIndex, int pageSize, RequestStatus? status);
         Task<Result<PaginatedResult<RentalRequestSummaryDTO>>> GetSentRequestsAsync(string renteeId, int pageIndex, int pageSize, RequestStatus? status = null);

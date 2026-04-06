@@ -7,22 +7,10 @@ using System.Threading.Tasks;
 namespace Ajar_Waffer.Shared.DTOs.RentalRequestDTOs
 {
     public record CreateARequestDTO(
-    int ItemId,
-    IEnumerable<string> ItemImages,  
-    string ItemCondition,            
-    string ItemName,                  
-    decimal ItemRate,                 
-    decimal Price,                    
-    decimal Insurance,                
-    string RentUnit,                  
+    int ItemId,             
     DateOnly FromDate,                
-    DateOnly ToDate,                  
-    string UserName,                  
-    string PhoneNumber,               
-    string Governorate,               
-    string City,                      
-    string Street,                    
-    string Email,                     
+    DateOnly ToDate,       
+    int Duration,
     bool AgreeToTerms                 
     
 );

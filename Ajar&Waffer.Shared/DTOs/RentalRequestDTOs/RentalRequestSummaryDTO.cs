@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 namespace Ajar_Waffer.Shared.DTOs.RentalRequestDTOs
 {
     public record RentalRequestSummaryDTO(
+           int ItemId,
            IEnumerable<string> ItemImages,
            string ItemName,
            string Name,
@@ -18,6 +19,7 @@ namespace Ajar_Waffer.Shared.DTOs.RentalRequestDTOs
         );
 
     public record OwnerRequestSummaryDTO(
+          int ItemId,
           IEnumerable<string> ItemImages,
           string ItemName,
           string Name,

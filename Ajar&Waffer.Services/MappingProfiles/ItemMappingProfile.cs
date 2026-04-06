@@ -16,21 +16,21 @@ namespace Ajar_Waffer.Services.MappingProfiles
         public ItemMappingProfile()
         {
             CreateMap<Item, ItemResponseDTO>()
-                .ForCtorParam(nameof(ItemResponseDTO.CategoryName),
+                .ForMember(nameof(ItemResponseDTO.CategoryName),
                     opt => opt.MapFrom(src => src.Category.Name))
-                .ForCtorParam(nameof(ItemResponseDTO.OwnerName),
+                .ForMember(nameof(ItemResponseDTO.OwnerName),
                     opt => opt.MapFrom(src => src.Owner.FullName))
-                .ForCtorParam(nameof(ItemResponseDTO.OwnerPictureUrl),
+                .ForMember(nameof(ItemResponseDTO.OwnerPictureUrl),
                     opt => opt.MapFrom(src => src.Owner.ImageUrl))
-                .ForCtorParam(nameof(ItemResponseDTO.OwnerId),
+                .ForMember(nameof(ItemResponseDTO.OwnerId),
                     opt => opt.MapFrom(src => src.Owner.Id))
-                .ForCtorParam(nameof(ItemResponseDTO.City),
+                .ForMember(nameof(ItemResponseDTO.City),
                     opt => opt.MapFrom(src => src.Owner.Address != null? src.Owner.Address.City : null))
-                .ForCtorParam(nameof(ItemResponseDTO.Condition),
+                .ForMember(nameof(ItemResponseDTO.Condition),
                     opt => opt.MapFrom(src => src.Condition.ToString()))
-                .ForCtorParam(nameof(ItemResponseDTO.RentUnit),
+                .ForMember(nameof(ItemResponseDTO.RentUnit),
                     opt => opt.MapFrom(src => src.RentUnit.ToString()))
-                .ForCtorParam(nameof(ItemResponseDTO.ItemImages),
+                .ForMember(nameof(ItemResponseDTO.ItemImages),
                     opt => opt.MapFrom(src => src.Images.Select(img => img.Url)))
                 ;
 
@@ -42,12 +42,12 @@ namespace Ajar_Waffer.Services.MappingProfiles
                .ForMember(dest => dest.CategoryId, opt => opt.Ignore())
                .ForMember(dest => dest.AverageRate, opt => opt.Ignore())
                .ForMember(dest => dest.Reviews, opt => opt.Ignore())
-               .ForCtorParam(nameof(Item.OwnerId),
+               .ForMember(nameof(Item.OwnerId),
                     opt => opt.MapFrom(src => src.OwnerId));
 
             CreateMap<Category, CategoryResponseDTO>()
-              .ForCtorParam(nameof(CategoryResponseDTO.Id), opt => opt.MapFrom(src => src.Id))
-              .ForCtorParam(nameof(CategoryResponseDTO.Name), opt => opt.MapFrom(src => src.Name));
+              .ForMember(nameof(CategoryResponseDTO.Id), opt => opt.MapFrom(src => src.Id))
+              .ForMember(nameof(CategoryResponseDTO.Name), opt => opt.MapFrom(src => src.Name));
         }
     }
 }

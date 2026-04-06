@@ -16,8 +16,8 @@ namespace Ajar_Waffer.Persistence.Data.Configurations
             builder.Property(r => r.rentalRequestStatus)
                 .HasConversion<string>();
 
-            builder.Property(r=> r.TotalPrice)
-                .HasColumnType("decimal(18,2)");
+            builder.Property(r => r.TotalPrice)
+                .HasPrecision(18, 2);
 
             builder.HasOne(r => r.Rentee)
                 .WithMany()

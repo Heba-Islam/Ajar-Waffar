@@ -191,7 +191,7 @@ namespace Ajar_Waffer.API
             RecurringJob.AddOrUpdate<RentalCompletionJob>(
                 "complete-expired-rentals",
                 job => job.ExecuteAsync(),
-                Cron.HourInterval(2)
+                Cron.Daily
             );
 
             app.Run();

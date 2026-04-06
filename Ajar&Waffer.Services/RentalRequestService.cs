@@ -396,16 +396,6 @@ namespace Ajar_Waffer.Services
                 );
             }
 
-            rentee.UserName = request.UserName;
-            rentee.PhoneNumber = request.PhoneNumber;
-            rentee.Email = request.Email;
-            if (rentee.Address is null)
-                rentee.Address = new Address { UserId = renteeId };
-
-            rentee.Address.City = request.City;
-            rentee.Address.Street = request.Street;
-            rentee.Address.Governorate = request.Governorate;
-
             _context.Users.Update(rentee);
             await _context.SaveChangesAsync();
 
@@ -425,6 +415,7 @@ namespace Ajar_Waffer.Services
                 StartDate = request.FromDate,
                 EndDate = request.ToDate,
                 TotalPrice = totalPrice,
+                CreatedAt = DateTime.UtcNow,
                 rentalRequestStatus = RequestStatus.Pending
             };
 
@@ -450,22 +441,23 @@ namespace Ajar_Waffer.Services
 
             var response = new RentalRequestDetailsDTO
             (
-                ItemImages : item.Images.Select(i => i.Url),
-                ItemCondition : item.Condition.ToString(),
-                ItemName : item.Name,
-                ItemRate : item.AverageRate,
-                FromDate : rentalRequest.StartDate,
-                ToDate : rentalRequest.EndDate,
-                UserName : rentee.UserName,
-                Governorate : rentee.Address.Governorate,
-                City : rentee.Address.City,
-                Street : rentee.Address.Street,
-                PhoneNumber : rentee.PhoneNumber,
-                Email : rentee.Email,
-                Price : item.Price,
-                Insurance : item.Insurance,
-                RentUnit : item.RentUnit,
-                TotalPrice : rentalRequest.TotalPrice
+                ItemId: item.Id,
+                ItemImages: item.ItemImages.Select(i => i.ImageUrl),
+                ItemCondition: item.Condition.ToString(),
+                ItemName: item.Name,
+                ItemRate: item.AverageRate,
+                FromDate: request.FromDate,
+                ToDate: request.ToDate,
+                UserName: rentee.FullName,
+                Governorate: rentee.Address.Governorate,
+                City: rentee.Address.City,
+                Street: rentee.Address.Street,
+                PhoneNumber: rentee.PhoneNumber,
+                Email: rentee.Email,
+                Price: item.Price,
+                Insurance: item.Insurance,
+                RentUnit: item.RentUnit,
+                TotalPrice: totalPrice
             );
 
             return Result<RentalRequestDetailsDTO>.Success(response, "تم إرسال الطلب بنجاح", "Request sent successfully");
