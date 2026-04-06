@@ -108,5 +108,22 @@ namespace Ajar_Waffer.Presentation.Controllers
             var result = await _authenticationService.UpdateUserAysnc(userId, updateUserDTO);
             return HandleResult(result);
         }
+
+        [Authorize]
+        [HttpGet("GetAllUsers")]
+        public async Task<IActionResult> GetAllUsers()
+        {
+            var result = await _authenticationService.GetAllUsersAsync();
+            return HandleResult(result);
+        }
+
+        [Authorize]
+        [HttpGet("GetUserById/{userId}")]
+        public async Task<IActionResult> GetUserById(string userId)
+        {
+            var result = await _authenticationService.GetUserByIdAsync(userId);
+            return HandleResult(result);
+        }
+
     }
 }

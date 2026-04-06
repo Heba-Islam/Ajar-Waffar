@@ -53,6 +53,29 @@
         <div style="font-size:18px;font-weight:500;color:var(--text-primary);margin-bottom:4px;">
             @user.FirstName @user.LastName
         </div>
+        <div class="rating-wrapper" style="justify-content:center; margin-bottom:12px; display:flex; align-items:center; gap:6px;">
+            <div class="stars-gold" style="display:flex; gap:2px; color: #ffc107;">
+                @for (int i = 1; i <= 5; i++)
+                {
+                    if (i <= (int)user.AverageRate)
+                    {
+                        /* نجمة كاملة للأرقام الصحيحة */
+                        <i class="fas fa-star"></i>
+                    }
+                    else if (i == (int)user.AverageRate + 1 && (user.AverageRate % 1) >= (decimal)0.5)
+                    {
+                        /* نجمة نص لو الكسر 0.5 أو أكتر */
+                        <i class="fas fa-star-half-alt"></i>
+                    }
+                    else
+                    {
+                        /* نجمة فاضية للباقي */
+                        <i class="far fa-star" style="color: var(--text-muted); opacity: 0.4;"></i>
+                    }
+                }
+            </div>
+            <span class="rate-val" style="color: var(--text-primary); font-weight: 600;">@user.AverageRate.ToString("0.0")</span>
+        </div>
 
         <div class="td-email" style="margin-bottom:16px;">@user.Email</div>
 
@@ -91,10 +114,25 @@
         </div>
 
         @{
+            var ratingStars = "";
+            decimal rate = user.AverageRate;
+
+            for (int i = 1; i <= 5; i++)
+            {
+                if (i <= (int)rate)
+                {
+                    ratingStars += "⭐"; // نجمة كاملة
+                }
+                else if (i == (int)rate + 1 && (rate % 1) >= (decimal)0.5)
+                {
+                    ratingStars += "½"; // بنستخدم النجمة المضيئة دي كرمز للنص في الجدول النصي
+                }
+            }
             var rows = new[]
             {
                 new { LabelAr = "الاسم الأول",    LabelEn = "First Name",    Value = user.FirstName },
                 new { LabelAr = "الاسم الأخير",   LabelEn = "Last Name",     Value = user.LastName },
+                new { LabelAr = "التقييم",      LabelEn = "Rating",        Value = ratingStars + " (" + rate.ToString("0.0") + ")" },
                 new { LabelAr = "البريد",          LabelEn = "Email",         Value = user.Email ?? "-" },
                 new { LabelAr = "رقم الهاتف",     LabelEn = "Phone",         Value = user.PhoneNumber ?? "-" },
                 new { LabelAr = "تاريخ التسجيل",  LabelEn = "Joined",        Value = user.CreatedAt.ToString("dd/MM/yyyy") },

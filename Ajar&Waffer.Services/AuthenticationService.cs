@@ -559,6 +559,49 @@ namespace Ajar_Waffer.Services
             return Result<FileUploadResultDTO>.Success(data, "تم تحديث الصورة بنجاح", "Profile image updated");
         }
 
+        public async Task<Result<List<AuthResponseDTO>>> GetAllUsersAsync()
+        {
+            var users = await _userManager.Users.Include(u => u.Address).ToListAsync();
+            var response = users.Select(user => new AuthResponseDTO
+            {
+                Id = user.Id,
+                Email = user.Email!,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                PhoneNumber = user.PhoneNumber,
+                City = user.Address?.City,
+                street = user.Address?.Street,
+                Governorate = user.Address?.Governorate,
+                ImagePublicId = user.ImagePublicId,
+                ImageUrl = user.ImageUrl ?? null,
+                AverageRate = user.AverageRate
+            }).ToList();
+            return Result<List<AuthResponseDTO>>.Success(response, "تم جلب المستخدمين بنجاح", "Users retrieved successfully");
+        }
+        public async Task<Result<AuthResponseDTO>> GetUserByIdAsync(string userId)
+        {
+            var user = await _userManager.Users.Include(u => u.Address).FirstOrDefaultAsync(u => u.Id == userId);
+            if (user is null)
+                return Result<AuthResponseDTO>.Failure(
+                    new List<Error> { Error.NotFound("UserId", "المستخدم غير موجود", "User not found") },
+                    "المستخدم غير موجود", "User not found");
+            var response = new AuthResponseDTO
+            {
+                Id = user.Id,
+                Email = user.Email!,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                PhoneNumber = user.PhoneNumber,
+                City = user.Address?.City,
+                street = user.Address?.Street,
+                Governorate = user.Address?.Governorate,
+                ImagePublicId = user.ImagePublicId,
+                ImageUrl = user.ImageUrl ?? null,
+                AverageRate = user.AverageRate
+            };
+            return Result<AuthResponseDTO>.Success(response, "تم جلب بيانات المستخدم بنجاح", "User retrieved successfully");
+        }
+
         public async Task UpdateUserAverageRateAsync(string userId)
         {
             var reviewRepo = _unitOfWork.GetRepository<Review, int>();

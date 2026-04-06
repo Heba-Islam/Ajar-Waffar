@@ -17,11 +17,11 @@ namespace Ajar_Waffer.Services.MappingProfiles
                 .ForMember(d => d.ReviewType,
                     o => o.MapFrom(s => (ReviewType)s.ReviewType))  // cast هنا
                 .ForMember(d => d.AuthorName,
-                    o => o.MapFrom(s => s.Author.UserName))
+                    o => o.MapFrom(s => s.Author.FullName))
                 .ForMember(d => d.AuthorImageUrl,
                     o => o.MapFrom(s => s.Author.ImageUrl))
                 .ForMember(d => d.ReviewedUserName,
-                    o => o.MapFrom(s => s.ReviewedUser != null ? s.ReviewedUser.UserName : null));
+                    o => o.MapFrom(s => s.ReviewedUser != null ? s.ReviewedUser.FullName : null));
         }
     }
 }

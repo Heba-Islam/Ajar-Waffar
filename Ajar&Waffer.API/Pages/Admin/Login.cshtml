@@ -10,6 +10,8 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="~/logo3.png">
+    <link rel="shortcut icon" href="~/logo3.png">
     <title>Admin Login — Ajar & Wafar</title>
     <link rel="stylesheet" href="~/css/admin/admin.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/admin/login.css" asp-append-version="true" />
@@ -20,10 +22,29 @@
         <div class="login-card">
 
             <!-- Logo -->
-            <div class="login-logo">
-                <div class="login-logo-icon">AW</div>
-                <h1>Ajar &amp; Wafar</h1>
-                <p data-ar="لوحة تحكم الإدارة" data-en="Admin Panel">لوحة تحكم الإدارة</p>
+            @* <div class="login-logo" style="text-align:center; display: flex; flex-direction: column; align-items: center; gap: 15px; padding: 20px 0;">
+                <div style="width: 120px; height: 120px; background-color: #ffffff; border-radius: 20px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 8px rgba(0,0,0,0.1); margin: 0 auto; overflow: hidden;">
+                    <img src="~/logo3.png"
+                         alt="Ajar & Wafar"
+                         style="width: 150%; height: 150%; object-fit: contain; display: block;" />
+                </div>
+
+                <h1 data-ar="لوحة تحكم الإدارة" data-en="Admin Panel"
+                    style="font-size: 20px; font-weight: 600; color: var(--text-primary); margin: 0; line-height: 1.2;">
+                    لوحة تحكم الإدارة
+                </h1>
+            </div> *@
+            <div class="login-logo" style="text-align:center; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px 0;">
+                <div style="width: 140px; height: 140px; background-color: #ffffff; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin: 0 auto;">
+                    <img src="~/logo3.png"
+                         alt="Ajar & Wafar"
+                         style="width: 150%; height: 150%; object-fit: contain; display: block;" />
+                </div>
+
+                <h1 data-ar="لوحة تحكم الإدارة" data-en="Admin Panel"
+                    style="font-size: 20px; font-weight: 600; color: var(--text-primary); margin: 0; line-height: 1.2;">
+                    لوحة تحكم الإدارة
+                </h1>
             </div>
 
             <!-- Error -->
