@@ -1,5 +1,6 @@
 ﻿using Ajar_Waffer.Domain.Entities.IdentityModule;
 using Ajar_Waffer.Persistence.Data.DbContexts;
+using Ajar_Waffer.ServicesAbstraction;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -13,10 +14,12 @@ namespace Ajar_Waffer.API.Pages.Admin;
 public class DashboardModel : PageModel
 {
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IItemService _itemService;
 
-    public DashboardModel(UserManager<ApplicationUser> userManager)
+    public DashboardModel(UserManager<ApplicationUser> userManager, IItemService itemService)
     {
         _userManager = userManager;
+        _itemService = itemService;
     }
 
     public int TotalUsers { get; set; }
@@ -36,6 +39,7 @@ public class DashboardModel : PageModel
         ActiveUsers = await _userManager.Users.CountAsync(u => u.IsActive);
         InactiveUsers = await _userManager.Users.CountAsync(u => !u.IsActive);
         VerifiedUsers = await _userManager.Users.CountAsync(u => u.IsEmailConfirmed);
+
 
         RecentUsers = await _userManager.Users
             .OrderByDescending(u => u.CreatedAt)
