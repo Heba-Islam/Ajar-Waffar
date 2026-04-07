@@ -11,6 +11,7 @@ using Ajar_Waffer.Shared.CommonResult;
 using Ajar_Waffer.Shared.DTOs.RentalRequestDTOs;
 using AutoMapper;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -264,6 +265,28 @@ namespace Ajar_Waffer.Services
             return Result<bool>.Success(true, "تم رفض الطلب وحذفه", "Request declined and deleted");
         }
 
+        public async Task<Result<int>> GetNumberOfRentalsbyOwnerId(string OwnerId)
+        {
+            var repo = _unitOfWork.GetRepository<RentalRequest, int>();
+            var spec = new OwnerCompletedRentalsCountSpecification(OwnerId);
+            var count = await repo.CountAsync(spec);
+            return Result<int>
+                .Success(count,
+                "تم جلب عدد الإيجارات بنجاح",
+                "Rentals count fetched successfully");
+        }
+
+        public async Task<Result<int>> GetNumberOfRentalsbyRenteeId(string RenteeId)
+        {
+            var repo =  _unitOfWork.GetRepository<RentalRequest, int>();
+            var spec = new RenteeCompletedRentalsCountSpecification(RenteeId);
+            var count = await repo.CountAsync(spec);
+            return Result<int>
+                .Success(count,
+                "تم جلب عدد الإيجارات بنجاح",
+                "Rentals count fetched successfully");
+        }
+
         public async Task<Result<PaginatedResult<OwnerRequestSummaryDTO>>> GetReceivedRequestsAsync(string ownerId, int pageIndex, int pageSize, RequestStatus? status)
         {
             var spec = new RequestsReceivedSpecification(ownerId, pageIndex, pageSize, status);
@@ -442,7 +465,7 @@ namespace Ajar_Waffer.Services
             var response = new RentalRequestDetailsDTO
             (
                 ItemId: item.Id,
-                ItemImages: item.ItemImages.Select(i => i.ImageUrl),
+                ItemImages: item.Images.Select(i => i.Url),
                 ItemCondition: item.Condition.ToString(),
                 ItemName: item.Name,
                 ItemRate: item.AverageRate,

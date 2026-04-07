@@ -81,7 +81,7 @@ namespace Ajar_Waffer.Services.MappingProfiles
     .ForMember(nameof(RentalRequestSummaryDTO.ItemName),
         opt => opt.MapFrom(src => src.Item.Name))
     .ForMember(nameof(RentalRequestSummaryDTO.Name),
-        opt => opt.MapFrom(src => src.Item.Owner.FullName))   // ← owner's name
+        opt => opt.MapFrom(src => src.Item.Owner.FullName))
     .ForMember(nameof(RentalRequestSummaryDTO.FromDate),
         opt => opt.MapFrom(src => src.StartDate))
     .ForMember(nameof(RentalRequestSummaryDTO.ToDate),

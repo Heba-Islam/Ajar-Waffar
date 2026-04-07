@@ -18,6 +18,7 @@ namespace Ajar_Waffer.Shared
         public bool? IsAvailable { get; set; }
         public string? Condition { get; set; }
         public string? OwnerId { get; set; }
+        public string? Governorate { get; set; }
 
 
         public ItemSortingOptions? Sort { get; set; }

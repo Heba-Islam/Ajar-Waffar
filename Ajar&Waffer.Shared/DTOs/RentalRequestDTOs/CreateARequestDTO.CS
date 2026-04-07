@@ -10,7 +10,6 @@ namespace Ajar_Waffer.Shared.DTOs.RentalRequestDTOs
     int ItemId,             
     DateOnly FromDate,                
     DateOnly ToDate,       
-    int Duration,
     bool AgreeToTerms                 
     
 );

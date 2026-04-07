@@ -107,7 +107,29 @@ namespace Ajar_Waffer.Presentation.Controllers
         public async Task<IActionResult> CompleteRequest(int id)
         {
             var result = await _rentalRequestService.CompleteRequestAsync(id);
-            return StatusCode(result.StatusCode, result);
+            return HandleResult(result);
         }
+
+        [HttpGet("rentee-rental-count")]
+        public async Task<IActionResult> GetRentalCountByRenteeId()
+        {
+            var renteeId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (renteeId is null) return Unauthorized();
+
+            var result = await _rentalRequestService.GetNumberOfRentalsbyRenteeId(renteeId);
+            return HandleResult(result);
+        }
+
+        [HttpGet("Owner-rental-count")]
+        public async Task<IActionResult> GetRentalCountByOwnerId()
+        {
+            var ownerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (ownerId is null) return Unauthorized();
+
+            var result = await _rentalRequestService.GetNumberOfRentalsbyOwnerId(ownerId);
+            return HandleResult(result);
+        }
+
+
     }
 }

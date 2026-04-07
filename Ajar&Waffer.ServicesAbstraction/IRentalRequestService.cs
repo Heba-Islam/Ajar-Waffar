@@ -20,6 +20,8 @@ namespace Ajar_Waffer.ServicesAbstraction
         Task<Result<bool>> AcceptRequestAsync(int id, string ownerId);
         Task<Result<bool>> DeclineRequestAsync(int id, string ownerId);
         Task<Result<bool>> CancelRequestAsync(int id, string renteeId);
-        Task<Result<bool>> CompleteRequestAsync(int id); 
+        Task<Result<bool>> CompleteRequestAsync(int id);
+        Task<Result<int>> GetNumberOfRentalsbyRenteeId(string RenteeId);
+        Task<Result<int>> GetNumberOfRentalsbyOwnerId(string OwnerId);
     }
 }
