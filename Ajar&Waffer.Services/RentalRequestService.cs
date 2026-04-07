@@ -462,26 +462,47 @@ namespace Ajar_Waffer.Services
             }
                 );
 
+
+            //var response = new RentalRequestDetailsDTO
+            //(
+            //    ItemId: item.Id,
+            //    ItemImages: item.Images.Select(i => i.Url),
+            //    ItemCondition: item.Condition.ToString(),
+            //    ItemName: item.Name,
+            //    ItemRate: item.AverageRate,
+            //    FromDate: request.FromDate,
+            //    ToDate: request.ToDate,
+            //    UserName: rentee.FullName,
+            //    Governorate: rentee.Address.Governorate,
+            //    City: rentee.Address.City,
+            //    Street: rentee.Address.Street,
+            //    PhoneNumber: rentee.PhoneNumber,
+            //    Email: rentee.Email,
+            //    Price: item.Price,
+            //    Insurance: item.Insurance,
+            //    RentUnit: item.RentUnit,
+            //    TotalPrice: totalPrice
+            //);
             var response = new RentalRequestDetailsDTO
-            (
-                ItemId: item.Id,
-                ItemImages: item.Images.Select(i => i.Url),
-                ItemCondition: item.Condition.ToString(),
-                ItemName: item.Name,
-                ItemRate: item.AverageRate,
-                FromDate: request.FromDate,
-                ToDate: request.ToDate,
-                UserName: rentee.FullName,
-                Governorate: rentee.Address.Governorate,
-                City: rentee.Address.City,
-                Street: rentee.Address.Street,
-                PhoneNumber: rentee.PhoneNumber,
-                Email: rentee.Email,
-                Price: item.Price,
-                Insurance: item.Insurance,
-                RentUnit: item.RentUnit,
-                TotalPrice: totalPrice
-            );
+            {
+                ItemId = item.Id,
+                ItemImages = item.Images.Select(i => i.Url),
+                ItemCondition = item.Condition.ToString(),
+                ItemName = item.Name,
+                ItemRate = item.AverageRate,
+                FromDate = request.FromDate,
+                ToDate = request.ToDate,
+                UserName = rentee.FullName,
+                Governorate = rentee.Address.Governorate,
+                City = rentee.Address.City,
+                Street = rentee.Address.Street,
+                PhoneNumber = rentee.PhoneNumber,
+                Email = rentee.Email,
+                Price = item.Price,
+                Insurance = item.Insurance,
+                RentUnit = item.RentUnit,
+                TotalPrice = totalPrice
+            };
 
             return Result<RentalRequestDetailsDTO>.Success(response, "تم إرسال الطلب بنجاح", "Request sent successfully");
         }

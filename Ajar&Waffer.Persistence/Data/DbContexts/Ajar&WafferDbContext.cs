@@ -6,7 +6,6 @@ using Ajar_Waffer.Domain.Entities.RentalRequestModule;
 using Ajar_Waffer.Domain.Entities.ReviewModule;
 using Ajar_Waffer.Persistence.Data.Configurations;
 using Domain.Entities;
-using FirebaseAdmin.Messaging;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System;

@@ -6,28 +6,28 @@ using System.Threading.Tasks;
 
 namespace Ajar_Waffer.Shared.DTOs.RentalRequestDTOs
 {
-    public record RentalRequestSummaryDTO(
-           int ItemId,
-           IEnumerable<string> ItemImages,
-           string ItemName,
-           string Name,
-           DateOnly FromDate,
-           DateOnly ToDate,
-           decimal TotalPrice,
-           int? TimeLeftInDays
+    public record RentalRequestSummaryDTO
+    {
+        public int ItemId { get; init; }
+        public IEnumerable<string> ItemImages { get; init; } = default!;
+        public string ItemName { get; init; } = default!;
+        public string Name { get; init; } = default!;
+        public DateOnly FromDate { get; init; }
+        public DateOnly ToDate { get; init; }
+        public decimal TotalPrice { get; init; }
+        public int? TimeLeftInDays { get; init; }
+    }
 
-        );
-
-    public record OwnerRequestSummaryDTO(
-          int ItemId,
-          IEnumerable<string> ItemImages,
-          string ItemName,
-          string Name,
-          DateOnly FromDate,
-          DateOnly ToDate,
-          decimal TotalPrice,
-          int? TimeLeftInDays
-
-       );
+    public record OwnerRequestSummaryDTO
+    {
+        public int ItemId { get; init; }
+        public IEnumerable<string> ItemImages { get; init; } = default!;
+        public string ItemName { get; init; } = default!;
+        public string Name { get; init; } = default!;
+        public DateOnly FromDate { get; init; }
+        public DateOnly ToDate { get; init; }
+        public decimal TotalPrice { get; init; }
+        public int? TimeLeftInDays { get; init; }
+    }
 
 }
