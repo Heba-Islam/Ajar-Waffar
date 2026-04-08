@@ -2,6 +2,7 @@
 using Ajar_Waffer.Domain.Entities.ItemModule.Enums;
 using Ajar_Waffer.Domain.Entities.ReviewModule;
 using Ajar_Waffer.Domain.Interfaces;
+using Ajar_Waffer.Persistence.Data.DbContexts;
 using Ajar_Waffer.Services.SpecificationServices.ItemSpecification;
 using Ajar_Waffer.Services.SpecificationServices.ReviewSpecifications;
 using Ajar_Waffer.ServicesAbstraction;
@@ -9,8 +10,10 @@ using Ajar_Waffer.Shared;
 using Ajar_Waffer.Shared.CommonResult;
 using Ajar_Waffer.Shared.DTOs.CategoryDTOs;
 using Ajar_Waffer.Shared.DTOs.ItemDTOs;
+using Ajar_Waffer.Shared.DTOs.RentalRequestDTOs;
 using Ajar_Waffer.Shared.Helpers;
 using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -24,12 +27,16 @@ namespace Ajar_Waffer.Services
         private readonly IMapper _mapper;
         private readonly IUnitOfWork _uow;
         private readonly IFileStorageService _fileStorageService;
+        private readonly Ajar_WafferDbContext _context;
 
-        public ItemService(IMapper mapper , IUnitOfWork unitOfWork , IFileStorageService fileStorageService )
+
+        public ItemService(IMapper mapper , IUnitOfWork unitOfWork , IFileStorageService fileStorageService , Ajar_WafferDbContext context)
         {
             _mapper = mapper;
             _uow = unitOfWork;
             _fileStorageService = fileStorageService;
+            _context = context;
+
         }
         public async Task<Result<ItemResponseDTO>> AddItemAsync(AddItemDTO request, string ownerId)
         {
@@ -88,8 +95,49 @@ namespace Ajar_Waffer.Services
                     404
                 );
 
+            var owner = await _context.Users.Include(u => u.Address).FirstOrDefaultAsync(u => u.Id == ownerId);
+            if(owner is null)
+            {
+                return Result<ItemResponseDTO>.Failure(
+                    new List<Error>
+                    {
+
+                    Error.NotFound(
+                    ErrorCodes.UserNotFound,
+                    "المستخدم غير موجود",
+                    "user not found"
+                )
+                    },
+                    "المستخدم غير موجود",
+                    "user not found",
+                    404
+                    );
+            }
+            if(owner.Address is null)
+            {
+                return Result<ItemResponseDTO>.Failure(
+                    new List<Error>
+                    {
+                    Error.Validation(ErrorCodes.IncompleteAddress,
+                    "عنوان المستخدم غير موجود",
+                    "address not found")},
+                    "عنوان المستخدم غير موجود","user address not found", 404);
+            }
+            if (owner.Address.Governorate is null)
+            {
+                return Result<ItemResponseDTO>.Failure(
+                    new List<Error>
+                    {
+                    Error.Validation(ErrorCodes.IncompleteAddress,
+                    "عنوان المستخدم ينقصه المحافظة",
+                    "address missing governorate")},
+                    "عنوان المستخدم ينقصه المحافظة", "user address missing governorate");
+            }
+
+
             // build entity
             var item = _mapper.Map<Item>(request);
+
             item.OwnerId = ownerId;
             item.Condition = condition;
             item.RentUnit = rentUnit.ToString();
@@ -139,7 +187,7 @@ namespace Ajar_Waffer.Services
                 );
             }
 
-                await _uow.GetRepository<Item, int>().AddAsync(item);
+            await _uow.GetRepository<Item, int>().AddAsync(item);
             await _uow.SaveChangesAsync();
 
             return await GetItemByIdAsync(item.Id);

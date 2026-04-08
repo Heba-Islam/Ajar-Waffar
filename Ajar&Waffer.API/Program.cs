@@ -150,11 +150,12 @@ namespace Ajar_Waffer.API
             builder.Services.AddHangfire(config =>
                 config.UseSqlServerStorage(
                     builder.Configuration.GetConnectionString("DefaultConnection")));
-            builder.Services.AddHangfireServer();
-            builder.Services.AddScoped<RentalCompletionJob>();
 
-            // after app is built — schedule daily job
-           
+            builder.Services.AddHangfireServer();
+
+            builder.Services.AddScoped<RentalCompletionJob>();
+            builder.Services.AddScoped<RentalStartingJob>();
+
 
             var app = builder.Build();
             
@@ -190,6 +191,11 @@ namespace Ajar_Waffer.API
             app.UseHangfireDashboard();
             RecurringJob.AddOrUpdate<RentalCompletionJob>(
                 "complete-expired-rentals",
+                job => job.ExecuteAsync(),
+                Cron.Daily
+            );
+            RecurringJob.AddOrUpdate<RentalStartingJob>(
+                "start-scheduled-rentals",
                 job => job.ExecuteAsync(),
                 Cron.Daily
             );

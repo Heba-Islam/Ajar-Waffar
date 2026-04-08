@@ -1,6 +1,7 @@
 ﻿using Ajar_Waffer.Domain.Entities.RentalRequestModule;
 using Ajar_Waffer.Shared.DTOs.RentalRequestDTOs;
 using AutoMapper;
+using Microsoft.AspNetCore.Routing.Constraints;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +14,9 @@ namespace Ajar_Waffer.Services.MappingProfiles
     {
         public RentalRequestMappingProfile()
         {
-            CreateMap<RentalRequest, RentalRequestDetailsDTO>()
+            CreateMap<RentalRequest, RentalRequestDetailsDTO>()            
+                .ForMember(nameof(RentalRequestDetailsDTO.RentalRequestId),
+                    opt => opt.MapFrom(src => src.Id))
                 .ForMember(nameof(RentalRequestDetailsDTO.ItemImages),
                     opt => opt.MapFrom(src => src.Item.Images.Select(i => i.Url)))
                 .ForMember(nameof(RentalRequestDetailsDTO.ItemId),
@@ -28,7 +31,7 @@ namespace Ajar_Waffer.Services.MappingProfiles
                     opt => opt.MapFrom(src => src.StartDate))
                 .ForMember(nameof(RentalRequestDetailsDTO.ToDate),
                     opt => opt.MapFrom(src => src.EndDate))
-                .ForMember(nameof(RentalRequestDetailsDTO.UserName),
+                .ForMember(nameof(RentalRequestDetailsDTO.RenteeName),
                     opt => opt.MapFrom(src => src.Rentee.FullName))
                 .ForMember(nameof(RentalRequestDetailsDTO.Governorate),
                     opt => opt.MapFrom(src =>
@@ -50,17 +53,31 @@ namespace Ajar_Waffer.Services.MappingProfiles
                 .ForMember(nameof(RentalRequestDetailsDTO.RentUnit),
                     opt => opt.MapFrom(src => src.Item.RentUnit))
                 .ForMember(nameof(RentalRequestDetailsDTO.TotalPrice),
-                    opt => opt.MapFrom(src => src.TotalPrice));        
+                    opt => opt.MapFrom(src => src.TotalPrice))
+                .ForMember(nameof(RentalRequestDetailsDTO.RenteeId),
+                    opt => opt.MapFrom(src => src.RenteeId))
+                .ForMember(nameof(RentalRequestDetailsDTO.OwnerId),
+                    opt => opt.MapFrom(src => src.Item.Owner.Id))
+                .ForMember(nameof(RentalRequestDetailsDTO.OwnerName),
+                    opt => opt.MapFrom(src => src.Item.Owner.FullName))
+                .ForMember(nameof(RentalRequestDetailsDTO.Status),
+                    opt => opt.MapFrom(src => src.rentalRequestStatus.ToString()));
+
+
 
             CreateMap<RentalRequest, OwnerRequestSummaryDTO>()
+                .ForMember(nameof(OwnerRequestSummaryDTO.RequestId),
+                opt => opt.MapFrom(src => src.Id))
     .ForMember(nameof(OwnerRequestSummaryDTO.ItemImages),
         opt => opt.MapFrom(src => src.Item.Images.Select(i => i.Url)))
     .ForMember(nameof(OwnerRequestSummaryDTO.ItemId),
         opt => opt.MapFrom(src => src.Item.Id))
     .ForMember(nameof(OwnerRequestSummaryDTO.ItemName),
         opt => opt.MapFrom(src => src.Item.Name))
-    .ForMember(nameof(OwnerRequestSummaryDTO.Name),
+    .ForMember(nameof(OwnerRequestSummaryDTO.RenteeName),
         opt => opt.MapFrom(src => src.Rentee.FullName))
+    .ForMember(nameof(OwnerRequestSummaryDTO.RenteeId),
+        opt => opt.MapFrom(src => src.Rentee.Id))
     .ForMember(nameof(OwnerRequestSummaryDTO.FromDate),
         opt => opt.MapFrom(src => src.StartDate))
     .ForMember(nameof(OwnerRequestSummaryDTO.ToDate),
@@ -71,17 +88,23 @@ namespace Ajar_Waffer.Services.MappingProfiles
         opt => opt.MapFrom(src =>
             src.rentalRequestStatus == RequestStatus.Approved
                 ? (int?)(src.EndDate.DayNumber - DateOnly.FromDateTime(DateTime.UtcNow).DayNumber)
-                : null));
+                : null))
+    .ForMember(nameof(RentalRequestSummaryDTO.Status),
+        opt => opt.MapFrom(src => src.rentalRequestStatus));
 
             CreateMap<RentalRequest, RentalRequestSummaryDTO>()
+                 .ForMember(nameof(RentalRequestSummaryDTO.RequestId),
+                opt => opt.MapFrom(src => src.Id))
     .ForMember(nameof(RentalRequestSummaryDTO.ItemImages),
         opt => opt.MapFrom(src => src.Item.Images.Select(i => i.Url)))
     .ForMember(nameof(RentalRequestSummaryDTO.ItemId),
         opt => opt.MapFrom(src => src.Item.Id))
     .ForMember(nameof(RentalRequestSummaryDTO.ItemName),
         opt => opt.MapFrom(src => src.Item.Name))
-    .ForMember(nameof(RentalRequestSummaryDTO.Name),
+    .ForMember(nameof(RentalRequestSummaryDTO.OwnerName),
         opt => opt.MapFrom(src => src.Item.Owner.FullName))
+    .ForMember(nameof(RentalRequestSummaryDTO.OwnerId),
+        opt => opt.MapFrom(src => src.Item.Owner.Id))
     .ForMember(nameof(RentalRequestSummaryDTO.FromDate),
         opt => opt.MapFrom(src => src.StartDate))
     .ForMember(nameof(RentalRequestSummaryDTO.ToDate),
@@ -92,7 +115,10 @@ namespace Ajar_Waffer.Services.MappingProfiles
         opt => opt.MapFrom(src =>
             src.rentalRequestStatus == RequestStatus.Approved
                 ? (int?)(src.EndDate.DayNumber - DateOnly.FromDateTime(DateTime.UtcNow).DayNumber)
-                : null));
+                : null))
+    .ForMember(nameof(RentalRequestSummaryDTO.Status),
+        opt => opt.MapFrom(src => src.rentalRequestStatus));
         }
+
     }
 }

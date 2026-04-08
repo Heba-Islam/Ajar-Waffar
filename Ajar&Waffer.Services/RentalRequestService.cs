@@ -141,7 +141,7 @@ namespace Ajar_Waffer.Services
             }
 
             request.rentalRequestStatus = RequestStatus.Cancelled;
-            repo.Update(request);
+            repo.Delete(request);
             await _unitOfWork.SaveChangesAsync();
 
             return Result<bool>.Success(true, "تم إلغاء الطلب بنجاح", "Request cancelled successfully");
@@ -260,6 +260,7 @@ namespace Ajar_Waffer.Services
             });
 
             request.rentalRequestStatus = RequestStatus.Rejected;
+            repo.Delete(request);
             await _unitOfWork.SaveChangesAsync();
 
             return Result<bool>.Success(true, "تم رفض الطلب وحذفه", "Request declined and deleted");
@@ -399,7 +400,7 @@ namespace Ajar_Waffer.Services
                     "عملية غير مسموح بها", "Operation not allowed"
                 );
             }
-            if (!item.IsAvailable)
+            if (item.IsAvailable == false)
             {
                 return Result<RentalRequestDetailsDTO>.Failure(
                     new List<Error> { Error.Validation(ErrorCodes.ValidationError,
@@ -410,6 +411,8 @@ namespace Ajar_Waffer.Services
             }
 
             var rentee = await _context.Users.Include(u => u.Address).FirstOrDefaultAsync(u => u.Id == renteeId);
+
+            #region rentee details validation
             if (rentee is null)
             {
                 return Result<RentalRequestDetailsDTO>.Failure(
@@ -418,6 +421,61 @@ namespace Ajar_Waffer.Services
                     "المستخدم غير موجود", "User not found", 404
                 );
             }
+
+            if (rentee.Address is null)
+            {
+                return Result<RentalRequestDetailsDTO>.Failure(
+                    new List<Error> { Error.Validation(ErrorCodes.IncompleteAddress,
+                "عنوان المستأجر غير كامل", "Adress Incomplete ") },
+                    "عنوان المستأجر غير كامل", "Address Incomplete"
+                );
+            }
+
+            if (rentee.Address.Governorate is null)
+            {
+                return Result<RentalRequestDetailsDTO>.Failure(
+                   new List<Error> { Error.Validation(ErrorCodes.IncompleteAddress,
+                "عنوان المستأجر ينقصه المحافظة", "Adress is missing governorate") },
+                   "عنوان المستأجر ينقصه المحافظة", "Address  is missing governorate"
+               );
+            }
+
+            if (rentee.Address.City is null)
+            {
+                return Result<RentalRequestDetailsDTO>.Failure(
+                   new List<Error> { Error.Validation(ErrorCodes.IncompleteAddress,
+                "عنوان المستأجر ينقصه المدينة", "Adress is missing city") },
+                   "عنوان المستأجر ينقصه المدينة", "Address  is missing city"
+               );
+            }
+
+            if (rentee.Address.Street is null)
+            {
+                return Result<RentalRequestDetailsDTO>.Failure(
+                   new List<Error> { Error.Validation(ErrorCodes.IncompleteAddress,
+                "عنوان المستأجر ينقصه الشارع", "Adress is missing street") },
+                   "عنوان المستأجر ينقصه الشارع", "Address  is missing street"
+               );
+            }
+
+            if (rentee.PhoneNumber is null)
+            {
+                return Result<RentalRequestDetailsDTO>.Failure(
+                   new List<Error> { Error.Validation(ErrorCodes.IncompleteUserDetails,
+                "رقم هاتف المستأجر غير موجود", "Rentee phone number is missing") },
+                   "رقم هاتف المستأجر غير موجود", "Rentee phone number is missing"
+               );
+            }
+
+            if (rentee.Email is null)
+            {
+                return Result<RentalRequestDetailsDTO>.Failure(
+                   new List<Error> { Error.Validation(ErrorCodes.IncompleteUserDetails,
+                "البريد الإلكتروني للمستأجر غير موجود", "Rentee email is missing") },
+                   "البريد الإلكتروني للمستأجر غير موجود", "Rentee email is missing"
+               );
+            } 
+            #endregion
 
             _context.Users.Update(rentee);
             await _context.SaveChangesAsync();
@@ -462,27 +520,6 @@ namespace Ajar_Waffer.Services
             }
                 );
 
-
-            //var response = new RentalRequestDetailsDTO
-            //(
-            //    ItemId: item.Id,
-            //    ItemImages: item.Images.Select(i => i.Url),
-            //    ItemCondition: item.Condition.ToString(),
-            //    ItemName: item.Name,
-            //    ItemRate: item.AverageRate,
-            //    FromDate: request.FromDate,
-            //    ToDate: request.ToDate,
-            //    UserName: rentee.FullName,
-            //    Governorate: rentee.Address.Governorate,
-            //    City: rentee.Address.City,
-            //    Street: rentee.Address.Street,
-            //    PhoneNumber: rentee.PhoneNumber,
-            //    Email: rentee.Email,
-            //    Price: item.Price,
-            //    Insurance: item.Insurance,
-            //    RentUnit: item.RentUnit,
-            //    TotalPrice: totalPrice
-            //);
             var response = new RentalRequestDetailsDTO
             {
                 ItemId = item.Id,
@@ -492,16 +529,20 @@ namespace Ajar_Waffer.Services
                 ItemRate = item.AverageRate,
                 FromDate = request.FromDate,
                 ToDate = request.ToDate,
-                UserName = rentee.FullName,
+                RenteeId = renteeId,
+                RenteeName = rentee.FullName,
                 Governorate = rentee.Address.Governorate,
                 City = rentee.Address.City,
                 Street = rentee.Address.Street,
                 PhoneNumber = rentee.PhoneNumber,
                 Email = rentee.Email,
+                OwnerId = item.Owner.Id,
+                OwnerName = item.Owner.FullName,
                 Price = item.Price,
                 Insurance = item.Insurance,
                 RentUnit = item.RentUnit,
-                TotalPrice = totalPrice
+                TotalPrice = totalPrice + item.Insurance,
+                Status = RequestStatus.Pending.ToString()
             };
 
             return Result<RentalRequestDetailsDTO>.Success(response, "تم إرسال الطلب بنجاح", "Request sent successfully");
