@@ -7,7 +7,7 @@
     Layout = "/Pages/Admin/Shared/_AdminLayout.cshtml";
 }
 
-<div class="stats-grid" style="margin-bottom:20px;">
+@* <div class="stats-grid" style="margin-bottom:20px;">
     <div class="stat-card">
         <div class="stat-label" data-ar="إجمالي الطلبات" data-en="Total Orders">إجمالي الطلبات</div>
         <div class="stat-value">@Model.TotalCount</div>
@@ -24,7 +24,7 @@
         <div class="stat-label" data-ar="مكتملة" data-en="Completed">مكتملة</div>
         <div class="stat-value" style="color:#22c55e;">@Model.CompletedCount</div>
     </div>
-</div>
+</div> *@
 
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
     <div class="page-tabs">
@@ -123,8 +123,15 @@
             </div>
 
             <div style="display:flex;align-items:center;gap:8px;">
-                <div class="u-av av-blue" style="width:28px;height:28px;font-size:9px;flex-shrink:0;">
-                    @(order.Rentee?.FirstName?[0])@(order.Rentee?.LastName?[0])
+                <div class="u-av av-blue"  style="width:28px;height:28px;font-size:9px;flex-shrink:0;">
+                    @if (!string.IsNullOrEmpty(order.Rentee?.ImageUrl))
+                    {
+                        <img src="@order.Rentee?.ImageUrl" style="width:28px; height:28px; border-radius:50%; object-fit:cover;" />
+                    }
+                    else
+                    {
+                        <div class="u-av av-green" style="width:28px; height:28px; font-size:16px;">@(order.Rentee?.FirstName?[0])</div>
+                    }
                 </div>
                 <div style="overflow:hidden;">
                     <div style="font-size:12px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;">@order.Rentee?.FirstName @order.Rentee?.LastName</div>
@@ -134,7 +141,14 @@
 
             <div style="display:flex;align-items:center;gap:8px;">
                 <div class="u-av av-green" style="width:28px;height:28px;font-size:9px;flex-shrink:0;">
-                    @(order.Item?.Owner?.FirstName?[0])@(order.Item?.Owner?.LastName?[0])
+                    @if (!string.IsNullOrEmpty(order.Item?.Owner?.ImageUrl))
+                    {
+                        <img src="@order.Item.Owner?.ImageUrl" style="width:28px; height:28px; border-radius:50%; object-fit:cover;" />
+                    }
+                    else
+                    {
+                        <div class="u-av av-green" style="width:28px; height:28px; font-size:16px;">@(order.Item?.Owner?.FirstName?[0])</div>
+                    }
                 </div>
                 <span style="font-size:12px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;">@order.Item?.Owner?.FirstName @order.Item?.Owner?.LastName</span>
             </div>

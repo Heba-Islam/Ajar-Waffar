@@ -1,4 +1,7 @@
 using Ajar_Waffer.Domain.Entities.IdentityModule;
+using Ajar_Waffer.Domain.Entities.ReviewModule;
+using Ajar_Waffer.ServicesAbstraction;
+using Ajar_Waffer.Shared.DTOs.ReviewDTOs;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -12,14 +15,17 @@ namespace Ajar_Waffer.API.Pages.Admin.Users;
 public class DetailsModel : PageModel
 {
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IReviewService reviewService;
 
-    public DetailsModel(UserManager<ApplicationUser> userManager)
+    public DetailsModel(UserManager<ApplicationUser> userManager, IReviewService reviewService)
     {
         _userManager = userManager;
+        this.reviewService = reviewService;
     }
 
     public ApplicationUser? UserDetails { get; set; }
     public IList<string> Roles { get; set; } = [];
+    public IReadOnlyList<ReviewResponseDTO>? Reviews { get; set; } = [];
 
     public async Task<IActionResult> OnGetAsync(string id)
     {
@@ -34,6 +40,9 @@ public class DetailsModel : PageModel
 
         if (UserDetails is null)
             return NotFound();
+        var result = await reviewService.GetReviewsAboutUserAsync(id);
+        if (result.IsSuccess)
+            Reviews = result.Data;
 
 
         Roles = await _userManager.GetRolesAsync(UserDetails);

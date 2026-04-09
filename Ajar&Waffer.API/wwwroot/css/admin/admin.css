@@ -694,3 +694,18 @@ body {
     font-size: 13px;
     cursor: pointer;
 }
+
+.table-wrap::-webkit-scrollbar,
+body::-webkit-scrollbar {
+    display: none;
+}
+
+/* إخفاء السكرول بار لـ Firefox */
+* {
+    scrollbar-width: none;
+}
+
+/* إخفاء السكرول بار لـ IE و Edge */
+* {
+    -ms-overflow-style: none;
+}
