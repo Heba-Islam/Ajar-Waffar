@@ -1,0 +1,228 @@
+﻿@page
+@model Ajar_Waffer.API.Pages.Admin.Orders.DetailsModel
+@using Ajar_Waffer.Domain.Entities.RentalRequestModule
+@{
+    ViewData["Title"] = "تفاصيل الطلب";
+    ViewData["ActivePage"] = "Orders";
+    Layout = "/Pages/Admin/Shared/_AdminLayout.cshtml";
+}
+
+@if (Model.OrderDetails is null)
+{
+    <div style="padding:60px;text-align:center;color:var(--text-muted);">الطلب غير موجود</div>
+    return;
+}
+
+@{
+    var order = Model.OrderDetails;
+    var days = (order.EndDate.ToDateTime(TimeOnly.MinValue) - order.StartDate.ToDateTime(TimeOnly.MinValue)).Days;
+
+    var statusStyle = order.rentalRequestStatus switch
+    {
+        RequestStatus.Pending => "background:#fef3c7;color:#92400e;",
+        RequestStatus.Approved => "background:#dbeafe;color:#1e40af;",
+        RequestStatus.Completed => "background:#dcfce7;color:#15803d;",
+        RequestStatus.Rejected => "background:#fee2e2;color:#b91c1c;",
+        _ => "background:var(--bg-surface);color:var(--text-primary);"
+    };
+
+    var statusAr = order.rentalRequestStatus switch
+    {
+        RequestStatus.Pending => "قيد الموافقة",
+        RequestStatus.Approved => "مقبول",
+        RequestStatus.Completed => "مكتمل",
+        RequestStatus.Rejected => "مرفوض",
+        _ => order.rentalRequestStatus.ToString()
+    };
+}
+
+<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:24px;">
+    <div>
+        <a href="/Admin/Orders" style="display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--accent); text-decoration:none; margin-bottom:8px; font-weight:500;">
+            <i class="fas fa-arrow-right"></i>
+            <span data-ar="العودة للطلبات" data-en="Back to Orders">العودة للطلبات</span>
+        </a>
+        <h2 style="margin:0; font-size:24px; font-weight:700; color:var(--text-primary);">
+            <span data-ar="تفاصيل الطلب" data-en="Order Details">تفاصيل الطلب</span>
+            <span style="color:var(--accent);">#@order.Id</span>
+        </h2>
+    </div>
+    <span class="pill" style="@statusStyle padding:8px 20px; font-weight:700; border-radius:10px; font-size:14px; border:1px solid rgba(0,0,0,0.1);">
+        <span data-ar="@statusAr" data-en="@order.rentalRequestStatus">@statusAr</span>
+    </span>
+</div>
+
+<div style="display:grid; grid-template-columns: 1.8fr 1fr; gap:20px;">
+
+    <div style="display:flex; flex-direction:column; gap:20px;">
+
+        <div class="table-wrap" style="padding:24px; border-radius:16px; background:var(--bg-surface); border:1px solid var(--border);">
+            <div style="display:flex; gap:24px;">
+                <div style="width:280px; flex-shrink:0;">
+                    <img id="main-img" src="@(order.Item?.Images?.FirstOrDefault()?.Url ?? "/images/no-image.png")"
+                         style="width:100%; height:200px; object-fit:cover; border-radius:12px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);" />
+                </div>
+
+                <div style="flex-grow:1; display:flex; flex-direction:column;">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                        <div>
+                            <span style="color:var(--accent); font-weight:700; font-size:12px; letter-spacing:1px; text-transform:uppercase;">@order.Item?.Category?.Name</span>
+                            <h3 style="margin:8px 0 16px 0; font-size:22px; color:var(--text-primary);">@order.Item?.Name</h3>
+                        </div>
+                        <a href="/Admin/Products/Details?id=@order.Item?.Id" class="btn-primary" style="padding:8px 15px; font-size:12px; border-radius:8px; text-decoration:none;">
+                            <i class="fas fa-external-link-alt" style="margin-left:5px;"></i>
+                            <span data-ar="عرض المنتج" data-en="View Item">عرض المنتج</span>
+                        </a>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:auto;">
+                        <div style="padding:10px; background:rgba(255,255,255,0.03); border-radius:8px;">
+                            <div style="font-size:11px; color:var(--text-muted);" data-ar="حالة المنتج" data-en="Condition">حالة المنتج</div>
+                            <div style="font-size:14px; font-weight:600; color:var(--text-primary);">@order.Item?.Condition</div>
+                        </div>
+                        <div style="padding:10px; background:rgba(255,255,255,0.03); border-radius:8px;">
+                            <div style="font-size:11px; color:var(--text-muted);" data-ar="وحدة الإيجار" data-en="Unit">وحدة الإيجار</div>
+                            <div style="font-size:14px; font-weight:600; color:var(--text-primary);">@order.Item?.RentUnit</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @{
+            // حسبة الأيام بطريقة تضمن عدم وجود سالب
+            var timeSpan = order.EndDate.ToDateTime(TimeOnly.MinValue) - order.StartDate.ToDateTime(TimeOnly.MinValue);
+            var totalDays = Math.Abs(timeSpan.Days); // Abs بتشيل أي إشارة سالب
+
+            // تحديد لو كان الإيجار انتهى فعلاً
+            bool isExpired = order.EndDate < DateOnly.FromDateTime(DateTime.Now);
+        }
+
+        <div class="table-wrap" style="padding:24px; border-radius:16px; background:var(--bg-surface); border:1px solid var(--border);">
+            <div style="margin-bottom:20px; font-weight:700; color:var(--text-primary); display:flex; align-items:center; justify-content:space-between;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <i class="fas fa-calendar-alt" style="color:var(--accent);"></i>
+                    <span data-ar="فترة الإيجار" data-en="Rental Period">فترة الإيجار</span>
+                </div>
+                @if (isExpired)
+                {
+                    <span style="font-size:11px; background:rgba(239, 68, 68, 0.1); color:#ef4444; padding:4px 10px; border-radius:6px; border:1px solid rgba(239, 68, 68, 0.2);">
+                        <i class="fas fa-history"></i> <span data-ar="منتهي" data-en="Expired">منتهي</span>
+                    </span>
+                }
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap:15px;">
+                <div style="padding:15px; background:rgba(255,255,255,0.02); border-radius:12px; border:1px solid var(--border); text-align:center;">
+                    <div style="font-size:11px; color:var(--text-muted); margin-bottom:5px;" data-ar="من تاريخ" data-en="From Date">من تاريخ</div>
+                    <div style="font-size:15px; font-weight:700; color:var(--text-primary);">@order.StartDate.ToString("dd MMM yyyy")</div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+                    <div style="font-size:13px; font-weight:800; color:var(--accent); background:rgba(59, 130, 246, 0.1); width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:1px solid var(--accent);">
+                        @totalDays
+                    </div>
+                    <div style="font-size:10px; font-weight:600; color:var(--text-muted);" data-ar="يوم" data-en="Days">يوم</div>
+                </div>
+
+                <div style="padding:15px; background:rgba(255,255,255,0.02); border-radius:12px; border:1px solid var(--border); text-align:center;">
+                    <div style="font-size:11px; color:var(--text-muted); margin-bottom:5px;" data-ar="إلى تاريخ" data-en="To Date">إلى تاريخ</div>
+                    <div style="font-size:15px; font-weight:700; color:var(--text-primary);">@order.EndDate.ToString("dd MMM yyyy")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:20px;">
+
+        <div class="table-wrap" style="padding:24px; border-radius:16px; border:1px solid var(--border); background:var(--bg-surface);">
+            <h4 style="margin:0 0 16px 0; font-size:16px; color:var(--text-primary); display:flex; align-items:center; gap:8px;" data-ar="ملخص الطلب" data-en="Order Summary">
+                <i class="fas fa-receipt" style="color:var(--accent);"></i>
+                <span data-ar="ملخص الطلب" data-en="Order Summary">ملخص الطلب</span>
+            </h4>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+                <div style="display:flex; justify-content:space-between; color:var(--text-secondary);">
+                    <span data-ar="سعر الإيجار" data-en="Rent Price">سعر الإيجار</span>
+                    <span style="font-weight:600; color:var(--text-primary);">@order.Item?.Price.ToString("N0") <small data-ar="ج.م" data-en="EGP">ج.م</small></span>
+                </div>
+                <div style="display:flex; justify-content:space-between; color:var(--text-secondary);">
+                    <span data-ar="التأمين" data-en="Insurance">التأمين</span>
+                    <span style="font-weight:600; color:var(--text-primary);">@order.Item?.Insurance.ToString("N0") <small data-ar="ج.م" data-en="EGP">ج.م</small></span>
+                </div>
+
+                <div style="height:1px; background:var(--border); margin:8px 0;"></div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:12px; background:rgba(34, 197, 94, 0.05); border-radius:10px;">
+                    <span style="font-weight:700; font-size:18px; color:var(--text-primary);" data-ar="الإجمالي" data-en="Total">الإجمالي</span>
+                    <span style="font-size:24px; font-weight:800; color:#22c55e;">
+                        @order.TotalPrice.ToString("N0") <small style="font-size:14px;" data-ar="ج.م" data-en="EGP">ج.م</small>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-wrap" style="padding:20px; border-radius:16px; display:flex; flex-direction:column; gap:20px;">
+
+            <div style="background:var(--bg-surface); padding:15px; border-radius:12px; border:1px solid var(--border);">
+                <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+                    @if (!string.IsNullOrEmpty(order.Rentee?.ImageUrl))
+                    {
+                        <img src="@order.Rentee.ImageUrl" style="width:45px; height:45px; border-radius:50%; object-fit:cover;" />
+                    }
+                    else
+                    {
+                        <div class="u-av av-blue" style="width:45px; height:45px; font-size:16px;">@(order.Rentee?.FirstName?[0])</div>
+                    }
+                    <div style="flex-grow:1;">
+                        <div style="font-size:11px; color:var(--accent); font-weight:700;" data-ar="المستأجر" data-en="RENTEE">المستأجر</div>
+                        <div style="font-size:15px; font-weight:700; color:var(--text-primary);">@order.Rentee?.FirstName @order.Rentee?.LastName</div>
+                    </div>
+
+                    <a href="/Admin/Users/Details?id=@order.Rentee?.Id"
+                       style="text-decoration:none; font-size:12px; font-weight:600; color:var(--accent); padding:4px 12px; border:1px solid rgba(59, 130, 246, 0.3); border-radius:6px; transition:0.3s;"
+                       onmouseover="this.style.background='rgba(59, 130, 246, 0.1)'"
+                       onmouseout="this.style.background='transparent'">
+                        <span data-ar="عرض" data-en="View">عرض</span>
+                    </a>
+                </div>
+
+                <div style="font-size:12px; color:var(--text-secondary); display:flex; flex-direction:column; gap:6px; padding-top:8px; border-top:0.5px solid var(--border);">
+                    <span><i class="fas fa-phone" style="width:18px; color:var(--accent);"></i> @(order.Rentee?.PhoneNumber ?? "N/A")</span>
+                    <span><i class="fas fa-envelope" style="width:18px; color:var(--accent);"></i> @(order.Rentee?.Email ?? "N/A")</span>
+                    <span><i class="fas fa-map-marker-alt" style="width:18px; color:var(--accent);"></i> @(order.Rentee?.Address?.Governorate), @(order.Rentee?.Address?.City)</span>
+                </div>
+            </div>
+
+            <div style="background:var(--bg-surface); padding:15px; border-radius:12px; border:1px solid var(--border);">
+                <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+                    @if (!string.IsNullOrEmpty(order.Item?.Owner?.ImageUrl))
+                    {
+                        <img src="@order.Item.Owner.ImageUrl" style="width:45px; height:45px; border-radius:50%; object-fit:cover;" />
+                    }
+                    else
+                    {
+                        <div class="u-av av-green" style="width:45px; height:45px; font-size:16px;">@(order.Item?.Owner?.FirstName?[0])</div>
+                    }
+                    <div style="flex-grow:1;">
+                        <div style="font-size:11px; color:#2dd4bf; font-weight:700;" data-ar="المالك" data-en="OWNER">المالك</div>
+                        <div style="font-size:15px; font-weight:700; color:var(--text-primary);">@order.Item?.Owner?.FirstName @order.Item?.Owner?.LastName</div>
+                    </div>
+
+                    <a href="/Admin/Users/Details?id=@order.Item?.Owner?.Id"
+                       style="text-decoration:none; font-size:12px; font-weight:600; color:#2dd4bf; padding:4px 12px; border:1px solid rgba(45, 212, 191, 0.3); border-radius:6px; transition:0.3s;"
+                       onmouseover="this.style.background='rgba(45, 212, 191, 0.1)'"
+                       onmouseout="this.style.background='transparent'">
+                        <span data-ar="عرض" data-en="View">عرض</span>
+                    </a>
+                </div>
+
+                <div style="font-size:12px; color:var(--text-secondary); display:flex; flex-direction:column; gap:6px; padding-top:8px; border-top:0.5px solid var(--border);">
+                    <span><i class="fas fa-phone" style="width:18px; color:#2dd4bf;"></i> @(order.Item?.Owner?.PhoneNumber ?? "N/A")</span>
+                    <span><i class="fas fa-envelope" style="width:18px; color:#2dd4bf;"></i> @(order.Item?.Owner?.Email ?? "N/A")</span>
+                    <span><i class="fas fa-map-marker-alt" style="width:18px; color:#2dd4bf;"></i> @(order.Item?.Owner?.Address?.Governorate), @(order.Item?.Owner?.Address?.City)</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

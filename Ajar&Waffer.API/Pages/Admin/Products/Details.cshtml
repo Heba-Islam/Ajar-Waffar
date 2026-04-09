@@ -221,6 +221,72 @@
                 }
             }
         </div>
+        <div class="table-wrap" style="margin-top: 20px; padding: 0; overflow: hidden;">
+            <div style="padding:14px 20px; border-bottom:0.5px solid var(--border); display:flex; align-items:center; justify-content:space-between; background: var(--bg-card);">
+                <div class="section-title" style="margin:0;" data-ar="مراجعات المنتج" data-en="Product Reviews">
+                    مراجعات المنتج
+                </div>
+                <span style="font-size: 12px; color: var(--text-muted);">
+                    @item.Reviews?.Count() <span data-ar="مراجعة" data-en="Reviews">مراجعة</span>
+                </span>
+            </div>
+
+            @if (item.Reviews == null || !item.Reviews.Any())
+            {
+                <div style="padding: 40px; text-align: center; color: var(--text-muted);">
+                    <div style="font-size: 30px; margin-bottom: 10px;">💬</div>
+                    <span data-ar="لا توجد مراجعات لهذا المنتج حتى الآن" data-en="No reviews for this product yet">
+                        لا توجد مراجعات لهذا المنتج حتى الآن
+                    </span>
+                </div>
+            }
+            else
+            {
+                <div style="display: flex; flex-direction: column;">
+                    @foreach (var review in item.Reviews.OrderByDescending(r => r.CreateAt))
+                    {
+                        <div style="padding: 16px 20px; border-bottom: 0.5px solid var(--border); display: flex; gap: 15px;">
+                            <div style="flex-shrink: 0;">
+                                @if (!string.IsNullOrEmpty(review.Author?.ImageUrl))
+                                {
+                                    <img src="@review.Author.ImageUrl" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border: 1px solid var(--border);" />
+                                }
+                                else
+                                {
+                                    <div class="u-av av-blue" style="width:40px; height:40px; font-size:12px;">
+                                        @(review.Author?.FirstName?[0])@(review.Author?.LastName?[0])
+                                    </div>
+                                }
+                            </div>
+
+                            <div style="flex: 1;">
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;">
+                                    <div>
+                                        <span style="font-size: 13px; font-weight: 600; color: var(--text-primary);">
+                                            @review.Author?.FirstName @review.Author?.LastName
+                                        </span>
+                                        <span style="font-size: 11px; color: var(--text-muted); margin-right: 8px;">
+                                            @review.CreateAt.ToString("dd/MM/yyyy")
+                                        </span>
+                                    </div>
+
+                                    <div style="display: flex; align-items: center; gap: 2px; color: #f59e0b;">
+                                        <span style="font-size: 13px; font-weight: bold; color: var(--text-primary); margin-left: 4px;">@review.Rate.ToString("0.0")</span>
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                                            <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                                        </svg>
+                                    </div>
+                                </div>
+
+                                <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
+                                    @review.ReviewText
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
 
     </div>
 </div>

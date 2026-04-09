@@ -26,6 +26,8 @@ public class DetailsModel : PageModel
             .Include(i => i.Images)
             .Include(i => i.Owner)
             .Include(i => i.Category)
+            .Include(i => i.Reviews)
+                .ThenInclude(r => r.Author)
             .FirstOrDefaultAsync(i => i.Id == id);
 
         if (ItemDetails is null)

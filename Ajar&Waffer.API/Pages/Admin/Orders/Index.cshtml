@@ -1,59 +1,173 @@
 ﻿@page
+@model Ajar_Waffer.API.Pages.Admin.Orders.IndexModel
+@using Ajar_Waffer.Domain.Entities.RentalRequestModule
 @{
     ViewData["Title"] = "الطلبات";
     ViewData["ActivePage"] = "Orders";
     Layout = "/Pages/Admin/Shared/_AdminLayout.cshtml";
 }
 
-<!-- Stats -->
-<div class="stats-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:20px;">
+<div class="stats-grid" style="margin-bottom:20px;">
     <div class="stat-card">
         <div class="stat-label" data-ar="إجمالي الطلبات" data-en="Total Orders">إجمالي الطلبات</div>
-        <div class="stat-value">0</div>
+        <div class="stat-value">@Model.TotalCount</div>
     </div>
     <div class="stat-card">
-        <div class="stat-label" data-ar="قيد التنفيذ" data-en="Pending">قيد التنفيذ</div>
-        <div class="stat-value">0</div>
+        <div class="stat-label" data-ar="قيد الموافقة" data-en="Pending">قيد الموافقة</div>
+        <div class="stat-value" style="color:#fbbf24;">@Model.PendingCount</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label" data-ar="مقبولة" data-en="Approved">مقبولة</div>
+        <div class="stat-value" style="color:#60a5fa;">@Model.ApprovedCount</div>
     </div>
     <div class="stat-card">
         <div class="stat-label" data-ar="مكتملة" data-en="Completed">مكتملة</div>
-        <div class="stat-value">0</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-label" data-ar="ملغية" data-en="Cancelled">ملغية</div>
-        <div class="stat-value">0</div>
+        <div class="stat-value" style="color:#22c55e;">@Model.CompletedCount</div>
     </div>
 </div>
 
-<!-- Tabs -->
-<div class="page-tabs" style="margin-bottom:16px;">
-    <button class="page-tab active"><span data-ar="الكل" data-en="All">الكل</span></button>
-    <button class="page-tab"><span data-ar="قيد التنفيذ" data-en="Pending">قيد التنفيذ</span></button>
-    <button class="page-tab"><span data-ar="مكتملة" data-en="Completed">مكتملة</span></button>
-    <button class="page-tab"><span data-ar="ملغية" data-en="Cancelled">ملغية</span></button>
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+    <div class="page-tabs">
+        <button class="page-tab @(Model.Filter == "all" ? "active" : "")" onclick="location.href='?filter=all'">
+            <span data-ar="الكل" data-en="All">الكل</span>
+            <span style="font-size:11px;opacity:0.6">(@Model.TotalCount)</span>
+        </button>
+        <button class="page-tab @(Model.Filter == "pending" ? "active" : "")" onclick="location.href='?filter=pending'">
+            <span data-ar="قيد الموافقة" data-en="Pending">قيد الموافقة</span>
+        </button>
+        <button class="page-tab @(Model.Filter == "approved" ? "active" : "")" onclick="location.href='?filter=approved'">
+            <span data-ar="مقبولة" data-en="Approved">مقبولة</span>
+        </button>
+        <button class="page-tab @(Model.Filter == "completed" ? "active" : "")" onclick="location.href='?filter=completed'">
+            <span data-ar="مكتملة" data-en="Completed">مكتملة</span>
+        </button>
+       
+    </div>
+
+    <form method="get" style="display:flex;gap:8px;">
+        <input type="hidden" name="filter" value="@Model.Filter" />
+        <input type="text" name="search" value="@Model.Search"
+               placeholder="بحث بالمنتج أو المستأجر..."
+               style="padding:7px 12px;border-radius:8px;border:0.5px solid var(--border);
+                      background:var(--bg-surface);color:var(--text-primary);font-size:13px;
+                      width:220px;outline:none;" />
+        <button type="submit" class="btn-primary">
+            <span data-ar="بحث" data-en="Search">بحث</span>
+        </button>
+    </form>
 </div>
 
-<!-- Table -->
 <div class="table-wrap">
-    <div class="th-row" style="grid-template-columns:1fr 1.5fr 1.5fr 1fr 1fr 1fr;">
-        <span data-ar="رقم الطلب" data-en="Order #">رقم الطلب</span>
-        <span data-ar="المستأجر" data-en="Renter">المستأجر</span>
+    <div class="th-row" style="grid-template-columns: 2fr 1.5fr 1.5fr 1fr 1fr 1.2fr 0.8fr;">
         <span data-ar="المنتج" data-en="Product">المنتج</span>
-        <span data-ar="التاريخ" data-en="Date">التاريخ</span>
-        <span data-ar="المبلغ" data-en="Amount">المبلغ</span>
+        <span data-ar="المستأجر" data-en="Rentee">المستأجر</span>
+        <span data-ar="صاحب المنتج" data-en="Owner">صاحب المنتج</span>
+        <span data-ar="من" data-en="From">من</span>
+        <span data-ar="إلى" data-en="To">إلى</span>
         <span data-ar="الحالة" data-en="Status">الحالة</span>
+        <span data-ar="إجراء" data-en="Action" style="text-align:center;">إجراء</span>
     </div>
 
-    <div style="padding:60px;text-align:center;">
-        <div style="font-size:32px;margin-bottom:12px;">🛒</div>
-        <div style="font-size:14px;color:var(--text-primary);margin-bottom:6px;"
-             data-ar="لا يوجد طلبات بعد" data-en="No orders yet">
-            لا يوجد طلبات بعد
+    @if (!Model.Orders.Any())
+    {
+        <div style="padding:60px;text-align:center;">
+            <div style="font-size:32px;margin-bottom:12px;">🛒</div>
+            <div style="font-size:14px;color:var(--text-primary);"
+                 data-ar="لا يوجد طلبات" data-en="No orders found">
+                لا يوجد طلبات
+            </div>
         </div>
-        <div style="font-size:12px;color:var(--text-muted);"
-             data-ar="ستظهر الطلبات هنا بعد ربط الـ Orders module"
-             data-en="Orders will appear here after connecting the Orders module">
-            ستظهر الطلبات هنا بعد ربط الـ Orders module
+    }
+
+    @foreach (var order in Model.Orders)
+    {
+        var firstImg = order.Item?.Images?.FirstOrDefault()?.Url;
+        var statusClass = order.rentalRequestStatus switch
+        {
+            RequestStatus.Pending => "style='background:#fef3c7;color:#92400e;'",
+            RequestStatus.Approved => "style='background:#dbeafe;color:#1e40af;'",
+            RequestStatus.Completed => "style='background:#dcfce7;color:#15803d;'",
+            RequestStatus.Rejected => "style='background:#fee2e2;color:#b91c1c;'",
+            RequestStatus.Cancelled => "style='background:#f1f5f9;color:#64748b;'",
+            _ => ""
+        };
+        var statusAr = order.rentalRequestStatus switch
+        {
+            RequestStatus.Pending => "قيد الموافقة",
+            RequestStatus.Approved => "مقبول",
+            RequestStatus.Completed => "مكتمل",
+            RequestStatus.Rejected => "مرفوض",
+            RequestStatus.Cancelled => "ملغي",
+            _ => "-"
+        };
+        var statusEn = order.rentalRequestStatus.ToString();
+
+        <div class="td-row" style="grid-template-columns: 2fr 1.5fr 1.5fr 1fr 1fr 1.2fr 0.8fr; align-items:center;">
+
+            <div style="display:flex;align-items:center;gap:10px;">
+                @if (!string.IsNullOrEmpty(firstImg))
+                {
+                    <img src="@firstImg" style="width:35px;height:35px;border-radius:6px;object-fit:cover;" />
+                }
+                else
+                {
+                    <div style="width:35px;height:35px;border-radius:6px;background:var(--bg-hover);
+                                        display:flex;align-items:center;justify-content:center;font-size:16px;">
+                        📦
+                    </div>
+                }
+                <div style="overflow:hidden;">
+                    <div style="font-size:13px;font-weight:500;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;">@order.Item?.Name</div>
+                    <div style="font-size:10px;color:var(--text-muted);">@order.TotalPrice.ToString("N0") </div>
+                </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px;">
+                <div class="u-av av-blue" style="width:28px;height:28px;font-size:9px;flex-shrink:0;">
+                    @(order.Rentee?.FirstName?[0])@(order.Rentee?.LastName?[0])
+                </div>
+                <div style="overflow:hidden;">
+                    <div style="font-size:12px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;">@order.Rentee?.FirstName @order.Rentee?.LastName</div>
+                    <div style="font-size:10px;color:var(--text-muted);">@order.Rentee?.PhoneNumber</div>
+                </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px;">
+                <div class="u-av av-green" style="width:28px;height:28px;font-size:9px;flex-shrink:0;">
+                    @(order.Item?.Owner?.FirstName?[0])@(order.Item?.Owner?.LastName?[0])
+                </div>
+                <span style="font-size:12px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;">@order.Item?.Owner?.FirstName @order.Item?.Owner?.LastName</span>
+            </div>
+
+            <span style="font-size:11px;color:var(--text-secondary);">@order.StartDate.ToString("dd/MM/yy")</span>
+            <span style="font-size:11px;color:var(--text-secondary);">@order.EndDate.ToString("dd/MM/yy")</span>
+
+            <span class="pill" @Html.Raw(statusClass) style="padding:2px 8px; font-size:10px; width:fit-content;">
+                <span data-ar="@statusAr" data-en="@statusEn">@statusAr</span>
+            </span>
+
+            <div style="text-align:center;">
+                <a href="/Admin/Orders/Details?id=@order.Id"
+                   style="text-decoration:none; color:var(--accent); font-size:12px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:4px;">
+                    <i class="far fa-eye"></i>
+                    <span data-ar="عرض" data-en="View">عرض</span>
+                </a>
+            </div>
+
         </div>
-    </div>
+    }
 </div>
+
+@if (Model.TotalPages > 1)
+{
+    <div style="display:flex;justify-content:center;gap:6px;margin-top:16px;">
+        @for (int i = 1; i <= Model.TotalPages; i++)
+        {
+            <a href="?filter=@Model.Filter&search=@Model.Search&page=@i"
+               style="padding:6px 12px;border-radius:6px;font-size:12px;text-decoration:none;
+                              background:@(i == Model.CurrentPage ? "var(--accent)" : "var(--bg-surface)");
+                              color:@(i == Model.CurrentPage ? "#fff" : "var(--text-secondary)");
+                              border:0.5px solid var(--border);">@i</a>
+        }
+    </div>
+}
