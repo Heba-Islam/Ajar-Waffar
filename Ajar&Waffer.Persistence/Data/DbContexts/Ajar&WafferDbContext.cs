@@ -49,7 +49,7 @@ namespace Ajar_Waffer.Persistence.Data.DbContexts
 
         public DbSet<OtpCode> OtpCodes { get; set; }
         public DbSet<Message> Messages { get; set; }
-        public DbSet<UserLocation> UserLocations { get; set; }
+        //public DbSet<UserLocation> UserLocations { get; set; }
         public DbSet<Item> Items { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<ItemImages> ItemImages { get; set; }

@@ -15,7 +15,6 @@ namespace Ajar_Waffer.Persistence.Data.Configurations
         {
             builder.HasKey(x=> x.Id);
                 builder.Property(x => x.Content)
-                    .IsRequired()
                     .HasMaxLength(1000);
     
                 builder.HasOne(x => x.Sender)

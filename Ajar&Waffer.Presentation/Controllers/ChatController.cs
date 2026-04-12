@@ -21,7 +21,7 @@ namespace Ajar_Waffer.Presentation.Controllers
 
         // POST api/chat/Sendmessages
         [HttpPost("sendMessage")]
-        public async Task<IActionResult> SendMessage([FromBody] SendMessageDto dto)
+        public async Task<IActionResult> SendMessage([FromForm] SendMessageDto dto)
         {
             var senderId = GetUserId();
             var senderName = User.Identity!.Name!;
@@ -29,15 +29,6 @@ namespace Ajar_Waffer.Presentation.Controllers
             return HandleResult(result);
         }
 
-        // POST api/chat/SendLocation
-        [HttpPost("sendLocation")]
-        public async Task<IActionResult> SendLocation([FromBody] SendLocationDto dto)
-        {
-            var senderId = GetUserId();
-            var senderName = User.Identity!.Name!;
-            var result = await _chatService.SendLocationAsync(senderId, senderName, dto);
-            return HandleResult(result);
-        }
 
         // GET api/chat/conversations
         [HttpGet("conversations")]

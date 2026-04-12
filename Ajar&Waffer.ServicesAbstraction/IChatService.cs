@@ -12,7 +12,7 @@ namespace Ajar_Waffer.ServicesAbstraction
     public interface IChatService
     {
         Task<Result<MessageResponseDto>> SendMessageAsync(string senderId, string senderName, SendMessageDto dto);
-        Task<Result<LocationResponseDto>> SendLocationAsync(string senderId, string senderName, SendLocationDto dto);
+        //Task<Result<LocationResponseDto>> SendLocationAsync(string senderId, string senderName, SendLocationDto dto);
         Task<Result<IEnumerable<MessageResponseDto>>> GetConversationAsync(string userId1, string userId2);
         Task<Result<PaginatedResult<MessageResponseDto>>> GetConversationPagedAsync(string userId1, string userId2, int pageIndex, int pageSize);
         Task<Result<bool>> MarkAsReadAsync(int messageId);

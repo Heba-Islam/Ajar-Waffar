@@ -21,107 +21,80 @@ namespace Ajar_Waffer.Services
         private readonly IUnitOfWork _unitOfWork;
         private readonly INotificationService _notificationService;
         private readonly IMapper _mapper;
+        private readonly IFileStorageService _fileStorageService;
 
-        public ChatService(
-            IUnitOfWork unitOfWork,
-            INotificationService notificationService,
-            IMapper mapper)
+        public ChatService(IUnitOfWork unitOfWork,INotificationService notificationService,
+            IMapper mapper, IFileStorageService fileStorageService)
         {
             _unitOfWork = unitOfWork;
             _notificationService = notificationService;
             _mapper = mapper;
+            _fileStorageService = fileStorageService;
         }
 
         public async Task<Result<MessageResponseDto>> SendMessageAsync(string senderId, string senderName, SendMessageDto dto)
         {
+            if(dto.Type>2 || dto.Type < 0)
+            {
+                return Result<MessageResponseDto>.Failure(
+                    [Error.Validation(ErrorCodes.ValidationError,
+                    "نوع الرسالة غير صالح", "Invalid message type")],
+                    "نوع الرسالة غير صالح", "Invalid message type", 400);
+            }
+            // Validate حسب الـ type
+            var validationError = ValidateByType(dto);
+            if (validationError is not null) return validationError;
+
             try
             {
-                var message = _mapper.Map<Message>(dto);
-                message.SenderId = senderId;
+                var message = new Message
+                {
+                    Type = (MessageType)dto.Type,
+                    SenderId = senderId,
+                    ReceiverId = dto.ReceiverId,
+                    Content = dto.Type==0?dto.Content:null,
+                    Latitude = dto.Type==1?dto.Latitude:null,
+                    Longitude = dto.Type==1?dto.Longitude:null,
+                    Address = dto.Type==1?dto.Address:null
+                };
+                if(dto.Type==2)
+                {
+                    var uploadResult = await _fileStorageService.UploadImageAsync(dto.ImageUrl,"Chat/Images");
+                    if (!uploadResult.IsSuccess)
+                    {
+                        return Result<MessageResponseDto>.Failure(
+                            [Error.Failure("فشل رفع الصورة", "Image upload failed",
+                            ErrorCodes.MessageSendFailed)],
+                            "فشل رفع الصورة", "Image upload failed", 500);
+                    }
+                    message.ImageUrl = uploadResult.Data!.Url;
+                }
 
                 await _unitOfWork.GetRepository<Message, int>().AddAsync(message);
                 await _unitOfWork.SaveChangesAsync();
 
-               
-                var (title, body, data) = message.Type == MessageType.Location
-                    ? NotificationTemplates.NewLocation(senderName, message.Id.ToString())
-                    : NotificationTemplates.NewMessage(senderName, dto.Content, message.Id.ToString());
+                // بعت notification لكل أجهزة المستلم
+                var payload = BuildPayload(dto.Type, senderName,
+                    dto.Content, message.Id.ToString());
 
-
-
-                await _notificationService.SendToUserAsync(dto.ReceiverId, title, body, data);
+                await _notificationService.SendToUserAsync(dto.ReceiverId, payload);
 
                 var response = _mapper.Map<MessageResponseDto>(message);
                 response.SenderName = senderName;
 
                 return Result<MessageResponseDto>.Success(
-                    response, "تم إرسال الرسالة بنجاح", "Message sent successfully", 201);
+                    response, "تم إرسال الرسالة", "Message sent", 201);
             }
             catch
             {
                 return Result<MessageResponseDto>.Failure(
-                    [Error.Failure("فشل إرسال الرسالة", "Failed to send message",
-                    ErrorCodes.MessageSendFailed)],
-                    "فشل إرسال الرسالة", "Failed to send message", 500);
+                    [Error.Failure("فشل الإرسال", "Send failed",
+                ErrorCodes.MessageSendFailed)],
+                    "فشل إرسال الرسالة", "Failed to send", 500);
             }
         }
 
-        public async Task<Result<LocationResponseDto>> SendLocationAsync(string senderId, string senderName, SendLocationDto dto)
-        {
-            try
-            {
-                // 1. Create Message
-                var message = new Message
-                {
-                    Content = $"{dto.Latitude},{dto.Longitude}",
-                    Type = MessageType.Location,
-                    SenderId = senderId,
-                    ReceiverId = dto.ReceiverId
-                };
-
-                await _unitOfWork.GetRepository<Message, int>().AddAsync(message);
-
-                // 2. Create Location (بدون SaveChanges لسه)
-                var location = new UserLocation
-                {
-                    Latitude = dto.Latitude,
-                    Longitude = dto.Longitude,
-                    Address = dto.Address,
-                    UserId = senderId,
-                    Message = message // 🔥 أهم تعديل
-                };
-
-                await _unitOfWork.GetRepository<UserLocation, int>().AddAsync(location);
-
-                // 3. Save مرة واحدة بس
-                await _unitOfWork.SaveChangesAsync();
-
-                // 4. Notification باستخدام template
-                var (title, body, data) = NotificationTemplates.NewLocation(senderName, message.Id.ToString());
-
-                await _notificationService.SendToUserAsync(dto.ReceiverId, title, body, data);
-
-                // 5. Response
-                var response = _mapper.Map<LocationResponseDto>(location);
-                response.Username = senderName;
-
-                return Result<LocationResponseDto>.Success(
-                    response,
-                    "تم إرسال الموقع بنجاح",
-                    "Location sent successfully",
-                    201);
-            }
-            catch
-            {
-                return Result<LocationResponseDto>.Failure(
-                    [Error.Failure("فشل إرسال الموقع", "Failed to send location",
-                ErrorCodes.LocationSendFailed)],
-                    "فشل إرسال الموقع",
-                    "Failed to send location",
-                    500);
-            }
-        }
-
+       
         public async Task<Result<IEnumerable<MessageResponseDto>>> GetConversationAsync(string userId1, string userId2)
         {
             var messages = await _unitOfWork
@@ -218,13 +191,16 @@ namespace Ajar_Waffer.Services
                     UserId = conv.OtherUser.Id,
                     Username = conv.OtherUser.UserName ?? string.Empty,
                     ProfileImage = conv.OtherUser.ImageUrl, // لو عندك الـ field ده
-                    LastMessageContent = conv.LastMessage.Type == MessageType.Location
-                        ? "شارك موقعه معك"
-                        : conv.LastMessage.Content,
                     LastMessageType = (int)conv.LastMessage.Type,
                     LastMessageAt = conv.LastMessage.SentAt,
                     UnreadCount = unreadCount
                 });
+                if(conv.LastMessage.Type == MessageType.Text)
+                    result.Last().LastMessageContent = conv.LastMessage.Content ?? string.Empty;
+                else if(conv.LastMessage.Type == MessageType.Location)
+                    result.Last().LastMessageContent = conv.LastMessage.Address ?? "موقع جغرافي";
+                else if(conv.LastMessage.Type == MessageType.Image)
+                    result.Last().LastMessageContent = "صورة";
             }
 
             return Result<IEnumerable<ConversationSummaryDto>>.Success(
@@ -244,6 +220,44 @@ namespace Ajar_Waffer.Services
                 "تم جلب العدد بنجاح",
                 "Unread count retrieved successfully");
         }
+
+        private Result<MessageResponseDto>? ValidateByType(SendMessageDto dto)
+        {
+            return dto.Type switch
+            {
+                0 when string.IsNullOrWhiteSpace(dto.Content) =>
+                    Result<MessageResponseDto>.Failure(
+                        [Error.Validation(ErrorCodes.ValidationError,
+                    "الرسالة النصية لا يمكن أن تكون فارغة",
+                    "Text content is required")],
+                        "محتوى الرسالة مطلوب", "Content required", 400),
+
+                1 when dto.Latitude is null || dto.Longitude is null =>
+                    Result<MessageResponseDto>.Failure(
+                        [Error.Validation(ErrorCodes.ValidationError,
+                    "الموقع غير مكتمل",
+                    "Latitude and Longitude are required")],
+                        "الموقع غير مكتمل", "Location incomplete", 400),
+
+                2 when dto.ImageUrl is null =>
+                    Result<MessageResponseDto>.Failure(
+                        [Error.Validation(ErrorCodes.ValidationError,
+                    "رابط الصورة مطلوب",
+                    "Image URL is required")],
+                        "رابط الصورة مطلوب", "Image URL required", 400),
+
+                _ => null
+            };
+        }
+
+        private static NotificationPayload BuildPayload(int type, string senderName,string? content, string messageId) 
+            => type switch
+            {
+                1 => NotificationTemplates.NewLocationMessage(senderName, messageId),
+                2 => NotificationTemplates.NewImageMessage(senderName, messageId),
+                _ => NotificationTemplates.NewTextMessage(
+                                    senderName, content ?? "", messageId)
+            };
 
 
     }

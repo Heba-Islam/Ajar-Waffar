@@ -30,13 +30,24 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Address")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Content")
-                        .IsRequired()
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsRead")
                         .HasColumnType("bit");
+
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("float");
 
                     b.Property<string>("ReceiverId")
                         .IsRequired()
@@ -59,44 +70,6 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                     b.HasIndex("SenderId");
 
                     b.ToTable("Messages");
-                });
-
-            modelBuilder.Entity("Ajar_Waffer.Domain.Entities.ChatModule.UserLocation", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Address")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<double>("Latitude")
-                        .HasColumnType("float");
-
-                    b.Property<double>("Longitude")
-                        .HasColumnType("float");
-
-                    b.Property<int?>("MessageId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("SharedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("MessageId")
-                        .IsUnique()
-                        .HasFilter("[MessageId] IS NOT NULL");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("UserLocations");
                 });
 
             modelBuilder.Entity("Ajar_Waffer.Domain.Entities.IdentityModule.Address", b =>
@@ -373,6 +346,9 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                     b.Property<string>("FcmToken")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime>("LastSeenAt")
                         .HasColumnType("datetime2");
@@ -660,24 +636,6 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                     b.Navigation("Sender");
                 });
 
-            modelBuilder.Entity("Ajar_Waffer.Domain.Entities.ChatModule.UserLocation", b =>
-                {
-                    b.HasOne("Ajar_Waffer.Domain.Entities.ChatModule.Message", "Message")
-                        .WithOne()
-                        .HasForeignKey("Ajar_Waffer.Domain.Entities.ChatModule.UserLocation", "MessageId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("Ajar_Waffer.Domain.Entities.IdentityModule.ApplicationUser", "User")
-                        .WithMany("Locations")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Message");
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("Ajar_Waffer.Domain.Entities.IdentityModule.Address", b =>
                 {
                     b.HasOne("Ajar_Waffer.Domain.Entities.IdentityModule.ApplicationUser", "User")
@@ -841,8 +799,6 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                     b.Navigation("Address");
 
                     b.Navigation("ExternalLogins");
-
-                    b.Navigation("Locations");
 
                     b.Navigation("ReceivedMessages");
 

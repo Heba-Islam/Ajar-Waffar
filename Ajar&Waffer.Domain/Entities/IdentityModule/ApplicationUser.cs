@@ -31,7 +31,7 @@ namespace Ajar_Waffer.Domain.Entities.IdentityModule
         #region Chat
         public ICollection<Message> SentMessages { get; set; } = new List<Message>();
         public ICollection<Message> ReceivedMessages { get; set; } = new List<Message>();
-        public ICollection<UserLocation> Locations { get; set; } = new List<UserLocation>();
+        //public ICollection<UserLocation> Locations { get; set; } = new List<UserLocation>();
 
         #endregion
 

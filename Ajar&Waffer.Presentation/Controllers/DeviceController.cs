@@ -29,14 +29,6 @@ namespace Ajar_Waffer.Presentation.Controllers
             return HandleResult(result);
         }
 
-        // DELETE api/devices/unregister
-        [HttpDelete("unregister")]
-        public async Task<IActionResult> Unregister()
-        {
-            var result = await _deviceService.RemoveDeviceAsync(GetUserId());
-            return HandleResult(result);
-        }
-
         private string GetUserId()
             => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
     }

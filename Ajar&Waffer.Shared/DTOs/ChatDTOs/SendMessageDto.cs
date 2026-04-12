@@ -5,7 +5,17 @@ namespace Ajar_Waffer.Shared.DTOs.ChatDTOs
     public class SendMessageDto
     {
         public string ReceiverId { get; set; } = null!;
-        public string Content { get; set; } = null!;
-        public int Type { get; set; } = 0; // 0=Text, 1=Location, 2=Image
+        public int Type { get; set; }
+
+        // Text
+        public string? Content { get; set; }
+
+        // Location
+        public double? Latitude { get; set; }
+        public double? Longitude { get; set; }
+        public string? Address { get; set; }
+
+        // Image
+        public IFormFile? ImageUrl { get; set; } = default!;
     }
 }

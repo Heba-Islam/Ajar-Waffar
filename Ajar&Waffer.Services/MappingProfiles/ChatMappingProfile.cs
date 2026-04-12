@@ -35,11 +35,11 @@ namespace Ajar_Waffer.Services.MappingProfiles
                 .ForMember(dest => dest.SenderId, opt => opt.Ignore());
 
             // UserLocation → LocationResponseDto
-            CreateMap<UserLocation, LocationResponseDto>()
-                    .ForMember(dest => dest.Username,
-                        opt => opt.MapFrom(src => src.User != null
-                            ? src.User.UserName
-                            : string.Empty));
+            //CreateMap<UserLocation, LocationResponseDto>()
+            //        .ForMember(dest => dest.Username,
+            //            opt => opt.MapFrom(src => src.User != null
+            //                ? src.User.UserName
+            //                : string.Empty));
 
             // RegisterDeviceDto → UserDevice
             CreateMap<RegisterDeviceDto, UserDevice>()

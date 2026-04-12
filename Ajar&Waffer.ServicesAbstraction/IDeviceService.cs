@@ -11,7 +11,7 @@ namespace Ajar_Waffer.ServicesAbstraction
     public interface IDeviceService
     {
         Task<Result<bool>> RegisterOrUpdateDeviceAsync(string userId, RegisterDeviceDto dto);
-        Task<Result<string>> GetLatestTokenAsync(string userId);
-        Task<Result<bool>> RemoveDeviceAsync(string userId);
+        Task<Result<bool>> RemoveDeviceAsync(string userId, string fcmToken);
+        Task<Result<IEnumerable<string>>> GetAllTokensAsync(string userId);
     }
 }

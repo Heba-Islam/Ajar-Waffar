@@ -64,8 +64,8 @@ namespace Ajar_Waffer.API.Hubs
 
         public async Task SendMessage(SendMessageDto dto)
         {
-            var result = await _chatService
-                .SendMessageAsync(GetUserId()!, GetUsername(), dto);
+            var result = await _chatService.SendMessageAsync(
+                GetUserId()!, GetUsername(), dto);
 
             if (!result.IsSuccess)
             {
@@ -73,31 +73,16 @@ namespace Ajar_Waffer.API.Hubs
                 return;
             }
 
-            // بيوصل لكل أجهزة المستلم دفعة واحدة
+            // SignalR لكل أجهزة المستلم المتصلة
             await Clients.Group(dto.ReceiverId)
                          .SendAsync("ReceiveMessage", result.Data);
 
+            // تأكيد للمرسل
             await Clients.Caller
                          .SendAsync("MessageSent", result.Data);
         }
 
-        public async Task SendLocation(SendLocationDto dto)
-        {
-            var result = await _chatService
-                .SendLocationAsync(GetUserId()!, GetUsername(), dto);
 
-            if (!result.IsSuccess)
-            {
-                await Clients.Caller.SendAsync("Error", result.MessageEn);
-                return;
-            }
-
-            await Clients.Group(dto.ReceiverId)
-                         .SendAsync("ReceiveLocation", result.Data);
-
-            await Clients.Caller
-                         .SendAsync("LocationSent", result.Data);
-        }
 
         // ── Typing ──────────────────────────────────────────
         public async Task Typing(string receiverId)
@@ -126,10 +111,10 @@ namespace Ajar_Waffer.API.Hubs
 
         // ── Logout ────────────────────────────────────────────────
 
-        public async Task Logout()
+        public async Task Logout(string fcmToken)
         {
-            var userId = GetUserId()!;
-            var result = await _deviceService.RemoveDeviceAsync(userId);
+            var result = await _deviceService
+                .RemoveDeviceAsync(GetUserId()!, fcmToken);
 
             if (!result.IsSuccess)
                 await Clients.Caller.SendAsync("Error", result.MessageEn);

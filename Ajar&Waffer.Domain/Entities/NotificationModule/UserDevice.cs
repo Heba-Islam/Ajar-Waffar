@@ -13,6 +13,7 @@ namespace Ajar_Waffer.Domain.Entities.NotificationModule
         public string DevicePlatform { get; set; } = null!; // "android" | "ios"
         public DateTime RegisteredAt { get; set; } = DateTime.UtcNow;
         public DateTime LastSeenAt { get; set; } = DateTime.UtcNow;
+        public bool IsActive { get; set; } = true;
 
         public string UserId { get; set; } = null!;
         public ApplicationUser User { get; set; } = null!;

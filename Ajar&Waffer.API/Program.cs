@@ -13,6 +13,8 @@ using Ajar_Waffer.Services.BackgroundJobs;
 using Ajar_Waffer.ServicesAbstraction;
 using Domain.Interfaces;
 using ECommerce.Services.MappingProfiles;
+using FirebaseAdmin;
+using Google.Apis.Auth.OAuth2;
 using Hangfire;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -137,7 +139,20 @@ namespace Ajar_Waffer.API
             builder.Services.AddScoped<IDataIntializer, DataInitializer>();
 
 
+            var firebasePath = builder.Configuration["Firebase:JsonPath"];
 
+            var fullPath = Path.Combine(
+                Directory.GetCurrentDirectory(),
+                firebasePath!
+            );
+
+            if (FirebaseApp.DefaultInstance is null)
+            {
+                FirebaseApp.Create(new AppOptions()
+                {
+                    Credential = GoogleCredential.FromFile(fullPath)
+                });
+            }
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy("AllowAll", policy =>

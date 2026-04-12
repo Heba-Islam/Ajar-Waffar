@@ -1,5 +1,9 @@
-﻿using Ajar_Waffer.ServicesAbstraction;
+﻿using Ajar_Waffer.Domain.Entities.NotificationModule;
+using Ajar_Waffer.Domain.Interfaces;
+using Ajar_Waffer.Services.SpecificationServices.NotificationSpecification;
+using Ajar_Waffer.ServicesAbstraction;
 using Ajar_Waffer.Shared.CommonResult;
+using Ajar_Waffer.Shared.Notifications;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,69 +12,69 @@ using System.Threading.Tasks;
 
 namespace Ajar_Waffer.Services
 {
-    public class NotificationService:INotificationService
+    public class NotificationService : INotificationService
     {
         private readonly IFcmService _fcmService;
         private readonly IDeviceService _deviceService;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public NotificationService(IFcmService fcmService, IDeviceService deviceService)
+        public NotificationService(IFcmService fcmService,IDeviceService deviceService,IUnitOfWork unitOfWork)
         {
             _fcmService = fcmService;
             _deviceService = deviceService;
+            _unitOfWork = unitOfWork;
+
+            _fcmService.InvalidTokensDetected += OnInvalidTokensDetected;
         }
 
-        // إرسال لـ userId مباشرة — هو اللي يجيب الـ token
-        public async Task<Result<bool>> SendToUserAsync(
-            string userId, string title, string body,
-            Dictionary<string, string>? data = null)
+        // بيبعت لكل أجهزة اليوزر
+        public async Task SendToUserAsync(string userId, NotificationPayload payload)
         {
-            var tokenResult = await _deviceService.GetLatestTokenAsync(userId);
+            var tokensResult = await _deviceService.GetAllTokensAsync(userId);
+            if (!tokensResult.IsSuccess) return;
 
-            if (!tokenResult.IsSuccess)
-                return Result<bool>.Failure(
-                    [Error.NotFound(ErrorCodes.DeviceNotFound,
-                        "المستخدم مش عنده جهاز مسجل",
-                        "User has no registered device")],
-                    "المستخدم مش عنده جهاز مسجل",
-                    "User has no registered device",
-                    404);
+            await _fcmService.SendToMultipleTokensAsync(tokensResult.Data!, payload);
+        }
 
-            var fcmResult = await _fcmService.SendAsync(
-                tokenResult.Data!, title, body, data);
+        // بيبعت لأكتر من يوزر دفعة واحدة — مفيد للـ Orders مثلاً
+        public async Task SendToUsersAsync(IEnumerable<string> userIds, NotificationPayload payload)
+        {
+            var allTokens = new List<string>();
 
-            if (!fcmResult.IsSuccess &&
-                fcmResult.Errors?.Any(e => e.Code == ErrorCodes.InvalidFcmToken) == true)
+            foreach (var userId in userIds)
             {
-                await _deviceService.RemoveDeviceAsync(userId);
+                var result = await _deviceService.GetAllTokensAsync(userId);
+                if (result.IsSuccess)
+                    allTokens.AddRange(result.Data!);
             }
 
-            return fcmResult;
+            if (allTokens.Any())
+                await _fcmService.SendToMultipleTokensAsync(allTokens, payload);
         }
 
-        // إرسال لأكتر من يوزر دفعة واحدة
-        public async Task<Result<bool>> SendToMultipleAsync(
-            IEnumerable<string> userIds, string title, string body,
-            Dictionary<string, string>? data = null)
+        // تنظيف الـ tokens المنتهية من الـ DB
+        private void OnInvalidTokensDetected(List<string> invalidTokens)
         {
-            var tasks = userIds.Select(id => SendToUserAsync(id, title, body, data));
-            var results = await Task.WhenAll(tasks);
+            _ = Task.Run(async () =>
+            {
+                foreach (var token in invalidTokens)
+                {
+                    var device = await _unitOfWork
+                        .GetRepository<UserDevice, int>()
+                        .GetByIdAsync(new DeviceByTokenSpecification(token));
 
-            // لو واحدة على الأقل نجحت، بنعتبرها success
-            return results.Any(r => r.IsSuccess)
-                ? Result<bool>.Success(true, "تم الإرسال", "Sent successfully")
-                : Result<bool>.Failure(
-                    [Error.Failure("فشل الإرسال للكل", "Failed to send to all users",
-                        ErrorCodes.MessageSendFailed)],
-                    "فشل إرسال الإشعارات",
-                    "Failed to send notifications",
-                    500);
+                    if (device is null) continue;
+
+                    device.IsActive = false;
+                    _unitOfWork.GetRepository<UserDevice, int>().Update(device);
+                }
+                await _unitOfWork.SaveChangesAsync();
+            });
         }
-
-        // إرسال لـ token مباشرة لو عندك الـ token جاهز
-        public async Task<Result<bool>> SendToTokenAsync(
-            string fcmToken, string title, string body,
-            Dictionary<string, string>? data = null)
-            => await _fcmService.SendAsync(fcmToken, title, body, data);
+        public void Dispose()
+        {
+            _fcmService.InvalidTokensDetected -= OnInvalidTokensDetected;
+        }
     }
 }
 
