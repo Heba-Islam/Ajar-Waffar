@@ -14,6 +14,7 @@ namespace Ajar_Waffer.Services.SpecificationServices.RequestSpecification
         {
             AddInclude(r => r.Item);
             AddInclude(r => r.Rentee);
+            AddInclude(r => r.Rentee.Address!);
 
 
             AddInclude(r => r.Item.Images);

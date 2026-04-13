@@ -58,25 +58,15 @@ public class LoginModel : PageModel
         var user = await _userManager.FindByEmailAsync(Input.Email);
         if (user is null)
         {
-            ErrorMessage = "مفيش يوزر بالإيميل ده";
+            ErrorMessage = "Invalid login attempts or unauthorized access";
             return Page();
         }
 
-        ErrorMessage = $"يوزر موجود: {user.Email} | EmailConfirmed: {user.EmailConfirmed} | IsActive: {user.IsActive}";
-
-        var isAdmin = await _userManager.IsInRoleAsync(user, "Admin");
-        ErrorMessage += $" | IsAdmin: {isAdmin}";
-
-        if (!isAdmin)
-        {
-            ErrorMessage += " → مش Admin";
-            return Page();
-        }
 
         var result = await _signInManager.PasswordSignInAsync(
             user, Input.Password, isPersistent: true, lockoutOnFailure: true);
 
-        ErrorMessage += $" | SignInResult: {result}";
+        ErrorMessage += $" Invalid login attempts or unauthorized access";
 
         if (!result.Succeeded)
             return Page();

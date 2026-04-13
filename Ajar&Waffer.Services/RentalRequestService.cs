@@ -252,8 +252,7 @@ namespace Ajar_Waffer.Services
 
         // ── Send ──────────────────────────────────────────────────
 
-        public async Task<Result<RentalRequestDetailsDTO>> SendRequestAsync(
-            CreateARequestDTO request, string renteeId)
+        public async Task<Result<RentalRequestDetailsDTO>> SendRequestAsync(CreateARequestDTO request, string renteeId)
         {
             if (!request.AgreeToTerms)
                 return Result<RentalRequestDetailsDTO>.Failure(
@@ -429,8 +428,7 @@ namespace Ajar_Waffer.Services
                 "تم جلب عدد الإيجارات بنجاح", "Rentals count fetched successfully");
         }
 
-        public async Task<Result<PaginatedResult<OwnerRequestSummaryDTO>>> GetReceivedRequestsAsync(
-            string ownerId, int pageIndex, int pageSize, RequestStatus? status)
+        public async Task<Result<PaginatedResult<OwnerRequestSummaryDTO>>> GetReceivedRequestsAsync(string ownerId, int pageIndex, int pageSize, RequestStatus? status)
         {
             var repo = _unitOfWork.GetRepository<RentalRequest, int>();
             var requests = await repo.GetAllAsync(
@@ -444,8 +442,7 @@ namespace Ajar_Waffer.Services
                 "تم جلب الطلبات بنجاح", "Requests fetched successfully");
         }
 
-        public async Task<Result<RentalRequestDetailsDTO>> GetRequestByIdAsync(
-            int id, string requesterId)
+        public async Task<Result<RentalRequestDetailsDTO>> GetRequestByIdAsync(int id, string requesterId)
         {
             var request = await _unitOfWork
                 .GetRepository<RentalRequest, int>()
@@ -469,8 +466,7 @@ namespace Ajar_Waffer.Services
                 "تم جلب الطلب بنجاح", "Request fetched successfully");
         }
 
-        public async Task<Result<PaginatedResult<RentalRequestSummaryDTO>>> GetSentRequestsAsync(
-            string renteeId, int pageIndex, int pageSize, RequestStatus? status = null)
+        public async Task<Result<PaginatedResult<RentalRequestSummaryDTO>>> GetSentRequestsAsync(string renteeId, int pageIndex, int pageSize, RequestStatus? status = null)
         {
             var repo = _unitOfWork.GetRepository<RentalRequest, int>();
             var requests = await repo.GetAllAsync(

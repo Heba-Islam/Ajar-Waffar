@@ -17,6 +17,7 @@ namespace Ajar_Waffer.Services.SpecificationServices.RequestSpecification
             AddInclude(r => r.Item);
             AddInclude(r => r.Item.Images);
             AddInclude(r => r.Rentee);
+            AddInclude(r => r.Rentee.Address!);
             AddOrderByDescending(r => r.CreatedAt);
             ApplyPaging(pageIndex, pageSize);
         }

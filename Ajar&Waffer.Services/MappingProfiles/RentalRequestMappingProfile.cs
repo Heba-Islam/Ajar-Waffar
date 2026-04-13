@@ -68,57 +68,106 @@ namespace Ajar_Waffer.Services.MappingProfiles
             CreateMap<RentalRequest, OwnerRequestSummaryDTO>()
                 .ForMember(nameof(OwnerRequestSummaryDTO.RequestId),
                 opt => opt.MapFrom(src => src.Id))
-    .ForMember(nameof(OwnerRequestSummaryDTO.ItemImages),
-        opt => opt.MapFrom(src => src.Item.Images.Select(i => i.Url)))
-    .ForMember(nameof(OwnerRequestSummaryDTO.ItemId),
-        opt => opt.MapFrom(src => src.Item.Id))
-    .ForMember(nameof(OwnerRequestSummaryDTO.ItemName),
-        opt => opt.MapFrom(src => src.Item.Name))
-    .ForMember(nameof(OwnerRequestSummaryDTO.RenteeName),
-        opt => opt.MapFrom(src => src.Rentee.FullName))
-    .ForMember(nameof(OwnerRequestSummaryDTO.RenteeId),
-        opt => opt.MapFrom(src => src.Rentee.Id))
-    .ForMember(nameof(OwnerRequestSummaryDTO.FromDate),
-        opt => opt.MapFrom(src => src.StartDate))
-    .ForMember(nameof(OwnerRequestSummaryDTO.ToDate),
-        opt => opt.MapFrom(src => src.EndDate))
-    .ForMember(nameof(OwnerRequestSummaryDTO.TotalPrice),
-        opt => opt.MapFrom(src => src.TotalPrice))
-    .ForMember(nameof(OwnerRequestSummaryDTO.TimeLeftInDays),
-        opt => opt.MapFrom(src =>
-            src.rentalRequestStatus == RequestStatus.Approved
-                ? (int?)(src.EndDate.DayNumber - DateOnly.FromDateTime(DateTime.UtcNow).DayNumber)
-                : null))
-    .ForMember(nameof(RentalRequestSummaryDTO.Status),
-        opt => opt.MapFrom(src => src.rentalRequestStatus));
+                .ForMember(nameof(OwnerRequestSummaryDTO.ItemImages),
+                    opt => opt.MapFrom(src => src.Item.Images.Select(i => i.Url)))
+                .ForMember(nameof(OwnerRequestSummaryDTO.ItemId),
+                    opt => opt.MapFrom(src => src.Item.Id))
+                .ForMember(nameof(OwnerRequestSummaryDTO.ItemCondition),
+                    opt => opt.MapFrom(src => src.Item.Condition.ToString()))
+                .ForMember(nameof(OwnerRequestSummaryDTO.ItemName),
+                    opt => opt.MapFrom(src => src.Item.Name))
+                .ForMember(nameof(OwnerRequestSummaryDTO.AvrageRate),
+                    opt => opt.MapFrom(src => src.Item.AverageRate))
+                .ForMember(nameof(OwnerRequestSummaryDTO.RenteeName),
+                    opt => opt.MapFrom(src => src.Rentee.FullName))
+                .ForMember(nameof(OwnerRequestSummaryDTO.Governorate),
+                    opt => opt.MapFrom(src =>
+                        src.Rentee.Address != null ? src.Rentee.Address.Governorate : null))
+                .ForMember(nameof(OwnerRequestSummaryDTO.City),
+                    opt => opt.MapFrom(src =>
+                        src.Rentee.Address != null ? src.Rentee.Address.City : null))
+                .ForMember(nameof(OwnerRequestSummaryDTO.Street),
+                    opt => opt.MapFrom(src =>
+                        src.Rentee.Address != null ? src.Rentee.Address.Street : null))
+                .ForMember(nameof(OwnerRequestSummaryDTO.PhoneNumber),
+                    opt => opt.MapFrom(src => src.Rentee.PhoneNumber))
+                .ForMember(nameof(OwnerRequestSummaryDTO.Email),
+                    opt => opt.MapFrom(src => src.Rentee.Email))
+                .ForMember(nameof(OwnerRequestSummaryDTO.Price),
+                    opt => opt.MapFrom(src => src.Item.Price))
+                .ForMember(nameof(OwnerRequestSummaryDTO.Insurance),
+                    opt => opt.MapFrom(src => src.Item.Insurance))
+                .ForMember(nameof(OwnerRequestSummaryDTO.RentUnit),
+                    opt => opt.MapFrom(src => src.Item.RentUnit))
+                .ForMember(nameof(OwnerRequestSummaryDTO.RenteeId),
+                    opt => opt.MapFrom(src => src.Rentee.Id))
+                .ForMember(nameof(OwnerRequestSummaryDTO.FromDate),
+                    opt => opt.MapFrom(src => src.StartDate))
+                .ForMember(nameof(OwnerRequestSummaryDTO.ToDate),
+                    opt => opt.MapFrom(src => src.EndDate))
+                .ForMember(nameof(OwnerRequestSummaryDTO.TotalPrice),
+                    opt => opt.MapFrom(src => src.TotalPrice))
+                .ForMember(nameof(OwnerRequestSummaryDTO.TimeLeftInDays),
+                    opt => opt.MapFrom(src =>
+                        src.rentalRequestStatus == RequestStatus.Approved
+                            ? (int?)(src.EndDate.DayNumber - DateOnly.FromDateTime(DateTime.UtcNow).DayNumber)
+                            : null))
+                .ForMember(nameof(RentalRequestSummaryDTO.Status),
+                    opt => opt.MapFrom(src => src.rentalRequestStatus));
+
+
+
 
             CreateMap<RentalRequest, RentalRequestSummaryDTO>()
                  .ForMember(nameof(RentalRequestSummaryDTO.RequestId),
                 opt => opt.MapFrom(src => src.Id))
-    .ForMember(nameof(RentalRequestSummaryDTO.ItemImages),
-        opt => opt.MapFrom(src => src.Item.Images.Select(i => i.Url)))
-    .ForMember(nameof(RentalRequestSummaryDTO.ItemId),
-        opt => opt.MapFrom(src => src.Item.Id))
-    .ForMember(nameof(RentalRequestSummaryDTO.ItemName),
-        opt => opt.MapFrom(src => src.Item.Name))
-    .ForMember(nameof(RentalRequestSummaryDTO.OwnerName),
-        opt => opt.MapFrom(src => src.Item.Owner.FullName))
-    .ForMember(nameof(RentalRequestSummaryDTO.OwnerId),
-        opt => opt.MapFrom(src => src.Item.Owner.Id))
-    .ForMember(nameof(RentalRequestSummaryDTO.FromDate),
-        opt => opt.MapFrom(src => src.StartDate))
-    .ForMember(nameof(RentalRequestSummaryDTO.ToDate),
-        opt => opt.MapFrom(src => src.EndDate))
-    .ForMember(nameof(RentalRequestSummaryDTO.TotalPrice),
-        opt => opt.MapFrom(src => src.TotalPrice))
-    .ForMember(nameof(RentalRequestSummaryDTO.TimeLeftInDays),
-        opt => opt.MapFrom(src =>
-            src.rentalRequestStatus == RequestStatus.Approved
-                ? (int?)(src.EndDate.DayNumber - DateOnly.FromDateTime(DateTime.UtcNow).DayNumber)
-                : null))
-    .ForMember(nameof(RentalRequestSummaryDTO.Status),
-        opt => opt.MapFrom(src => src.rentalRequestStatus));
-        }
+                .ForMember(nameof(RentalRequestSummaryDTO.ItemImages),
+                    opt => opt.MapFrom(src => src.Item.Images.Select(i => i.Url)))
+                .ForMember(nameof(RentalRequestSummaryDTO.ItemId),
+                    opt => opt.MapFrom(src => src.Item.Id))
+                .ForMember(nameof(RentalRequestSummaryDTO.ItemCondition),
+                    opt => opt.MapFrom(src => src.Item.Condition.ToString()))
+                .ForMember(nameof(RentalRequestSummaryDTO.ItemName),
+                    opt => opt.MapFrom(src => src.Item.Name))
+                .ForMember(nameof(RentalRequestSummaryDTO.AvrageRate),
+                    opt => opt.MapFrom(src => src.Item.AverageRate))
+                .ForMember(nameof(RentalRequestSummaryDTO.OwnerName),
+                    opt => opt.MapFrom(src => src.Item.Owner.FullName))
+                .ForMember(nameof(RentalRequestSummaryDTO.OwnerId),
+                    opt => opt.MapFrom(src => src.Item.Owner.Id))
+                .ForMember(nameof(RentalRequestSummaryDTO.Governorate),
+                    opt => opt.MapFrom(src =>
+                        src.Item.Owner.Address != null ? src.Item.Owner.Address.Governorate : null))
+                .ForMember(nameof(RentalRequestSummaryDTO.City),
+                    opt => opt.MapFrom(src =>
+                        src.Item.Owner.Address != null ? src.Item.Owner.Address.City : null))
+                .ForMember(nameof(RentalRequestSummaryDTO.Street),
+                    opt => opt.MapFrom(src =>
+                        src.Item.Owner.Address != null ? src.Item.Owner.Address.Street : null))
+                .ForMember(nameof(RentalRequestSummaryDTO.PhoneNumber),
+                    opt => opt.MapFrom(src => src.Item.Owner.PhoneNumber))
+                .ForMember(nameof(RentalRequestSummaryDTO.Email),
+                    opt => opt.MapFrom(src => src.Item.Owner.Email))
+                .ForMember(nameof(RentalRequestSummaryDTO.Price),
+                    opt => opt.MapFrom(src => src.Item.Price))
+                .ForMember(nameof(RentalRequestSummaryDTO.Insurance),
+                    opt => opt.MapFrom(src => src.Item.Insurance))
+                .ForMember(nameof(RentalRequestSummaryDTO.RentUnit),
+                    opt => opt.MapFrom(src => src.Item.RentUnit))
+                .ForMember(nameof(RentalRequestSummaryDTO.FromDate),
+                    opt => opt.MapFrom(src => src.StartDate))
+                .ForMember(nameof(RentalRequestSummaryDTO.ToDate),
+                    opt => opt.MapFrom(src => src.EndDate))
+                .ForMember(nameof(RentalRequestSummaryDTO.TotalPrice),
+                    opt => opt.MapFrom(src => src.TotalPrice))
+                .ForMember(nameof(RentalRequestSummaryDTO.TimeLeftInDays),
+                    opt => opt.MapFrom(src =>
+                        src.rentalRequestStatus == RequestStatus.Approved
+                            ? (int?)(src.EndDate.DayNumber - DateOnly.FromDateTime(DateTime.UtcNow).DayNumber)
+                            : null))
+                .ForMember(nameof(RentalRequestSummaryDTO.Status),
+                    opt => opt.MapFrom(src => src.rentalRequestStatus));
+                    }
 
     }
 }
