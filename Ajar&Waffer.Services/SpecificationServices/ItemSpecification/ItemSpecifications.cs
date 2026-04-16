@@ -23,7 +23,11 @@ namespace Ajar_Waffer.Services.SpecificationServices.ItemSpecification
         {
             AddInclude(i => i.Category);
             AddInclude(i => i.Owner);
+            AddInclude(i => i.Owner.Address!);
             AddInclude(i => i.Images);
+            AddInclude(i => i.Reviews);
+            AddInclude("Reviews.Author");        // ✅ nested
+            AddInclude("Reviews.ReviewedUser");  // ✅ nested nullable
 
             // Sorting
 
@@ -60,9 +64,11 @@ namespace Ajar_Waffer.Services.SpecificationServices.ItemSpecification
         {
             AddInclude(i => i.Category);
             AddInclude(i => i.Owner);
-            AddInclude(i => i.Reviews);
             AddInclude(i => i.Owner.Address!);
             AddInclude(i => i.Images);
+            AddInclude(i => i.Reviews);
+            AddInclude("Reviews.Author");        // ✅ nested
+            AddInclude("Reviews.ReviewedUser");
 
         }
     }

@@ -248,6 +248,8 @@ namespace Ajar_Waffer.Services
             var count = await _uow.GetRepository<Item, int>().CountAsync(countSpec);
             var data = _mapper.Map<IEnumerable<ItemResponseDTO>>(items);
 
+
+
             return Result<PaginatedResult<ItemResponseDTO>>.Success(
                 new PaginatedResult<ItemResponseDTO>(p.PageIndex, p.PageSize, count, data),
                 "تم احضار المنتجات بنجاح",

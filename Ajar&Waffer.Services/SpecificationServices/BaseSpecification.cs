@@ -27,6 +27,11 @@ namespace Ajar_Waffer.Services.SpecificationServices
         protected void AddInclude(Expression<Func<T, object>> include)
             => Includes.Add(include);
 
+        public ICollection<string> IncludeStrings { get; } = [];
+
+        protected void AddInclude(string includeString)
+            => IncludeStrings.Add(includeString);
+
         #endregion
 
         #region Sorting 

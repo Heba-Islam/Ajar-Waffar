@@ -2,6 +2,7 @@
 using Ajar_Waffer.Domain.Entities.ItemModule.Enums;
 using Ajar_Waffer.Shared.DTOs.CategoryDTOs;
 using Ajar_Waffer.Shared.DTOs.ItemDTOs;
+using Ajar_Waffer.Shared.DTOs.ReviewDTOs;
 using AutoMapper;
 using System;
 using System.Collections.Generic;
@@ -24,11 +25,30 @@ namespace Ajar_Waffer.Services.MappingProfiles
                     opt => opt.MapFrom(src => src.Owner.ImageUrl))
                 .ForMember(nameof(ItemResponseDTO.OwnerId),
                     opt => opt.MapFrom(src => src.Owner.Id))
-              .ForMember(dest => dest.Governorate,
-    opt => opt.MapFrom(src =>
-        src.Owner != null && src.Owner.Address != null
-            ? src.Owner.Address.Governorate
-            : null))
+                .ForMember(nameof(ItemResponseDTO.OwnerRating),
+                    opt => opt.MapFrom(src => src.Owner.AverageRate))
+                .ForMember(nameof(ItemResponseDTO.OwnerCreatedAt),
+                    opt => opt.MapFrom(src => src.Owner.CreatedAt))
+                .ForMember(nameof(ItemResponseDTO.NumberOfReviews),
+                    opt => opt.MapFrom(src => src.Reviews.Count))
+                .ForMember(nameof(ItemResponseDTO.Reviews),
+                    opt => opt.MapFrom(src => src.Reviews.Select(r => new ReviewResponseDTO
+                    {
+                        Id = r.Id,
+                        ReviewText = r.ReviewText,
+                        Rate = r.Rate,
+                        CreateAt = r.CreateAt,
+                        ReviewType = (ReviewType)r.ReviewType,
+                        AuthorId = r.AuthorId,
+                        AuthorName = r.Author.FullName,
+                        AuthorImageUrl = r.Author.ImageUrl,
+                        ReviewedUserId = r.ReviewedUserId,
+                        ReviewedUserName = r.ReviewedUser != null ? r.ReviewedUser.FullName : null
+                    })))
+               .ForMember(dest => dest.Governorate,
+                    opt => opt.MapFrom(src =>
+                           src.Owner != null && src.Owner.Address != null? src.Owner.Address.Governorate : null))              
+                //.ForMember(d=> d.Governorate, opt => opt.MapFrom(src => src.Owner.Address.Governorate))
                 .ForMember(nameof(ItemResponseDTO.Condition),
                     opt => opt.MapFrom(src => src.Condition.ToString()))
                 .ForMember(nameof(ItemResponseDTO.RentUnit),

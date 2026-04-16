@@ -11,6 +11,8 @@ namespace Ajar_Waffer.Domain.Interfaces
     public interface ISpecification<TEntity, TKey> where TEntity : BaseEntity<TKey>
     {
         ICollection<Expression<Func<TEntity, object>>> Includes { get; }
+        ICollection<string> IncludeStrings { get; }
+
 
         Expression<Func<TEntity, bool>>? Criteria { get; }
 
