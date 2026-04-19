@@ -135,6 +135,7 @@ namespace Ajar_Waffer.API
 
             builder.Services.AddScoped<IReviewService, ReviewService>();
             builder.Services.AddScoped<IRentalRequestService, RentalRequestService>();
+            builder.Services.AddScoped<IFavoriteItemService, FavoriteItemService>();
 
             builder.Services.AddScoped<IDataIntializer, DataInitializer>();
 

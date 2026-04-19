@@ -59,7 +59,7 @@ namespace Ajar_Waffer.Services
                 };
                 if(dto.Type==2)
                 {
-                    var uploadResult = await _fileStorageService.UploadImageAsync(dto.ImageUrl,"Chat/Images");
+                    var uploadResult = await _fileStorageService.UploadImageAsync(dto.ImageUrl!,"Chat/Images");
                     if (!uploadResult.IsSuccess)
                     {
                         return Result<MessageResponseDto>.Failure(

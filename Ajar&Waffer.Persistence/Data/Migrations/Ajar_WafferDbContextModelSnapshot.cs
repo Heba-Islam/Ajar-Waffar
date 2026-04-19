@@ -72,6 +72,34 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                     b.ToTable("Messages");
                 });
 
+            modelBuilder.Entity("Ajar_Waffer.Domain.Entities.FavoriteItemModule.FavoriteItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AddedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ItemId");
+
+                    b.HasIndex("UserId", "ItemId")
+                        .IsUnique();
+
+                    b.ToTable("favoriteItems");
+                });
+
             modelBuilder.Entity("Ajar_Waffer.Domain.Entities.IdentityModule.Address", b =>
                 {
                     b.Property<int>("Id")
@@ -634,6 +662,25 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                     b.Navigation("Receiver");
 
                     b.Navigation("Sender");
+                });
+
+            modelBuilder.Entity("Ajar_Waffer.Domain.Entities.FavoriteItemModule.FavoriteItem", b =>
+                {
+                    b.HasOne("Ajar_Waffer.Domain.Entities.ItemModule.Item", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Ajar_Waffer.Domain.Entities.IdentityModule.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Item");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Ajar_Waffer.Domain.Entities.IdentityModule.Address", b =>
