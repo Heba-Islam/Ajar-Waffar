@@ -25,6 +25,10 @@ namespace Ajar_Waffer.Services.MappingProfiles
                     opt => opt.MapFrom(src => src.Owner.ImageUrl))
                 .ForMember(nameof(ItemResponseDTO.OwnerId),
                     opt => opt.MapFrom(src => src.Owner.Id))
+                .ForMember(nameof(ItemResponseDTO.OwnerPhoneNumber),
+                    opt => opt.MapFrom(src => src.Owner.PhoneNumber))
+                .ForMember(nameof(ItemResponseDTO.OwnerEmail),
+                    opt => opt.MapFrom(src => src.Owner.Email))
                 .ForMember(nameof(ItemResponseDTO.OwnerRating),
                     opt => opt.MapFrom(src => src.Owner.AverageRate))
                 .ForMember(nameof(ItemResponseDTO.OwnerCreatedAt),
