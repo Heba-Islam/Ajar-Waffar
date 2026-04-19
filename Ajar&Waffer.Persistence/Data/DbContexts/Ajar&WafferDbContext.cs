@@ -61,6 +61,8 @@ namespace Ajar_Waffer.Persistence.Data.DbContexts
 
         public DbSet<FavoriteItem> favoriteItems { get; set; }
 
+        public DbSet<UserNotification> UserNotifications { get; set; }
+
 
     }
 }

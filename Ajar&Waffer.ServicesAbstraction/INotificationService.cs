@@ -10,8 +10,9 @@ namespace Ajar_Waffer.ServicesAbstraction
 {
     public interface INotificationService
     {
-        
-        Task SendToUsersAsync(IEnumerable<string> userIds, NotificationPayload payload);
+
         Task SendToUserAsync(string userId, NotificationPayload payload);
+        Task SendToUsersAsync(IEnumerable<string> userIds, NotificationPayload payload);
+
     }
 }

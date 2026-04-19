@@ -30,28 +30,81 @@ namespace Ajar_Waffer.Services
         // بيبعت لكل أجهزة اليوزر
         public async Task SendToUserAsync(string userId, NotificationPayload payload)
         {
-            var tokensResult = await _deviceService.GetAllTokensAsync(userId);
-            if (!tokensResult.IsSuccess) return;
+            // 1. احفظ في DB دايماً — حتى لو مفيش جهاز مسجل
+            await SaveNotificationAsync(userId, payload);
 
-            await _fcmService.SendToMultipleTokensAsync(tokensResult.Data!, payload);
+            // 2. جيب الـ tokens وابعت FCM
+            var tokens = await GetActiveTokensAsync(userId);
+            if (!tokens.Any()) return;
+
+            var invalidTokens = await _fcmService.SendToMultipleAsync(tokens, payload);
+            await DeactivateInvalidTokensAsync(invalidTokens);
         }
 
-        // بيبعت لأكتر من يوزر دفعة واحدة — مفيد للـ Orders مثلاً
         public async Task SendToUsersAsync(IEnumerable<string> userIds, NotificationPayload payload)
         {
             var allTokens = new List<string>();
 
             foreach (var userId in userIds)
             {
-                var result = await _deviceService.GetAllTokensAsync(userId);
-                if (result.IsSuccess)
-                    allTokens.AddRange(result.Data!);
+                await SaveNotificationAsync(userId, payload);
+                allTokens.AddRange(await GetActiveTokensAsync(userId));
             }
 
-            if (allTokens.Any())
-                await _fcmService.SendToMultipleTokensAsync(allTokens, payload);
+            if (!allTokens.Any()) return;
+
+            var invalidTokens = await _fcmService.SendToMultipleAsync(allTokens, payload);
+            await DeactivateInvalidTokensAsync(invalidTokens);
         }
 
+        // ── Helpers ───────────────────────────────────────────────
+
+        private async Task SaveNotificationAsync(string userId, NotificationPayload payload)
+        {
+            var notification = new UserNotification
+            {
+                UserId = userId,
+                Title = payload.Title,
+                Body = payload.Body,
+                Type = payload.Type,
+                SubType = payload.SubType,
+                EntityId = payload.EntityId,
+                CreatedAt = DateTime.UtcNow,
+                IsRead = false
+            };
+
+            await _unitOfWork
+                .GetRepository<UserNotification, int>()
+                .AddAsync(notification);
+
+            await _unitOfWork.SaveChangesAsync();
+        }
+
+        private async Task<List<string>> GetActiveTokensAsync(string userId)
+        {
+            var devices = await _unitOfWork
+                .GetRepository<UserDevice, int>()
+                .GetAllAsync(new AllUserDevicesSpecification(userId));
+
+            return devices.Select(d => d.FcmToken).ToList();
+        }
+
+        private async Task DeactivateInvalidTokensAsync(List<string> invalidTokens)
+        {
+            if (!invalidTokens.Any()) return;
+
+            var repo = _unitOfWork.GetRepository<UserDevice, int>();
+
+            foreach (var token in invalidTokens)
+            {
+                var device = await repo.GetByIdAsync(new DeviceByTokenSpecification(token));
+                if (device is null) continue;
+                device.IsActive = false;
+                repo.Update(device);
+            }
+
+            await _unitOfWork.SaveChangesAsync();
+        }
         // تنظيف الـ tokens المنتهية من الـ DB
         private void OnInvalidTokensDetected(List<string> invalidTokens)
         {

@@ -395,6 +395,52 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                     b.ToTable("userDevices");
                 });
 
+            modelBuilder.Entity("Ajar_Waffer.Domain.Entities.NotificationModule.UserNotification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EntityId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("SubType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.HasIndex("UserId", "IsRead");
+
+                    b.ToTable("UserNotifications");
+                });
+
             modelBuilder.Entity("Ajar_Waffer.Domain.Entities.RentalRequestModule.RentalRequest", b =>
                 {
                     b.Property<int>("Id")
@@ -736,6 +782,17 @@ namespace Ajar_Waffer.Persistence.Data.Migrations
                 });
 
             modelBuilder.Entity("Ajar_Waffer.Domain.Entities.NotificationModule.UserDevice", b =>
+                {
+                    b.HasOne("Ajar_Waffer.Domain.Entities.IdentityModule.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Ajar_Waffer.Domain.Entities.NotificationModule.UserNotification", b =>
                 {
                     b.HasOne("Ajar_Waffer.Domain.Entities.IdentityModule.ApplicationUser", "User")
                         .WithMany()

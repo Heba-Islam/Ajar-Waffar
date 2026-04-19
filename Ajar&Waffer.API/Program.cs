@@ -130,6 +130,7 @@ namespace Ajar_Waffer.API
 
             builder.Services.AddScoped<IChatService, ChatService>();
             builder.Services.AddScoped<INotificationService, NotificationService>();
+            builder.Services.AddScoped<IUserNotificationService, UserNotificationService>();
             builder.Services.AddScoped<IDeviceService, DeviceService>();
             builder.Services.AddSingleton<IFcmService, FcmService>();
 
