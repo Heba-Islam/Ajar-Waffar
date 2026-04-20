@@ -163,8 +163,15 @@
         <div class="table-wrap" style="padding:0;overflow:hidden;">
             <div style="padding:14px 20px; border-bottom:0.5px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
                 <div class="section-title" style="margin:0;" data-ar="معلومات الحساب" data-en="Account Information">معلومات الحساب</div>
-                <span class="pill @(user.IsActive ? "pill-on" : "pill-off")">
-                    @(user.IsActive ? "نشط" : "موقوف")
+                <span class="pill @(user.IsActive ? "pill-on" : "pill-off")" style="margin-bottom:16px;display:inline-block;">
+
+                    <span data-ar="@(user.IsActive ? "نشط" : "موقوف")"
+                          data-en="@(user.IsActive ? "Active" : "Inactive")">
+
+                        @(user.IsActive ? "نشط" : "موقوف")
+
+                    </span>
+
                 </span>
             </div>
             @{

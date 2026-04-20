@@ -36,7 +36,14 @@ function setLang(lang) {
 
     // Swap all data-ar / data-en elements
     document.querySelectorAll('[data-ar][data-en]').forEach(el => {
-        el.textContent = el.getAttribute('data-' + lang);
+        const translation = el.getAttribute('data-' + lang);
+
+        // التحقق إذا كان العنصر عبارة عن حقل إدخال (input) أو نص طويل (textarea)
+        if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+            el.placeholder = translation; // تحديث الـ placeholder
+        } else {
+            el.textContent = translation; // تحديث النص العادي
+        }
     });
 }
 
@@ -58,6 +65,7 @@ function logout() {
         window.location.href = '/Admin/Login';
     });
 }
+
 
 // ===== INIT =====
 document.addEventListener('DOMContentLoaded', () => {
