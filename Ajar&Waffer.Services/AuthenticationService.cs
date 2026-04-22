@@ -6,11 +6,14 @@ using Ajar_Waffer.ServicesAbstraction;
 using Ajar_Waffer.Shared.CommonResult;
 using Ajar_Waffer.Shared.DTOs.IdentityDTOs;
 using Domain.Entities;
+using Google.Api.Gax;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.Data;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using System;
@@ -33,11 +36,12 @@ namespace Ajar_Waffer.Services
         private readonly IEmailService _emailService;
         private readonly IOAuthService _oAuthService;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IMemoryCache _cache;
 
         public AuthenticationService(UserManager<ApplicationUser> userManager,
             IConfiguration configuration, IFileStorageService fileStorageService,
             IOtpRepository otpRepository, IEmailService emailService,
-            IOAuthService oAuthService, IUnitOfWork unitOfWork)
+            IOAuthService oAuthService, IUnitOfWork unitOfWork, IMemoryCache cache)
         {
             _userManager = userManager;
             _configuration = configuration;
@@ -46,6 +50,7 @@ namespace Ajar_Waffer.Services
             _emailService = emailService;
             _oAuthService = oAuthService;
             _unitOfWork = unitOfWork;
+            _cache = cache;
         }
 
         public async Task<Result<AuthResponseDTO>> OAuthLoginAsync(OAuthLoginRequestDTO request)
@@ -309,8 +314,10 @@ namespace Ajar_Waffer.Services
                 return Result<bool>.Failure(
                     new List<Error> { Error.NotFound("Email", "المستخدم غير موجود", "User not found") },
                     "المستخدم غير موجود", "User not found");
+
             var decodedTokenBytes = WebEncoders.Base64UrlDecode(token);
             var decodedToken = Encoding.UTF8.GetString(decodedTokenBytes);
+
             var result = await _userManager.ConfirmEmailAsync(user, decodedToken);
             if (!result.Succeeded)
             {
@@ -406,8 +413,47 @@ namespace Ajar_Waffer.Services
             }
             return Result<bool>.Success(true, "تم إعادة تعيين كلمة المرور بنجاح", "Password reset successful");
         }
+        public async Task<Result<bool>> ResendVerificationEmailAsync(string email)
+        {
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user is null)
+            {
+                return Result<bool>.Failure(
+                    new List<Error> { Error.NotFound("Email", "المستخدم غير موجود", "User not found") },
+                    "المستخدم غير موجود", "User not found");
+            }   
+            if(user.Email is null)
+            {
+                return Result<bool>.Failure(
+                    new List<Error> { Error.Failure("Email", "المستخدم لا يملك بريد إلكتروني", "User does not have an email") },
+                    "المستخدم لا يملك بريد إلكتروني", "User does not have an email");
+            }
+            if (user.EmailConfirmed)
+            {
+                return Result<bool>.Failure(
+                    new List<Error> { Error.Failure("Email", "الحساب مفعل بالفعل", "Account already verified") },
+                    "الحساب مفعل بالفعل", "Account already verified");
+            }
 
+            var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
 
+            var verificationLink = $"{_configuration["Urls:BaseUrl"]}/api/Authentication/verify-email?email={user.Email}&token={encodedToken}";
+            await _emailService.SendVerificationEmailAsync(user.Email, verificationLink);
+
+                var cacheKey = $"resend_verification_{email}";
+                if (_cache.TryGetValue(cacheKey, out _))
+                {
+                    return Result<bool>.Failure(
+                        new List<Error> { Error.Failure("TooManyRequests", "يرجى الانتظار قبل طلب رابط تفعيل جديد", "Please wait before requesting a new verification link") },
+                        "يرجى الانتظار قبل طلب رابط تفعيل جديد", "Please wait before requesting a new verification link",
+                        429);
+            }
+
+            _cache.Set(cacheKey, true, TimeSpan.FromMinutes(2));
+
+            return Result<bool>.Success(true, "تم إرسال رابط التفعيل", "Verification email resent successfully");
+        }
 
         #region UserService
         public async Task<Result<AddressAndPhoneNumberDTO>> UpdateAddressAsync(string userId, AddressAndPhoneNumberDTO dto)
@@ -620,6 +666,45 @@ namespace Ajar_Waffer.Services
             await _userManager.UpdateAsync(user);
 
         }
+        public async Task<Result<bool>> DeleteProfileImageAsync(string userId)
+        {
+            var user = await _userManager.Users.FirstOrDefaultAsync(u => u.Id == userId);
+            if (user is null)
+            {
+                return Result<bool>.Failure(
+                    new List<Error> { Error.NotFound("UserId", "المستخدم غير موجود", "User not found") },
+                    "المستخدم غير موجود", "User not found");
+            }
+
+            if (user.ImagePublicId is null)
+            {
+                return Result<bool>.Failure(
+                    new List<Error> { Error.NotFound("ProfileImage", "صورة الملف الشخصي غير موجودة", "Profile image not found") },
+                    "صورة الملف الشخصي غير موجودة", "Profile image not found");
+            }
+
+            var deleteResult = await _fileStorageService.DeleteImageAsync(user.ImagePublicId);
+
+            if (!deleteResult.IsSuccess)
+            {
+                return Result<bool>.Failure(
+                    null,
+                    deleteResult.MessageAr ?? "فشل حذف الصورة",
+                    deleteResult.MessageEn ?? "Failed to delete profile image"
+                );
+            }
+               
+            user.ImageUrl = null;
+            user.ImagePublicId = null;
+
+            var updateResult = await _userManager.UpdateAsync(user);
+            if (!updateResult.Succeeded)
+                return Result<bool>.Failure(
+                    updateResult.Errors.Select(e => Error.Failure(e.Code, e.Description, e.Description)).ToList(),
+                    "فشل تحديث بيانات المستخدم", "Failed to update user data");
+
+            return Result<bool>.Success(true, "تم حذف الصورة بنجاح", "Profile image deleted successfully");
+        }
 
         #endregion
 
@@ -658,5 +743,7 @@ namespace Ajar_Waffer.Services
             var random = new Random();
             return random.Next(1000, 9999).ToString();
         }
+
+       
     }
 }
