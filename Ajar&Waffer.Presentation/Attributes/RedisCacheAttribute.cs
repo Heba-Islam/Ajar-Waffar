@@ -24,7 +24,7 @@ namespace Ajar_Waffer.Presentation.Attributes
             var cacheService = context.HttpContext.RequestServices.GetService<ICacheService>();
             var cacheKey = CreateCacheKey(context.HttpContext.Request);
 
-            var cacheValue = await cacheService.GetAsync(cacheKey);
+            var cacheValue = await cacheService!.GetAsync(cacheKey);
 
             if (cacheValue is not null)
             {

@@ -59,7 +59,7 @@ namespace Ajar_Waffer.Services
                 };
                 if(dto.Type==2)
                 {
-                    var uploadResult = await _fileStorageService.UploadImageAsync(dto.ImageUrl,"Chat/Images");
+                    var uploadResult = await _fileStorageService.UploadImageAsync(dto.ImageUrl!,"Chat/Images");
                     if (!uploadResult.IsSuccess)
                     {
                         return Result<MessageResponseDto>.Failure(
@@ -253,10 +253,9 @@ namespace Ajar_Waffer.Services
         private static NotificationPayload BuildPayload(int type, string senderName,string? content, string messageId) 
             => type switch
             {
-                1 => NotificationTemplates.NewLocationMessage(senderName, messageId),
-                2 => NotificationTemplates.NewImageMessage(senderName, messageId),
-                _ => NotificationTemplates.NewTextMessage(
-                                    senderName, content ?? "", messageId)
+                1 => NotificationTemplates.NewLocation(senderName, messageId),
+                2 => NotificationTemplates.NewImage(senderName, messageId),
+                _ => NotificationTemplates.NewMessage(senderName, content ?? "", messageId)
             };
 
 

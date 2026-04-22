@@ -12,7 +12,7 @@ namespace Ajar_Waffer.ServicesAbstraction
     public interface IFcmService
     {
         event Action<List<string>>? InvalidTokensDetected;
-        Task SendToMultipleTokensAsync(IEnumerable<string> tokens, NotificationPayload payload);
+        Task<List<string>> SendToMultipleAsync(IEnumerable<string> tokens, NotificationPayload payload);
         Task<Result<bool>> SendToTokenAsync(string token, NotificationPayload payload);
         void CleanInvalidTokens(string[] tokens, BatchResponse response);
         

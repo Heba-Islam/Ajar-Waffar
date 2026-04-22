@@ -1,4 +1,5 @@
 ﻿using Ajar_Waffer.Domain.Entities.ChatModule;
+using Ajar_Waffer.Domain.Entities.FavoriteItemModule;
 using Ajar_Waffer.Domain.Entities.IdentityModule;
 using Ajar_Waffer.Domain.Entities.ItemModule;
 using Ajar_Waffer.Domain.Entities.NotificationModule;
@@ -49,7 +50,7 @@ namespace Ajar_Waffer.Persistence.Data.DbContexts
 
         public DbSet<OtpCode> OtpCodes { get; set; }
         public DbSet<Message> Messages { get; set; }
-        //public DbSet<UserLocation> UserLocations { get; set; }
+
         public DbSet<Item> Items { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<ItemImages> ItemImages { get; set; }
@@ -58,6 +59,10 @@ namespace Ajar_Waffer.Persistence.Data.DbContexts
         public DbSet<UserDevice> userDevices { get; set; }
         public DbSet<RentalRequest> RentalRequests { get; set; }
 
+        public DbSet<FavoriteItem> favoriteItems { get; set; }
 
-        }
+        public DbSet<UserNotification> UserNotifications { get; set; }
+
+
+    }
 }

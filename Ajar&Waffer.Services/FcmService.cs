@@ -38,15 +38,23 @@ namespace Ajar_Waffer.Services
         }
 
         // بعت لكل الأجهزة دفعة واحدة — أسرع بكتير من loop
-        public async Task SendToMultipleTokensAsync(IEnumerable<string> tokens, NotificationPayload payload)
+        // Services/Notifications/FcmService.cs
+        public async Task<List<string>> SendToMultipleAsync(IEnumerable<string> tokens, NotificationPayload payload)
         {
+            var invalidTokens = new List<string>();
             var tokenList = tokens.ToList();
-            if (!tokenList.Any()) return;
+            if (!tokenList.Any()) return invalidTokens;
 
-            // Firebase بيسمح بـ 500 token في request واحد
-            var batches = tokenList.Chunk(500);
+            // بنبني الـ data dict من الـ payload
+            var data = new Dictionary<string, string>
+            {
+                ["type"] = payload.Type,
+                ["subType"] = payload.SubType,
+            };
+            if (payload.EntityId is not null)
+                data["entityId"] = payload.EntityId;
 
-            foreach (var batch in batches)
+            foreach (var batch in tokenList.Chunk(500))
             {
                 var multicast = new MulticastMessage
                 {
@@ -56,7 +64,7 @@ namespace Ajar_Waffer.Services
                         Title = payload.Title,
                         Body = payload.Body
                     },
-                    Data = payload.Data,
+                    Data = data,
                     Android = new AndroidConfig
                     {
                         Priority = Priority.High,
@@ -75,11 +83,19 @@ namespace Ajar_Waffer.Services
                 var response = await FirebaseMessaging.DefaultInstance
                     .SendEachForMulticastAsync(multicast);
 
-                // تنظيف الـ tokens المنتهية تلقائياً
-                CleanInvalidTokens(batch, response);
-            }
-        }
+                var failed = response.Responses
+                    .Select((r, i) => new { r, token = batch[i] })
+                    .Where(x => !x.r.IsSuccess &&
+                                x.r.Exception?.MessagingErrorCode is
+                                MessagingErrorCode.Unregistered or
+                                MessagingErrorCode.InvalidArgument)
+                    .Select(x => x.token);
 
+                invalidTokens.AddRange(failed);
+            }
+
+            return invalidTokens;
+        }
         public void CleanInvalidTokens(string[] tokens, BatchResponse response)
         {
             var invalidTokens = response.Responses
@@ -101,9 +117,35 @@ namespace Ajar_Waffer.Services
         private static FirebaseAdmin.Messaging.Message BuildMessage(string token, NotificationPayload payload) =>
             new()
             {
+                //Token = token,
+                //Notification = new Notification { Title = payload.Title, Body = payload.Body },
+                //Data = payload.Data,
+                //Android = new AndroidConfig
+                //{
+                //    Priority = Priority.High,
+                //    Notification = new AndroidNotification
+                //    {
+                //        Sound = "default",
+                //        ClickAction = "FLUTTER_NOTIFICATION_CLICK"
+                //    }
+                //},
+                //Apns = new ApnsConfig
+                //{
+                //    Aps = new Aps { Sound = "default", Badge = 1 }
+                //}
                 Token = token,
-                Notification = new Notification { Title = payload.Title, Body = payload.Body },
-                Data = payload.Data,
+                Notification = new Notification
+                {
+                    Title = payload.Title,
+                    Body = payload.Body
+                },
+                Data = new Dictionary<string, string>
+                {
+                    ["type"] = payload.Type,
+                    ["subType"] = payload.SubType,
+                    ["entityId"] = payload
+                    .EntityId ?? string.Empty
+                },
                 Android = new AndroidConfig
                 {
                     Priority = Priority.High,
@@ -118,5 +160,6 @@ namespace Ajar_Waffer.Services
                     Aps = new Aps { Sound = "default", Badge = 1 }
                 }
             };
+
     }
 }
