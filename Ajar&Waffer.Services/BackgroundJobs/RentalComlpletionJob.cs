@@ -43,5 +43,5 @@ namespace Ajar_Waffer.Services.BackgroundJobs
         }
     }
 
-   
+
 }

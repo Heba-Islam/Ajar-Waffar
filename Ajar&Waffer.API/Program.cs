@@ -162,11 +162,19 @@ namespace Ajar_Waffer.API
                 );
             });
             // add Hangfire
-            builder.Services.AddHangfire(config =>
-                config.UseSqlServerStorage(
-                    builder.Configuration.GetConnectionString("DefaultConnection")));
 
-            builder.Services.AddHangfireServer();
+            builder.Services.AddHangfire(config => config
+                   .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+                   .UseSimpleAssemblyNameTypeSerializer()
+                   .UseRecommendedSerializerSettings()
+                   .UseSqlServerStorage(builder.Configuration.GetConnectionString("DefaultConnection"))); // ?
+
+            builder.Services.AddHangfireServer(options =>
+            {
+                options.WorkerCount = 3; // One worker per job
+                options.Queues = new[] { "critical", "default" };
+            });
+
 
             builder.Services.AddScoped<RentalCompletionJob>();
             builder.Services.AddScoped<RentalStartingJob>();
@@ -207,14 +215,19 @@ namespace Ajar_Waffer.API
             RecurringJob.AddOrUpdate<RentalCompletionJob>(
                 "complete-expired-rentals",
                 job => job.ExecuteAsync(),
-                Cron.Daily
+                "0 0 * * *"
             );
             RecurringJob.AddOrUpdate<RentalStartingJob>(
                 "start-scheduled-rentals",
                 job => job.ExecuteAsync(),
-                Cron.Daily
+                "5 0 * * *"
             );
-
+            RecurringJob.AddOrUpdate<RentalsExpirationJob>(
+                "expire-pending-rentals",
+                job => job.ExecuteAsync(),
+                "10 0 * * *"
+            );
+            app.MapGet("/health", () => Results.Ok("alive"));
             app.Run();
         }
     }
