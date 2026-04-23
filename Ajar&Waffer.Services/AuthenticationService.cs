@@ -1,10 +1,15 @@
 ﻿using Ajar_Waffer.Domain.Entities.IdentityModule;
+using Ajar_Waffer.Domain.Entities.ItemModule;
 using Ajar_Waffer.Domain.Entities.ReviewModule;
 using Ajar_Waffer.Domain.Interfaces;
+using Ajar_Waffer.Services.SpecificationServices.ItemSpecification;
 using Ajar_Waffer.Services.SpecificationServices.ReviewSpecifications;
 using Ajar_Waffer.ServicesAbstraction;
 using Ajar_Waffer.Shared.CommonResult;
 using Ajar_Waffer.Shared.DTOs.IdentityDTOs;
+using Ajar_Waffer.Shared.DTOs.ItemDTOs;
+using Ajar_Waffer.Shared.Helpers;
+using Azure.Core;
 using Domain.Entities;
 using Google.Api.Gax;
 using Microsoft.AspNetCore.Http;
@@ -463,6 +468,23 @@ namespace Ajar_Waffer.Services
                 return Result<AddressAndPhoneNumberDTO>.Failure(
                     new List<Error> { Error.NotFound("UserId", "المستخدم غير موجود", "User not found") },
                     "المستخدم غير موجود", "User not found");
+
+            if (dto.Governorate != null)
+            {
+                var mappedGovernorate = ArabicMapper.MapEgyptianGovernorate(dto.Governorate);
+
+                if (!Enum.TryParse<EgyptianGovernorate>(mappedGovernorate,ignoreCase: true, out var governorate))
+                {
+                    return Result<AddressAndPhoneNumberDTO>.Failure(
+                    new List<Error> { Error.Validation("Governorate", "المحافظة غير صالحة", "Invalid governorate") },
+                   "المحافظة غير صالحة", "Invalid governorate");             
+                }
+                if (mappedGovernorate is null)
+                {   return Result<AddressAndPhoneNumberDTO>.Failure(
+                        new List<Error> { Error.Validation("Governorate", "المحافظة غير صحيحة", "Invalid governorate") },
+                        "المحافظة غير صحيحة", "Invalid governorate");
+                }
+            }
             if (user.Address is null)
             {
                 user.Address = new Address

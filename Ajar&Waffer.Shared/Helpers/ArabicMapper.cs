@@ -45,5 +45,37 @@ namespace Ajar_Waffer.Shared.Helpers
             "الملغاة" => "Cancelled",
             _ => input
         };
+
+        public static string MapEgyptianGovernorate(string input) => input.Trim() switch
+        {
+            "القاهرة" => "Cairo",
+            "الإسكندرية" => "Alexandria",
+            "الجيزة" => "Giza",
+            "الأقصر" => "Luxor",
+            "أسوان" => "Aswan",
+            "بورسعيد" => "PortSaid",
+            "السويس" => "Suez",
+            "الإسماعيلية" => "Ismailia",
+            "دمياط" => "Damietta",
+            "الدقهلية" => "Dakahlia",
+            "الشرقية" => "Sharqia",
+            "القليوبية" => "Qalyubia",
+            "كفر الشيخ" => "Kafr_ElSheikh",
+            "الغربية" => "Gharbia",
+            "المنوفية" => "Monufia",
+            "البحيرة" => "Beheira",
+            "الفيوم" => "Faiyum",
+            "بني سويف" => "Beni_Suef",
+            "المنيا" => "Minya",
+            "أسيوط" => "Asyut",
+            "سوهاج" => "Sohag",
+            "قنا" => "Qena",
+            "البحر الأحمر" => "RedSea",
+            "الوادي الجديد" => "NewValley",
+            "مطروح" => "Matruh",
+            "شمال سيناء" => "North_Sinai",
+            "جنوب سيناء" => "South_Sinai",
+            _ => input
+        }; 
     }
 }
