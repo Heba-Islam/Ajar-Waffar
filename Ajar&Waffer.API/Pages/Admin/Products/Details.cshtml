@@ -201,13 +201,28 @@
                 </div>
 
                 
+                   
                     var ownerRows = new[]
                     {
-                        new { LabelAr="رقم الهاتف",    LabelEn="Phone",    Value=item.Owner.PhoneNumber ?? "-" },
-                        new { LabelAr="تاريخ التسجيل", LabelEn="Joined",   Value=item.Owner.CreatedAt.ToString("dd/MM/yyyy") },
-                        new { LabelAr="حالة الحساب",   LabelEn="Status",   Value=item.Owner.IsActive ? "نشط" : "موقوف" },
+                        new { 
+                            LabelAr="رقم الهاتف",    
+                            LabelEn="Phone",    
+                            ValueAr = item.Owner.PhoneNumber ?? "-", 
+                            ValueEn = item.Owner.PhoneNumber ?? "-" 
+                        },
+                        new { 
+                            LabelAr="تاريخ التسجيل", 
+                            LabelEn="Joined",   
+                            ValueAr = item.Owner.CreatedAt.ToString("dd/MM/yyyy"), 
+                            ValueEn = item.Owner.CreatedAt.ToString("dd/MM/yyyy") 
+                        },
+                        new { 
+                            LabelAr="حالة الحساب",  
+                            LabelEn="Status",   
+                            ValueAr = item.Owner.IsActive ? "نشط" : "موقوف", 
+                            ValueEn = item.Owner.IsActive ? "Active" : "Inactive" 
+                        },
                     };
-                
 
                 @foreach (var row in ownerRows)
                 {
@@ -216,7 +231,9 @@
                         <span style="font-size:12px;color:var(--text-muted);">
                             <span data-ar="@row.LabelAr" data-en="@row.LabelEn">@row.LabelAr</span>
                         </span>
-                        <span style="font-size:13px;color:var(--text-primary);">@row.Value</span>
+                        <span style="font-size:13px;color:var(--text-primary);font-weight:500;">
+                            <span data-ar="@row.ValueAr" data-en="@row.ValueEn">@row.ValueAr</span>
+                        </span>
                     </div>
                 }
             }
@@ -245,6 +262,7 @@
                 <div style="display: flex; flex-direction: column;">
                     @foreach (var review in item.Reviews.OrderByDescending(r => r.CreateAt))
                     {
+                        if (review.ReviewType != 1) continue;
                         <div style="padding: 16px 20px; border-bottom: 0.5px solid var(--border); display: flex; gap: 15px;">
                             <div style="flex-shrink: 0;">
                                 @if (!string.IsNullOrEmpty(review.Author?.ImageUrl))

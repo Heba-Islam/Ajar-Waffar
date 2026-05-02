@@ -46,14 +46,39 @@ namespace Ajar_Waffer.Services
 
             var json = await response.Content.ReadFromJsonAsync<JsonElement>();
 
-            var fullName = json.TryGetProperty("name", out var name) ? name.GetString() ?? "" : "";
-            var parts = fullName.Split(' ', 2);
+            var email = json.GetProperty("email").GetString()!;
+
+            // 1️⃣ حاول تجيبهم جاهزين
+            var firstName = json.TryGetProperty("given_name", out var gn) ? gn.GetString() : null;
+            var lastName = json.TryGetProperty("family_name", out var fn) ? fn.GetString() : null;
+
+            // 2️⃣ fallback على name
+            if (string.IsNullOrWhiteSpace(firstName))
+            {
+                var fullName = json.TryGetProperty("name", out var name) ? name.GetString() ?? "" : "";
+                var parts = fullName.Split(' ', 2);
+
+                firstName = parts.Length > 0 ? parts[0] : null;
+                lastName = parts.Length > 1 ? parts[1] : null;
+            }
+
+            // 3️⃣ fallback على الإيميل
+            if (string.IsNullOrWhiteSpace(firstName))
+            {
+                var emailPrefix = email.Split('@')[0];
+                firstName = emailPrefix;
+            }
+
+            if (string.IsNullOrWhiteSpace(lastName))
+            {
+                lastName = "-"; // أو "" أو Default Value زي "User"
+            }
 
             return new OAuthUserInfoDTO(
                 ProviderUserId: json.GetProperty("sub").GetString()!,
-                Email: json.GetProperty("email").GetString()!,
-                FirstName: parts.Length > 0 ? parts[0] : fullName,
-                LastName: parts.Length > 1 ? parts[1] : "",
+                Email: email,
+                FirstName: firstName!,
+                LastName: lastName!,
                 ImageUrl: json.TryGetProperty("picture", out var pic) ? pic.GetString() : null
             );
         }
