@@ -27,9 +27,11 @@ namespace Ajar_Waffer.Presentation.Controllers
 
         [HttpGet]
         [RedisCache]
+        [Authorize]
         public async Task<IActionResult> GetAllItems([FromQuery] ItemQueryParams p)
         {
-            var result = await _itemService.GetAllItemsAsync(p);
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var result = await _itemService.GetAllItemsAsync(p, userId);
             return HandleResult(result);
         }
 

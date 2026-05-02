@@ -12,7 +12,7 @@ namespace Ajar_Waffer.ServicesAbstraction
 {
     public interface IItemService
     {
-        Task<Result<PaginatedResult<ItemResponseDTO>>> GetAllItemsAsync(ItemQueryParams p);
+        Task<Result<PaginatedResult<ItemResponseDTO>>> GetAllItemsAsync(ItemQueryParams p , string? userId = null);
         Task<Result<ItemResponseDTO>> GetItemByIdAsync(int id);
         Task<Result<ItemResponseDTO>> AddItemAsync(AddItemDTO request, string ownerId);
         Task<Result<ItemResponseDTO>> UpdateItemAsync(int id, UpdateItemDTO request, string requesterId);

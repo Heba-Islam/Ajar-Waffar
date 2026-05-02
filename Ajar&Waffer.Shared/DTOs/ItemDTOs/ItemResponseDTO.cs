@@ -23,6 +23,7 @@ namespace Ajar_Waffer.Shared.DTOs.ItemDTOs
         public IEnumerable<string> ItemImages { get; init; } = null!;
         public string CategoryName { get; init; } = null!;
         public decimal AverageRate { get; init; }
+        public bool IsFavourite { get; set; } = false;
 
         #endregion
 
