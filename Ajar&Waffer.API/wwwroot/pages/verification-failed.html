@@ -38,16 +38,26 @@
             margin-bottom: 16px;
         }
 
-        .icon {
-            font-size: clamp(44px, 14vw, 65px);
-            color: #e74c3c;
-            line-height: 1;
+        .x-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #fdecea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
         }
 
+            .x-icon svg {
+                width: 30px;
+                height: 30px;
+            }
+
         h1 {
-            margin-top: 12px;
             color: #0f2a44;
             font-size: clamp(20px, 5.5vw, 26px);
+            margin-top: 4px;
         }
 
         p {
@@ -57,8 +67,11 @@
             margin-top: 10px;
         }
 
-        .button {
-            display: inline-block;
+        .btn-resend {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
             margin-top: 22px;
             padding: clamp(11px, 3vw, 13px) clamp(24px, 7vw, 32px);
             border: none;
@@ -73,9 +86,73 @@
             max-width: 260px;
         }
 
-            .button:hover {
+            .btn-resend:hover {
                 background: #e1b70c;
             }
+
+            .btn-resend:disabled {
+                background: #f5d76e;
+                cursor: not-allowed;
+                opacity: 0.7;
+            }
+
+        .btn-close {
+            display: inline-block;
+            margin-top: 10px;
+            padding: clamp(10px, 2.5vw, 12px) clamp(24px, 7vw, 32px);
+            border: 1.5px solid #d1d5db;
+            background: transparent;
+            color: #6b7280;
+            border-radius: 8px;
+            font-size: clamp(13px, 3.8vw, 14px);
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            width: 100%;
+            max-width: 260px;
+        }
+
+            .btn-close:hover {
+                background: #f3f4f6;
+                color: #374151;
+            }
+
+        .msg {
+            margin-top: 14px;
+            font-size: 13px;
+            border-radius: 8px;
+            padding: 10px 14px;
+            display: none;
+            text-align: left;
+        }
+
+            .msg.success {
+                background: #ecfdf5;
+                color: #065f46;
+                display: block;
+            }
+
+            .msg.error {
+                background: #fef2f2;
+                color: #991b1b;
+                display: block;
+            }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #0f2a44;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            display: none;
+        }
+
+        @@keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
 
         .footer {
             margin-top: 24px;
@@ -87,12 +164,79 @@
 <body>
     <div class="card">
         <img src="/logo.png" class="logo" alt="Logo">
-        <div class="icon">✖</div>
+
+        <div class="x-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#e74c3c" stroke-width="2.5" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+        </div>
+
         <h1>Verification Failed</h1>
         <p>The verification link is invalid or has expired.</p>
-        <p>Please request a new verification email and try again.</p>
-        <button class="button" onclick="window.close()">Close Page</button>
+        <p>Click below to receive a new one.</p>
+
+        <div id="msgBox" class="msg"></div>
+
+        <button class="btn-resend" id="resendBtn" onclick="resendEmail()">
+            <span class="spinner" id="spinner"></span>
+            <span id="resendLabel">Resend Verification Email</span>
+        </button>
+        <br>
+        <button class="btn-close" onclick="window.close()">Close Page</button>
+
         <div class="footer">© 2026 Ajar Wafer</div>
     </div>
+
+    <script>
+        async function resendEmail() {
+            const params = new URLSearchParams(window.location.search);
+            const email = params.get("email");
+            const btn = document.getElementById("resendBtn");
+            const spinner = document.getElementById("spinner");
+            const label = document.getElementById("resendLabel");
+            const msgBox = document.getElementById("msgBox");
+
+            msgBox.className = "msg";
+            msgBox.textContent = "";
+
+            if (!email) {
+                msgBox.className = "msg error";
+                msgBox.textContent = "Email not found. Please try signing up again.";
+                return;
+            }
+
+            btn.disabled = true;
+            spinner.style.display = "block";
+            label.textContent = "Sending...";
+
+            try {
+                const res = await fetch("/api/auth/resend-verification", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email })
+                });
+
+                if (res.ok) {
+                    msgBox.className = "msg success";
+                    msgBox.textContent = "A new verification email has been sent. Please check your inbox.";
+                    label.textContent = "Email Sent";
+                } else {
+                    const data = await res.json().catch(() => null);
+                    msgBox.className = "msg error";
+                    msgBox.textContent = (data && data.messageEn) || "Something went wrong. Please try again later.";
+                    btn.disabled = false;
+                    label.textContent = "Resend Verification Email";
+                }
+            } catch {
+                msgBox.className = "msg error";
+                msgBox.textContent = "Network error. Please check your connection and try again.";
+                btn.disabled = false;
+                label.textContent = "Resend Verification Email";
+            } finally {
+                spinner.style.display = "none";
+            }
+        }
+    </script>
 </body>
 </html>

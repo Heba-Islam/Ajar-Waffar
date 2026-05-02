@@ -13,6 +13,7 @@ namespace Ajar_Waffer.ServicesAbstraction
     {
         Task<Result<bool>> RegisterAsync(RegisterDTO registerDTO);
         Task<Result<bool>> VerifyEmailAsync(string email, string token);
+        Task<Result<bool>> ResendVerificationEmailAsync(string email);
         Task<Result<AuthResponseDTO>> LoginAsync(LoginDTO loginDTO);
         Task<Result<bool>> ForgotPasswordAsync(ForgotPasswordRequestDTO forgotPasswordDTO);
         Task<Result<bool>>VerifyOtpAsync(VerifyOtpRequestDTO verifyOtpDTO);
@@ -24,9 +25,9 @@ namespace Ajar_Waffer.ServicesAbstraction
         Task<Result<AddressAndPhoneNumberDTO>> GetAddressAysnc(string userId);
         Task<Result<AuthResponseDTO>> UpdateUserAysnc(string userId, UpdateUserDTO updateUserDTO);
         Task<Result<FileUploadResultDTO>> UpdateProfileImageAysnc(string userId, IFormFile newImage);
+        Task<Result<bool>> DeleteProfileImageAsync(string userId);
         Task<Result<List<AuthResponseDTO>>> GetAllUsersAsync();
         Task<Result<AuthResponseDTO>> GetUserByIdAsync(string userId);
-
         Task UpdateUserAverageRateAsync(string userId);
 
 

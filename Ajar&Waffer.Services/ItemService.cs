@@ -1,8 +1,10 @@
-﻿using Ajar_Waffer.Domain.Entities.ItemModule;
+﻿using Ajar_Waffer.Domain.Entities.FavoriteItemModule;
+using Ajar_Waffer.Domain.Entities.ItemModule;
 using Ajar_Waffer.Domain.Entities.ItemModule.Enums;
 using Ajar_Waffer.Domain.Entities.ReviewModule;
 using Ajar_Waffer.Domain.Interfaces;
 using Ajar_Waffer.Persistence.Data.DbContexts;
+using Ajar_Waffer.Services.SpecificationServices.FavoriteItemSpecification;
 using Ajar_Waffer.Services.SpecificationServices.ItemSpecification;
 using Ajar_Waffer.Services.SpecificationServices.ReviewSpecifications;
 using Ajar_Waffer.ServicesAbstraction;
@@ -238,7 +240,7 @@ namespace Ajar_Waffer.Services
             );
         }
 
-        public async Task<Result<PaginatedResult<ItemResponseDTO>>> GetAllItemsAsync(ItemQueryParams p)
+        public async Task<Result<PaginatedResult<ItemResponseDTO>>> GetAllItemsAsync(ItemQueryParams p , string? userId = null)
         {
             var spec = new ItemSpecifications(p);
             var countSpec = new ItemCountSpecification(p);    
@@ -248,12 +250,21 @@ namespace Ajar_Waffer.Services
             var count = await _uow.GetRepository<Item, int>().CountAsync(countSpec);
             var data = _mapper.Map<IEnumerable<ItemResponseDTO>>(items);
 
-
+            if (!string.IsNullOrEmpty(userId))
+            {
+                var favRepo = _uow.GetRepository<FavoriteItem, int>();
+                foreach (var dto in data)
+                {
+                    var favSpec = new FavoriteItemsSpecification(userId, dto.Id);
+                    var fav = await favRepo.GetByIdAsync(favSpec);
+                    dto.IsFavourite = fav is not null;
+                }
+            }
 
             return Result<PaginatedResult<ItemResponseDTO>>.Success(
-                new PaginatedResult<ItemResponseDTO>(p.PageIndex, p.PageSize, count, data),
-                "تم احضار المنتجات بنجاح",
-                "Items fetched successfully"
+            new PaginatedResult<ItemResponseDTO>(p.PageIndex, p.PageSize, count, data),
+            "تم احضار المنتجات بنجاح",
+            "Items fetched successfully"
             );
         }
 

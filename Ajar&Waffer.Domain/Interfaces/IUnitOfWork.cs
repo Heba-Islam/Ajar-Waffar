@@ -10,6 +10,7 @@ namespace Ajar_Waffer.Domain.Interfaces
     public interface IUnitOfWork
     {
         Task<int> SaveChangesAsync();
+        Task<int> SaveChangesAsync(CancellationToken cancellationToken);
         IGenericRepository<TEntity, TKey> GetRepository<TEntity, TKey>()
             where TEntity : BaseEntity<TKey>;
     }
