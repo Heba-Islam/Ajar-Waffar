@@ -30,12 +30,14 @@ public class DashboardModel : PageModel
     // Products Stats
     public int TotalProducts { get; set; }
     public int AvailableProducts { get; set; }
+    public int unavailableProducts { get; set; }
 
     // Orders Stats
     public int TotalOrders { get; set; }
     public int PendingOrders { get; set; }
     public int ApprovedOrders { get; set; }
     public int CompletedOrders { get; set; }
+    public int RejectedOrders { get; set; }
 
     // Revenue
     public decimal TotalRevenue { get; set; }
@@ -55,12 +57,14 @@ public class DashboardModel : PageModel
         // Products
         TotalProducts = await _context.Items.CountAsync();
         AvailableProducts = await _context.Items.CountAsync(i => i.IsAvailable);
+        unavailableProducts = await _context.Items.CountAsync(i => !i.IsAvailable);
 
         // Orders
         TotalOrders = await _context.RentalRequests.CountAsync();
         PendingOrders = await _context.RentalRequests.CountAsync(r => r.rentalRequestStatus == RequestStatus.Pending);
         ApprovedOrders = await _context.RentalRequests.CountAsync(r => r.rentalRequestStatus == RequestStatus.Approved);
         CompletedOrders = await _context.RentalRequests.CountAsync(r => r.rentalRequestStatus == RequestStatus.Completed);
+        RejectedOrders = await _context.RentalRequests.CountAsync(r => r.rentalRequestStatus == RequestStatus.Rejected);
 
         // Revenue — مجموع الطلبات المكتملة
         TotalRevenue = await _context.RentalRequests

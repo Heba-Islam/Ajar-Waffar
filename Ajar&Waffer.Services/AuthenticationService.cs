@@ -469,22 +469,22 @@ namespace Ajar_Waffer.Services
                     new List<Error> { Error.NotFound("UserId", "المستخدم غير موجود", "User not found") },
                     "المستخدم غير موجود", "User not found");
 
-            if (dto.Governorate != null)
-            {
-                var mappedGovernorate = ArabicMapper.MapEgyptianGovernorate(dto.Governorate);
+            //if (dto.Governorate != null)
+            //{
+            //    var mappedGovernorate = ArabicMapper.MapEgyptianGovernorate(dto.Governorate);
 
-                if (!Enum.TryParse<EgyptianGovernorate>(mappedGovernorate,ignoreCase: true, out var governorate))
-                {
-                    return Result<AddressAndPhoneNumberDTO>.Failure(
-                    new List<Error> { Error.Validation("Governorate", "المحافظة غير صالحة", "Invalid governorate") },
-                   "المحافظة غير صالحة", "Invalid governorate");             
-                }
-                if (mappedGovernorate is null)
-                {   return Result<AddressAndPhoneNumberDTO>.Failure(
-                        new List<Error> { Error.Validation("Governorate", "المحافظة غير صحيحة", "Invalid governorate") },
-                        "المحافظة غير صحيحة", "Invalid governorate");
-                }
-            }
+            //    if (!Enum.TryParse<EgyptianGovernorate>(mappedGovernorate,ignoreCase: true, out var governorate))
+            //    {
+            //        return Result<AddressAndPhoneNumberDTO>.Failure(
+            //        new List<Error> { Error.Validation("Governorate", "المحافظة غير صالحة", "Invalid governorate") },
+            //       "المحافظة غير صالحة", "Invalid governorate");             
+            //    }
+            //    if (mappedGovernorate is null)
+            //    {   return Result<AddressAndPhoneNumberDTO>.Failure(
+            //            new List<Error> { Error.Validation("Governorate", "المحافظة غير صحيحة", "Invalid governorate") },
+            //            "المحافظة غير صحيحة", "Invalid governorate");
+            //    }
+            //}
             if (user.Address is null)
             {
                 user.Address = new Address

@@ -1,4 +1,5 @@
 ﻿using Ajar_Waffer.Domain.Entities.ItemModule;
+using Ajar_Waffer.Domain.Entities.ItemModule.Enums;
 using Ajar_Waffer.Domain.Entities.RentalRequestModule;
 using Ajar_Waffer.Domain.Interfaces;
 using Ajar_Waffer.Persistence.Data.DbContexts;
@@ -361,7 +362,7 @@ namespace Ajar_Waffer.Services
                 RenteeId = renteeId,
                 StartDate = request.FromDate,
                 EndDate = request.ToDate,
-                TotalPrice = totalPrice,
+                TotalPrice = totalPrice + item.Insurance,
                 CreatedAt = DateTime.UtcNow,
                 rentalRequestStatus = RequestStatus.Pending
             };
@@ -479,5 +480,8 @@ namespace Ajar_Waffer.Services
                 new PaginatedResult<RentalRequestSummaryDTO>(pageIndex, pageSize, count, data),
                 "تم احضار الطلبات بنجاح", "Requests fetched successfully");
         }
+
+
+       
     }
 }
