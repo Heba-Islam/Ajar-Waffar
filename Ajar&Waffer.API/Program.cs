@@ -60,6 +60,8 @@ namespace Ajar_Waffer.API
             builder.Services.AddScoped<IItemService, ItemService>();
             builder.Services.AddScoped<ICacheRepository, CacheRepository>();
             builder.Services.AddScoped<ICacheService, CacheService>();
+            builder.Services.AddScoped<IReportService, ReportService>();
+
 
             builder.Services.Configure<ApiBehaviorOptions>(options =>
             {

@@ -4,6 +4,7 @@ using Ajar_Waffer.Domain.Entities.IdentityModule;
 using Ajar_Waffer.Domain.Entities.ItemModule;
 using Ajar_Waffer.Domain.Entities.NotificationModule;
 using Ajar_Waffer.Domain.Entities.RentalRequestModule;
+using Ajar_Waffer.Domain.Entities.ReportModule;
 using Ajar_Waffer.Domain.Entities.ReviewModule;
 using Ajar_Waffer.Persistence.Data.Configurations;
 using Domain.Entities;
@@ -62,6 +63,8 @@ namespace Ajar_Waffer.Persistence.Data.DbContexts
         public DbSet<FavoriteItem> favoriteItems { get; set; }
 
         public DbSet<UserNotification> UserNotifications { get; set; }
+        public DbSet<Report> Reports { get; set; }
+        public DbSet<Attachments> Attachments { get; set; }
 
 
     }

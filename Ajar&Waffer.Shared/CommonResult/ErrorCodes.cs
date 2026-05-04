@@ -40,5 +40,9 @@ namespace Ajar_Waffer.Shared.CommonResult
         public const string DidNotAgreeToRentalTerms = "DID_NOT_AGREE_TO_RENTAL_TERMS";
         public const string IncompleteAddress = "ADDRESS_INCOMPLETE";
         public const string IncompleteUserDetails = "USER_DETAILS_INCOMPLETE";
+
+        public const string ReportNotFound = "REPORT_NOT_FOUND";
+        public const string ReportUnauthorized = "REPORT_UNAUTHORIZED";
+
     }
 }
