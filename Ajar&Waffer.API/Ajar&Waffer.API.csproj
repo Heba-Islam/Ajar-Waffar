@@ -22,6 +22,7 @@
     <ProjectReference Include="..\Ajar&amp;Waffer.Persistence\Ajar&amp;Waffer.Persistence.csproj" />
     <ProjectReference Include="..\Ajar&amp;Waffer.Presentation\Ajar&amp;Waffer.Presentation.csproj" />
     <ProjectReference Include="..\Ajar&amp;Waffer.Services\Ajar&amp;Waffer.Services.csproj" />
+    <ProjectReference Include="..\Ajar&amp;Waffer.Shared\Ajar&amp;Waffer.Shared.csproj" />
   </ItemGroup>
 
   <ItemGroup>

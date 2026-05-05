@@ -1,58 +1,191 @@
 ﻿@page
+@model Ajar_Waffer.API.Pages.Admin.Reports.IndexModel
 @{
     ViewData["Title"] = "Reports";
     ViewData["ActivePage"] = "Reports";
     Layout = "/Pages/Admin/Shared/_AdminLayout.cshtml";
 }
 
-<!-- Stats -->
-<div class="stats-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:20px;">
-    <div class="stat-card">
-        <div class="stat-label" data-ar="إجمالي البلاغات" data-en="Total Reports">إجمالي البلاغات</div>
-        <div class="stat-value">0</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-label" data-ar="قيد المراجعة" data-en="Pending">قيد المراجعة</div>
-        <div class="stat-value" style="color:#fbbf24;">0</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-label" data-ar="تمت المراجعة" data-en="Reviewed">تمت المراجعة</div>
-        <div class="stat-value" style="color:#22c55e;">0</div>
-    </div>
-</div>
 
-<!-- Tabs -->
+<!-- Header -->
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+
+    <!-- Filters -->
     <div class="page-tabs">
-        <button class="page-tab active"><span data-ar="الكل" data-en="All">الكل</span></button>
-        <button class="page-tab"><span data-ar="قيد المراجعة" data-en="Pending">قيد المراجعة</span></button>
-        <button class="page-tab"><span data-ar="تمت المراجعة" data-en="Reviewed">تمت المراجعة</span></button>
-        <button class="page-tab"><span data-ar="بلاغات المستخدمين" data-en="User Reports">بلاغات المستخدمين</span></button>
-        <button class="page-tab"><span data-ar="بلاغات المنتجات" data-en="Product Reports">بلاغات المنتجات</span></button>
+        <button class="page-tab @(Model.Filter == "all" ? "active" : "")"
+                onclick="location.href='?filter=all'">
+            <span data-ar="الكل" data-en="All">الكل</span>
+            <span style="font-size:11px;opacity:0.6">(@Model.TotalCount)</span>
+        </button>
+
+        <button class="page-tab @(Model.Filter == "Harassment" ? "active" : "")"
+                onclick="location.href='?filter=Harassment'">
+            <span data-ar = "تحرش" data-en="Harassment"></span>
+        </button>
+
+        <button class="page-tab @(Model.Filter == "InappropriateContent" ? "active" : "")"
+                onclick="location.href='?filter=InappropriateContent'">
+            <span data-ar =" محتوى غير لائق" data-en = "Inappropriate content"></span>
+        </button>
+
+        <button class="page-tab @(Model.Filter == "Spam" ? "active" : "")"
+                onclick="location.href='?filter=Spam'">
+            <span data-ar ="سبام" data-en = "Spam"></span>
+        </button>
+
+        <button class="page-tab @(Model.Filter == "FakeAccount" ? "active" : "")"
+                onclick="location.href='?filter=FakeAccount'">
+            <span data-ar="حساب مزيف" data-en="Fake Account"></span>
+        </button>
+
+        <button class="page-tab @(Model.Filter == "Scam" ? "active" : "")"
+                onclick="location.href='?filter=Scam'">
+            <span data-ar="احتيال" data-en="Scam"></span>            
+        </button>
     </div>
+
+    <!-- Search -->
+    <form method="get" style="display:flex;gap:8px;">
+        <input type="hidden" name="filter" value="@Model.Filter" />
+
+        <input type="text"
+               name="search"
+               value="@Model.Search"
+               style="padding:7px 12px;border-radius:8px;border:0.5px solid var(--border);
+                      background:var(--bg-surface);color:var(--text-primary);
+                      font-size:13px;width:220px;outline:none;color:aliceblue"
+        <span data-ar="بحث عن المبلّغ..." data-en="Search for reporter..."></span>
+        >
+        
+
+
+        <button type="submit" class="btn-primary"><span data-ar = "بحث" data-en="Search"></span></button>
+    </form>
 </div>
 
 <!-- Table -->
 <div class="table-wrap">
-    <div class="th-row" style="grid-template-columns:1.5fr 1.5fr 1fr 1fr 1fr 1fr;">
-        <span data-ar="المُبلَّغ عنه" data-en="Reported">المُبلَّغ عنه</span>
-        <span data-ar="المُبلِّغ" data-en="Reporter">المُبلِّغ</span>
-        <span data-ar="النوع" data-en="Type">النوع</span>
-        <span data-ar="السبب" data-en="Reason">السبب</span>
-        <span data-ar="التاريخ" data-en="Date">التاريخ</span>
-        <span data-ar="الحالة" data-en="Status">الحالة</span>
+
+    <div class="th-row" style="grid-template-columns: 80px 1.5fr 1.5fr 1fr 140px;">
+        <span data-ar = "الرقم" data-en="ID"></span>
+        <span data-ar="المبلّغ" data-en="Reporter"></span>
+        <span data-ar="المستخدم المبلغ عنه" data-en="Reported User"></span>
+        <span data-ar="النوع" data-en="Type"></span>
+        <span data-ar="الإجراءات" data-en="Actions"></span>
     </div>
 
-    <div style="padding:60px;text-align:center;">
-        <div style="font-size:32px;margin-bottom:12px;">🚩</div>
-        <div style="font-size:14px;color:var(--text-primary);margin-bottom:6px;"
-             data-ar="لا يوجد بلاغات بعد" data-en="No reports yet">
-            لا يوجد بلاغات بعد
+    @if (!Model.Reports.Any())
+    {
+        <div style="padding:60px;text-align:center;">
+            <div style="font-size:32px;">🚨</div>
+            <div style="color:aliceblue">No reports found</div>
         </div>
-        <div style="font-size:12px;color:var(--text-muted);"
-             data-ar="ستظهر البلاغات هنا بعد ربط الـ Reports module"
-             data-en="Reports will appear here after connecting the Reports module">
-            ستظهر البلاغات هنا بعد ربط الـ Reports module
+    }
+
+    @foreach (var report in Model.Reports)
+    {
+        var reporterName = $"{report.Reporter?.FirstName} {report.Reporter?.LastName}";
+        var reportedName = $"{report.ReportedUser?.FirstName} {report.ReportedUser?.LastName}";
+
+        <div class="td-row" style="grid-template-columns: 80px 1.5fr 1.5fr 1fr 140px;">
+
+            <!-- ID -->
+            <span>#@report.Id</span>
+
+            <!-- Reporter -->
+            <div style="display:flex;align-items:center;gap:8px;">
+                <div class="u-av av-blue" style="font-size:9px;">
+                    @(report.Reporter?.FirstName?.FirstOrDefault())@(report.Reporter?.LastName?.FirstOrDefault())
+                </div>
+                <div>
+                    <a asp-page="/Admin/Users/Details"
+                       asp-route-id="@report.Reporter?.Id"
+                       style="font-size:12px;color:var(--accent);text-decoration:none;">
+                        @reporterName
+                    </a>
+                    <div class="td-email">@report.Reporter?.Email</div>
+                </div>
+            </div>
+
+            <!-- Reported User -->
+            <div style="display:flex;align-items:center;gap:8px;">
+                <div class="u-av av-amber" style="font-size:9px;">
+                    @(report.ReportedUser?.FirstName?.FirstOrDefault())@(report.ReportedUser?.LastName?.FirstOrDefault())
+                </div>
+                <a asp-page="/Admin/Users/Details"
+                   asp-route-id="@report.ReportedUser?.Id"
+                   style="font-size:12px;color:var(--accent);text-decoration:none;">
+                    @reportedName
+                </a>
+            </div>
+
+            <!-- Type -->
+            <div>
+                <span class="pill" style="background:#fee2e2;color:#b91c1c;">
+                    @report.Type
+                </span>
+            </div>
+
+            <!-- Actions -->
+            <div style="display:flex;gap:6px;align-items:center;">
+
+                <!-- ✅ FIXED VIEW BUTTON -->
+                <a asp-page="/Admin/Reports/Details"
+                   asp-route-id="@report.Id"
+                   style="font-size:12px;color:var(--accent);text-decoration:none;
+                              padding:3px 8px;border:0.5px solid var(--border);border-radius:6px;">
+                    <i class="fa fa-eye"></i><span data-ar="عرض" data-en = "view"></span>
+                </a>
+
+                <!-- Delete -->
+                <form method="post" asp-page-handler="Delete" style="display:inline;">
+                    <input type="hidden" name="reportId" value="@report.Id" />
+                    <button type="submit"
+                            style="font-size:12px;
+                                       background:#fee2e2;color:#b91c1c;
+                                       border:0.5px solid #fecaca;
+                                       padding:3px 8px;border-radius:6px;cursor:pointer;">
+                        <i class="fa fa-trash"></i><span data-ar="حذف" data-en="delete"></span>
+                    </button>
+                </form>
+
+            </div>
+
         </div>
-    </div>
+    }
 </div>
+
+<!-- Pagination -->
+@if (Model.TotalPages > 1)
+{
+    <div style="display:flex;justify-content:center;gap:6px;margin-top:16px;">
+
+        @if (Model.CurrentPage > 1)
+        {
+            <a asp-route-filter="@Model.Filter"
+               asp-route-search="@Model.Search"
+               asp-route-page="@(Model.CurrentPage - 1)">‹</a>
+        }
+
+        @for (int i = 1; i <= Model.TotalPages; i++)
+        {
+            <a asp-route-filter="@Model.Filter"
+               asp-route-search="@Model.Search"
+               asp-route-page="@i"
+               style="padding:6px 12px;
+                              background:@(i == Model.CurrentPage ? "#1d4ed8" : "var(--bg-surface)");
+                              color:@(i == Model.CurrentPage ? "#fff" : "var(--text-secondary)");
+                              border-radius:6px;">
+                @i
+            </a>
+        }
+
+        @if (Model.CurrentPage < Model.TotalPages)
+        {
+            <a asp-route-filter="@Model.Filter"
+               asp-route-search="@Model.Search"
+               asp-route-page="@(Model.CurrentPage + 1)">›</a>
+        }
+
+    </div>
+}
