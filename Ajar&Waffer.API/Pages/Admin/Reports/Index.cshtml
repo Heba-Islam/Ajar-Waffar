@@ -42,6 +42,10 @@
                 onclick="location.href='?filter=Scam'">
             <span data-ar="احتيال" data-en="Scam"></span>            
         </button>
+        <button class="page-tab @(Model.Filter == "Other" ? "active" : "")"
+                onclick="location.href='?filter=Other'">
+            <span data-ar="أخرى" data-en="Other"></span>
+        </button>
     </div>
 
     <!-- Search -->

@@ -77,5 +77,15 @@ namespace Ajar_Waffer.Shared.Helpers
             "جنوب سيناء" => "South_Sinai",
             _ => input
         }; 
+        public static string MapReportType(string input) => input.Trim() switch
+        {
+            "تحرش" => "Harassment",
+            "محتوى غير لائق" => "InappropriateContent",
+            "سبام" => "Spam",
+            "حساب مزيف" => "FakeAccount",
+            "احتيال" => "Scam",
+            "أخرى" => "Other",
+            _ => input
+        };
     }
 }
