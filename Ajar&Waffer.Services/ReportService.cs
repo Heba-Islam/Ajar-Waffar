@@ -9,6 +9,7 @@ using Ajar_Waffer.Shared;
 using Ajar_Waffer.Shared.CommonResult;
 using Ajar_Waffer.Shared.DTOs.ItemDTOs;
 using Ajar_Waffer.Shared.DTOs.ReportDTO;
+using Ajar_Waffer.Shared.Helpers;
 using CloudinaryDotNet.Actions;
 using System;
 using System.Collections.Generic;
@@ -48,11 +49,11 @@ namespace Ajar_Waffer.Services
             {
                 return Result<ReportResponseDTO>.Failure(null, "المستخدم المبلغ عنه غير موجود", "Reported user not found", 404);
             }
-
+            var reportType = ArabicMapper.MapReportType(dto.Type);
             var report = new Report
             {
                 Description = dto.Description,
-                Type = Enum.TryParse<Ajar_Waffer.Domain.Entities.ReportModule.enums.ReportType>(dto.Type, true, out var reportType) ? reportType : Ajar_Waffer.Domain.Entities.ReportModule.enums.ReportType.Other,
+                Type = Enum.TryParse<ReportType>(reportType, true, out var parsedReportType) ? parsedReportType : ReportType.Other,
                 ReporterId = reporterId,
                 ReportedUserId = dto.ReportedUserId,
                 CreatedAt = DateTime.UtcNow,
