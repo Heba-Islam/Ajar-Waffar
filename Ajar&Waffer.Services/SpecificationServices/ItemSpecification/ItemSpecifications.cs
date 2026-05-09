@@ -49,7 +49,7 @@ namespace Ajar_Waffer.Services.SpecificationServices.ItemSpecification
                     AddOrderBy(i => i.AverageRate);
                     break;
                 default:
-                    AddOrderBy(i => i.AverageRate);
+                    AddOrderByDescending(i => i.AverageRate);
                     break;
             }
 

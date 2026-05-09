@@ -45,7 +45,7 @@ namespace Ajar_Waffer.Shared.Notifications
         public static NotificationPayload RequestAccepted(
             string itemName, string requestId) => new(
             Title: "تم قبول طلبك",
-            Body: $"تم قبول طلب استئجارك لـ '{itemName}'",
+            Body: $"تم قبول طلبك لـ '{itemName}'",
             Type: "rental",
             SubType: "accepted",
             EntityId: requestId);
@@ -53,7 +53,7 @@ namespace Ajar_Waffer.Shared.Notifications
         public static NotificationPayload RequestDeclined(
             string itemName, string requestId) => new(
             Title: "تم رفض طلبك",
-            Body: $"تم رفض طلب استئجارك لـ '{itemName}'",
+            Body: $"تم رفض طلبك لـ '{itemName}'",
             Type: "rental",
             SubType: "declined",
             EntityId: requestId);
