@@ -1,83 +1,360 @@
 ﻿@page
+@model Ajar_Waffer.API.Pages.Admin.Notifications.IndexModel
 @{
     ViewData["Title"] = "Notifications";
     ViewData["ActivePage"] = "Notifications";
     Layout = "/Pages/Admin/Shared/_AdminLayout.cshtml";
+
+    int totalSent = Model.Notifications.Count;
 }
 
-<div style="display:grid;grid-template-columns:1fr 1.2fr;gap:16px;">
+<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:18px;align-items:start;">
 
-    <!-- Left — Send New Notification -->
+    <!-- ═══ Left: Send Panel ═══ -->
     <div class="table-wrap" style="padding:0;overflow:hidden;">
-        <div style="padding:16px 20px;border-bottom:0.5px solid var(--border);">
+        <div style="padding:14px 20px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:10px;">
+            <i class="ti ti-bell" style="font-size:18px;color:var(--text-muted);"></i>
             <div class="section-title" style="margin:0;"
                  data-ar="إرسال إشعار جديد" data-en="Send New Notification">
                 إرسال إشعار جديد
             </div>
         </div>
+
         <div style="padding:20px;">
-            <form>
-                <!-- To -->
+
+            @if (Model.SendSuccess)
+            {
+                <div style="background:rgba(34,197,94,.1);border:0.5px solid rgba(34,197,94,.35);
+                                border-radius:8px;padding:10px 14px;margin-bottom:16px;
+                                color:#16a34a;font-size:13px;display:flex;align-items:center;gap:8px;">
+                    <i class="ti ti-circle-check" style="font-size:16px;"></i>
+                    <span data-ar="تم إرسال الإشعار بنجاح" data-en="Notification sent successfully">
+                        تم إرسال الإشعار بنجاح
+                    </span>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.SendError))
+            {
+                <div style="background:rgba(239,68,68,.1);border:0.5px solid rgba(239,68,68,.35);
+                                border-radius:8px;padding:10px 14px;margin-bottom:16px;
+                                color:#dc2626;font-size:13px;display:flex;align-items:center;gap:8px;">
+                    <i class="ti ti-alert-circle" style="font-size:16px;"></i>
+                    <span>@Model.SendError</span>
+                </div>
+            }
+
+            <form method="post" asp-page-handler="Send">
+                @Html.AntiForgeryToken()
+
+                <!-- Send To -->
                 <div style="margin-bottom:16px;">
                     <label style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:6px;"
                            data-ar="إرسال إلى" data-en="Send To">إرسال إلى</label>
-                    <select style="width:100%;padding:9px 12px;border-radius:8px;
+                    <select name="TargetType" onchange="toggleUserSearch(this.value)"
+                            style="width:100%;padding:9px 12px;border-radius:8px;
                                    border:0.5px solid var(--border);background:var(--bg-surface);
-                                   color:var(--text-primary);font-size:13px;outline:none;">
-                        <option data-ar="كل المستخدمين" data-en="All Users">كل المستخدمين</option>
+                                   color:var(--text-primary);font-size:13px;outline:none;cursor:pointer;">
+                        <option value="all" data-ar="كل المستخدمين" data-en="All Users">كل المستخدمين</option>
+                        <option value="specific" data-ar="مستخدم بعينه" data-en="Specific User">مستخدم بعينه</option>
                     </select>
+                </div>
+
+                <!-- Specific User (hidden by default) -->
+                <div id="userSearchBox" style="margin-bottom:16px;display:none;">
+                    <label style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:6px;"
+                           data-ar="معرّف المستخدم" data-en="User ID">معرّف المستخدم (UserId)</label>
+                    <input type="text" name="TargetUserId" id="targetUserId"
+                           placeholder="e.g. user-abc123"
+                           style="width:100%;padding:9px 12px;border-radius:8px;
+                                  border:0.5px solid var(--border);background:var(--bg-surface);
+                                  color:var(--text-primary);font-size:13px;outline:none;" />
+                </div>
+
+                <!-- Type -->
+                <div style="margin-bottom:16px;">
+                    <label style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:6px;"
+                           data-ar="نوع الإشعار" data-en="Type">نوع الإشعار</label>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                        @foreach (var t in new[] {
+                                                ("general",      "عام",     "General"),
+                                                ("rental",       "استئجار", "Rental"),
+                                                ("order",        "طلب",     "Order"),
+                                                ("chat_message", "رسالة",   "Chat")
+                                                })
+                        {
+                            <label style="display:flex;align-items:center;gap:8px;padding:8px 12px;
+                                              border-radius:8px;border:0.5px solid var(--border);
+                                              background:var(--bg-surface);cursor:pointer;font-size:13px;
+                                              color:var(--text-primary);">
+                                <input type="radio" name="NotificationType" value="@t.Item1"
+                                       @(t.Item1 == "general" ? "checked" : "")
+                                       style="accent-color:var(--accent);" />
+                                <span data-ar="@t.Item2" data-en="@t.Item3">@t.Item2</span>
+                            </label>
+                        }
+                    </div>
                 </div>
 
                 <!-- Title -->
                 <div style="margin-bottom:16px;">
                     <label style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:6px;"
                            data-ar="عنوان الإشعار" data-en="Title">عنوان الإشعار</label>
-                    <input type="text"
-                           data-ar="اكتب عنوان الإشعار هنا..."
-                           data-en="Notification title..."
-                           placeholder="عنوان الإشعار..."
+                    <input type="text" name="Title" required
+                           placeholder="اكتب عنوان الإشعار هنا..."
+                           data-ar="اكتب عنوان الإشعار هنا..." data-en="Notification title..."
                            style="width:100%;padding:9px 12px;border-radius:8px;
                                   border:0.5px solid var(--border);background:var(--bg-surface);
                                   color:var(--text-primary);font-size:13px;outline:none;" />
                 </div>
 
-                <!-- Message -->
+                <!-- Body -->
                 <div style="margin-bottom:20px;">
                     <label style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:6px;"
                            data-ar="نص الإشعار" data-en="Message">نص الإشعار</label>
-                    <textarea rows="4"
-                        data-ar="اكتب نص الإشعار هنا..."
-                        data-en="Write the notification message here..."
+                    <textarea name="Body" rows="4" required id="notifBody"
                               placeholder="اكتب نص الإشعار هنا..."
+                              data-ar="اكتب نص الإشعار هنا..." data-en="Write the notification message here..."
                               style="width:100%;padding:9px 12px;border-radius:8px;
                                      border:0.5px solid var(--border);background:var(--bg-surface);
                                      color:var(--text-primary);font-size:13px;outline:none;
                                      resize:vertical;font-family:inherit;"></textarea>
+                    <div style="text-align:left;font-size:11px;color:var(--text-muted);margin-top:3px;">
+                        <span id="charCount">0</span> / 200
+                    </div>
                 </div>
 
-                <button type="submit" class="btn-primary" style="width:100%;">
+                <button type="submit" class="btn-primary"
+                        style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;">
+                    <i class="ti ti-send" style="font-size:15px;"></i>
                     <span data-ar="إرسال الإشعار" data-en="Send Notification">إرسال الإشعار</span>
                 </button>
             </form>
         </div>
     </div>
 
-    <!-- Right — Recent Notifications -->
+
+    <!-- ═══ Right: Notifications List ═══ -->
     <div class="table-wrap" style="padding:0;overflow:hidden;">
-        <div style="padding:16px 20px;border-bottom:0.5px solid var(--border);">
-            <div class="section-title" style="margin:0;"
-                 data-ar="آخر الإشعارات المرسلة" data-en="Recent Notifications">
-                آخر الإشعارات المرسلة
+
+        <!-- Header -->
+        <div style="padding:14px 20px;border-bottom:0.5px solid var(--border);
+                    display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <i class="ti ti-list" style="font-size:18px;color:var(--text-muted);"></i>
+                <div class="section-title" style="margin:0;"
+                     data-ar="الإشعارات المرسلة" data-en="Sent Notifications">
+                    الإشعارات المرسلة
+                </div>
             </div>
+            @if (Model.Notifications.Any())
+            {
+                <span style="font-size:11px;color:var(--text-muted);">
+                    @totalSent <span data-ar="إشعار" data-en="total">إشعار</span>
+                </span>
+            }
         </div>
 
-        <div style="padding:60px;text-align:center;">
-            <div style="font-size:32px;margin-bottom:12px;">🔔</div>
-            <div style="font-size:14px;color:var(--text-primary);margin-bottom:6px;"
-                 data-ar="لا يوجد إشعارات مرسلة بعد" data-en="No notifications sent yet">
-                لا يوجد إشعارات مرسلة بعد
+        <!-- Filter Pills -->
+        @if (Model.Notifications.Any())
+        {
+            <div style="padding:10px 20px;border-bottom:0.5px solid var(--border);
+                            display:flex;gap:6px;flex-wrap:wrap;">
+                @{
+                    var filters = new[]
+                    {
+                        ("all",          "الكل",    "All"),
+                        ("rental",       "استئجار", "Rental"),
+                        ("order",        "طلب",     "Order"),
+                        ("chat_message", "رسالة",   "Chat"),
+                        ("general",      "عام",     "General"),
+                        };
+                }
+                @foreach (var f in filters)
+                {
+                    <button class="notif-pill @(f.Item1 == "all" ? "notif-pill--active" : "")"
+                            data-filter="@f.Item1"
+                            onclick="setFilter(this)"
+                            data-ar="@f.Item2" data-en="@f.Item3"
+                            type="button">
+                        @f.Item2
+                    </button>
+                }
             </div>
+        }
+
+        <!-- List -->
+        <!-- ═══ Right: Recent Notifications ═══ -->
+        <div class="table-wrap" style="padding:0;overflow:hidden;">
+            @* <div style="padding:16px 20px;border-bottom:0.5px solid var(--border);
+                    display:flex;align-items:center;justify-content:space-between;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <span style="font-size:16px;">📋</span>
+                    <div class="section-title" style="margin:0;"
+                         data-ar="آخر الإشعارات المرسلة" data-en="Recent Notifications">
+                        آخر الإشعارات المرسلة
+                    </div>
+                </div>
+                @if (Model.Notifications.Any())
+                {
+                    <span style="font-size:11px;color:var(--text-muted);">
+                        @Model.Notifications.Count <span data-ar="إشعار" data-en="notifications">إشعار</span>
+                    </span>
+                }
+            </div> *@
+
+            @if (!Model.Notifications.Any())
+            {
+                <div style="padding:60px;text-align:center;">
+                    <div style="font-size:36px;margin-bottom:12px;">🔕</div>
+                    <div style="font-size:14px;color:var(--text-primary);margin-bottom:6px;font-weight:500;"
+                         data-ar="لا يوجد إشعارات مرسلة بعد" data-en="No notifications sent yet">
+                        لا يوجد إشعارات مرسلة بعد
+                    </div>
+                    <div style="font-size:12px;color:var(--text-muted);"
+                         data-ar="الإشعارات التي ترسلها ستظهر هنا" data-en="Notifications you send will appear here">
+                        الإشعارات التي ترسلها ستظهر هنا
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div style="max-height:520px;overflow-y:auto;">
+                    @foreach (var n in Model.Notifications)
+                    {
+                        var typeIcon = n.Type  = "📢";
+                        var typeColor = n.Type switch
+                        {
+                            "rental" => "rgba(59,130,246,.15)",
+                            "order" => "rgba(245,158,11,.15)",
+                            "chat_message" => "rgba(16,185,129,.15)",
+                            _ => "rgba(139,92,246,.15)"
+                        };
+
+                        <div style="padding:14px 20px;border-bottom:0.5px solid var(--border);
+                                        display:flex;gap:12px;align-items:flex-start;">
+                            <!-- Icon -->
+                            <div style="width:36px;height:36px;border-radius:10px;
+                                            background:@typeColor;display:flex;align-items:center;
+                                            justify-content:center;font-size:16px;flex-shrink:0;">
+                                @typeIcon
+                            </div>
+
+                            <!-- Content -->
+                            <div style="flex:1;min-width:0;">
+                                <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+                                    <span style="font-size:13px;font-weight:600;color:var(--text-primary);">
+                                        @n.Title
+                                    </span>
+                                </div>
+                                <div style="font-size:12px;color:var(--text-muted);
+                                                white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+                                                max-width:340px;">
+                                    @n.Body
+                                </div>
+                                <div style="font-size:11px;color:var(--text-muted);margin-top:5px;
+                                                display:flex;align-items:center;gap:6px;">
+                                    <span>🕐</span>
+                                    <span>@n.CreatedAt.ToString("dd MMM yyyy · HH:mm")</span>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
         </div>
+
     </div>
 
-</div>
+<style>
+    .notif-pill {
+        font-size: 12px;
+        padding: 4px 12px;
+        border-radius: 20px;
+        border: 0.5px solid var(--border);
+        background: transparent;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: background .15s, color .15s;
+    }
+
+        .notif-pill:hover:not(.notif-pill--active) {
+            background: var(--bg-surface);
+        }
+
+    .notif-pill--active {
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        border-color: var(--border);
+    }
+
+    .notif-item:hover {
+        background: var(--bg-surface);
+    }
+
+    .notif-badge {
+        font-size: 10px;
+        padding: 2px 7px;
+        border-radius: 20px;
+        font-weight: 400;
+        flex-shrink: 0;
+    }
+
+    .notif-badge--rental {
+        background: #B5D4F4;
+        color: #0C447C;
+    }
+
+    .notif-badge--order {
+        background: #FAC775;
+        color: #633806;
+    }
+
+    .notif-badge--chat {
+        background: #9FE1CB;
+        color: #085041;
+    }
+
+    .notif-badge--general {
+        background: #CECBF6;
+        color: #3C3489;
+    }
+</style>
+
+<script>
+    function setFilter(btn) {
+        document.querySelectorAll('.notif-pill').forEach(p => p.classList.remove('notif-pill--active'));
+        btn.classList.add('notif-pill--active');
+
+        const filter = btn.dataset.filter;
+        const items  = document.querySelectorAll('.notif-item');
+        let visible  = 0;
+
+        items.forEach(item => {
+            const show = filter === 'all' || item.dataset.type === filter;
+            item.style.display = show ? 'flex' : 'none';
+            if (show) visible++;
+        });
+
+        const emptyEl = document.getElementById('emptyFiltered');
+        if (emptyEl) emptyEl.style.display = visible === 0 ? 'block' : 'none';
+    }
+
+    function toggleUserSearch(val) {
+        const box = document.getElementById('userSearchBox');
+        const inp = document.getElementById('targetUserId');
+        if (!box || !inp) return;
+        box.style.display = val === 'specific' ? 'block' : 'none';
+        inp.required      = val === 'specific';
+    }
+
+    const bodyTA  = document.getElementById('notifBody');
+    const counter = document.getElementById('charCount');
+    if (bodyTA && counter) {
+        bodyTA.addEventListener('input', () => {
+            counter.textContent = bodyTA.value.length;
+            counter.style.color = bodyTA.value.length > 190 ? '#ef4444' : '';
+        });
+    }
+</script>

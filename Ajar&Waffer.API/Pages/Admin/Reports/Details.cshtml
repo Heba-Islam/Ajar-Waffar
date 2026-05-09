@@ -66,11 +66,25 @@
         background: rgba(var(--accent-rgb), 0.1);
         padding: 2px 8px;
         border-radius: 6px;
+        transition: all 0.3s ease;
     }
 
         .user-link:hover {
             background: var(--accent);
             color: white;
+            box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.4);
+        }
+
+    /* كلاس التوهج الخاص بالمُبلّغ عنه باللون الأحمر */
+    .reported-link {
+        color: #ef4444;
+        background: rgba(239, 68, 68, 0.1);
+    }
+
+        .reported-link:hover {
+            background: #ef4444;
+            color: white;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
         }
 
     .attachments-grid {
@@ -147,7 +161,7 @@
 <!-- Main Grid Layout -->
 <div style="display:grid; grid-template-columns: 1.2fr 2fr; gap:24px; align-items: start;">
 
-    <!-- Left Column: Users Involved -->
+    <!-- Left Column -->
     <div style="display:flex; flex-direction:column; gap:24px;">
 
         <!-- Reporter Card -->
@@ -156,7 +170,6 @@
                 <i class="fas fa-user-shield" style="color:var(--accent);"></i>
                 <div class="card-title" data-ar="المُبلّغ (صاحب الشكوى)" data-en="Reporter">المُبلّغ</div>
             </div>
-
             <div class="info-row">
                 <span class="info-label">ID</span>
                 <span class="info-value">#@reporter?.Id</span>
@@ -171,10 +184,6 @@
                 <span class="info-label" data-ar="البريد" data-en="Email">البريد</span>
                 <span class="info-value">@reporter?.Email</span>
             </div>
-            <div class="info-row">
-                <span class="info-label" data-ar="الهاتف" data-en="Phone">الهاتف</span>
-                <span class="info-value">@reporter?.PhoneNumber</span>
-            </div>
         </div>
 
         <!-- Reported User Card -->
@@ -183,14 +192,14 @@
                 <i class="fas fa-user-slash" style="color:#ef4444;"></i>
                 <div class="card-title" data-ar="المُبلّغ عنه" data-en="Reported User">المُبلّغ عنه</div>
             </div>
-
             <div class="info-row">
                 <span class="info-label">ID</span>
                 <span class="info-value">#@reported?.Id</span>
             </div>
             <div class="info-row">
                 <span class="info-label" data-ar="الاسم" data-en="Name">الاسم</span>
-                <a asp-page="/Admin/Users/Details" asp-route-id="@reported?.Id" class="user-link" style="color:#ef4444; background:rgba(239,68,68,0.1);">
+                <!-- تمت إضافة كلاس reported-link هنا ليضيء باللون الأحمر -->
+                <a asp-page="/Admin/Users/Details" asp-route-id="@reported?.Id" class="user-link reported-link">
                     @reported?.FirstName @reported?.LastName
                 </a>
             </div>
@@ -198,14 +207,10 @@
                 <span class="info-label" data-ar="البريد" data-en="Email">البريد</span>
                 <span class="info-value">@reported?.Email</span>
             </div>
-            <div class="info-row">
-                <span class="info-label" data-ar="الهاتف" data-en="Phone">الهاتف</span>
-                <span class="info-value">@reported?.PhoneNumber</span>
-            </div>
         </div>
     </div>
 
-    <!-- Right Column: Report Details & Evidence -->
+    <!-- Right Column -->
     <div style="display:flex; flex-direction:column; gap:24px;">
 
         <!-- Content Card -->
@@ -222,7 +227,11 @@
                 </div>
                 <div class="info-row" style="flex:1; border-bottom:1px solid var(--border);">
                     <span class="info-label" data-ar="الحالة" data-en="Status">الحالة</span>
-                    <span class="pill pill-on">نشط</span>
+                    <!-- تم تعديل كلمة نشط لتشمل اللغتين -->
+                    <span class="pill pill-on" style="display: flex; gap: 5px; align-items: center;">
+                        <span data-ar="نشط" data-en="Active">نشط</span>
+                        @* <span style="opacity: 0.5; font-size: 10px; font-weight: 400; border-left: 1px solid rgba(255,255,255,0.3); padding-left: 5px;">Active</span>
+                    *@ </span>
                 </div>
             </div>
 
@@ -256,7 +265,7 @@
             {
                 <div style="text-align:center; padding:30px; color:var(--text-muted); border:1px dashed var(--border); border-radius:12px;">
                     <i class="fas fa-image-slash" style="display:block; font-size:24px; margin-bottom:10px;"></i>
-                    <span data-ar="لا توجد صور أو ملفات مرفقة بهذا البلاغ" data-en="No attachments provided">لا توجد مرفقات</span>
+                    <span data-ar="لا توجد مرفقات" data-en="No attachments provided">لا توجد مرفقات</span>
                 </div>
             }
         </div>
