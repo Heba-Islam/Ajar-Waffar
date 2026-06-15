@@ -1,7 +1,7 @@
 ﻿@page
 @model Ajar_Waffer.API.Pages.Admin.Users.DetailsModel
 @{
-    ViewData["Title"] = "تفاصيل المستخدم";
+    ViewData["Title"] = "User Details";
     ViewData["ActivePage"] = "Users";
     Layout = "/Pages/Admin/Shared/_AdminLayout.cshtml";
 }
@@ -21,12 +21,8 @@
     var avColor = avColors[Math.Abs(user.Email!.GetHashCode()) % avColors.Length];
 }
 
-<!-- Back Button -->
-<a href="/Admin/Users"
-   style="display:inline-flex;align-items:center;gap:6px;font-size:13px;
-          color:var(--text-secondary);text-decoration:none;margin-bottom:20px;">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-         stroke="currentColor" stroke-width="2">
+<a href="/Admin/Users" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-secondary);text-decoration:none;margin-bottom:20px;">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <polyline points="15 18 9 12 15 6" />
     </svg>
     <span data-ar="رجوع للمستخدمين" data-en="Back to Users">رجوع للمستخدمين</span>
@@ -34,99 +30,311 @@
 
 <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:16px;">
 
-    <!-- Left Card — صورة + معلومات أساسية -->
     <div class="table-wrap" style="padding:24px;text-align:center;">
 
+
+
         @if (!string.IsNullOrEmpty(user.ImageUrl))
+
         {
+
             <img src="@user.ImageUrl"
                  style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin-bottom:12px;" />
-        }
-        else
-        {
-            <div class="u-av @avColor"
-                 style="width:80px;height:80px;font-size:24px;margin:0 auto 12px;">
-                @initials
-            </div>
+
         }
 
+        else
+
+        {
+
+            <div class="u-av @avColor"
+                 style="width:80px;height:80px;font-size:24px;margin:0 auto 12px;">
+
+                @initials
+
+            </div>
+
+        }
+
+
+
         <div style="font-size:18px;font-weight:500;color:var(--text-primary);margin-bottom:4px;">
+
             @user.FirstName @user.LastName
+
         </div>
+
+        <div class="rating-wrapper" style="justify-content:center; margin-bottom:12px; display:flex; align-items:center; gap:6px;">
+
+            <div class="stars-gold" style="display:flex; gap:2px; color: #ffc107;">
+
+                @for (int i = 1; i <= 5; i++)
+
+                {
+
+                    if (i <= (int)user.AverageRate)
+
+                    {
+
+                        /* نجمة كاملة للأرقام الصحيحة */
+
+                        <i class="fas fa-star"></i>
+
+                    }
+
+                    else if (i == (int)user.AverageRate + 1 && (user.AverageRate % 1) >= (decimal)0.5)
+
+                    {
+
+                        /* نجمة نص لو الكسر 0.5 أو أكتر */
+
+                        <i class="fas fa-star-half-alt"></i>
+
+                    }
+
+                    else
+
+                    {
+
+                        /* نجمة فاضية للباقي */
+
+                        <i class="far fa-star" style="color: var(--text-muted); opacity: 0.4;"></i>
+
+                    }
+
+                }
+
+            </div>
+
+            <span class="rate-val" style="color: var(--text-primary); font-weight: 600;">@user.AverageRate.ToString("0.0")</span>
+
+        </div>
+
+
 
         <div class="td-email" style="margin-bottom:16px;">@user.Email</div>
 
+
+
         <!-- Status Pill -->
+
         <span class="pill @(user.IsActive ? "pill-on" : "pill-off")" style="margin-bottom:16px;display:inline-block;">
+
             <span data-ar="@(user.IsActive ? "نشط" : "موقوف")"
                   data-en="@(user.IsActive ? "Active" : "Inactive")">
+
                 @(user.IsActive ? "نشط" : "موقوف")
+
             </span>
+
         </span>
 
+
+
         <!-- Toggle Status Button -->
+
         <form method="post" asp-page-handler="ToggleStatus" style="margin-top:8px;">
+
             @Html.AntiForgeryToken()
+
             <input type="hidden" name="id" value="@user.Id" />
+
             <button type="submit"
                     class="@(user.IsActive ? "btn-danger" : "btn-primary")"
                     style="width:100%;">
+
                 <span data-ar="@(user.IsActive ? "تعطيل الحساب" : "تفعيل الحساب")"
                       data-en="@(user.IsActive ? "Disable Account" : "Enable Account")">
+
                     @(user.IsActive ? "تعطيل الحساب" : "تفعيل الحساب")
+
                 </span>
+
             </button>
+
         </form>
 
+
+
     </div>
 
-    <!-- Right Card — تفاصيل -->
-    <div class="table-wrap" style="padding:0;overflow:hidden;">
+    <div style="display:flex; flex-direction:column; gap:16px;">
 
-        <div style="padding:16px 20px;border-bottom:0.5px solid var(--border);">
-            <div class="section-title" style="margin:0;"
-                 data-ar="معلومات المستخدم" data-en="User Information">
-                معلومات المستخدم
+        <div class="table-wrap" style="padding:0;overflow:hidden;">
+            <div style="padding:14px 20px; border-bottom:0.5px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+                <div class="section-title" style="margin:0;" data-ar="معلومات الحساب" data-en="Account Information">معلومات الحساب</div>
+                <span class="pill @(user.IsActive ? "pill-on" : "pill-off")" style="margin-bottom:16px;display:inline-block;">
+
+                    <span data-ar="@(user.IsActive ? "نشط" : "موقوف")"
+                          data-en="@(user.IsActive ? "Active" : "Inactive")">
+
+                        @(user.IsActive ? "نشط" : "موقوف")
+
+                    </span>
+
+                </span>
             </div>
-        </div>
+            @{
 
-        @{
-            var rows = new[]
+            var ratingStars = "";
+
+            decimal rate = user.AverageRate;
+
+
+
+            for (int i = 1; i <= 5; i++)
+
             {
+
+                if (i <= (int)rate)
+
+                {
+
+                    ratingStars += "⭐"; // نجمة كاملة
+
+                }
+
+                else if (i == (int)rate + 1 && (rate % 1) >= (decimal)0.5)
+
+                {
+
+                    ratingStars += "½"; // بنستخدم النجمة المضيئة دي كرمز للنص في الجدول النصي
+
+                }
+
+            }
+
+            var rows = new[]
+
+            {
+
                 new { LabelAr = "الاسم الأول",    LabelEn = "First Name",    Value = user.FirstName },
+
                 new { LabelAr = "الاسم الأخير",   LabelEn = "Last Name",     Value = user.LastName },
+
+                new { LabelAr = "التقييم",      LabelEn = "Rating",        Value = ratingStars + " (" + rate.ToString("0.0") + ")" },
+
                 new { LabelAr = "البريد",          LabelEn = "Email",         Value = user.Email ?? "-" },
+
                 new { LabelAr = "رقم الهاتف",     LabelEn = "Phone",         Value = user.PhoneNumber ?? "-" },
+
                 new { LabelAr = "تاريخ التسجيل",  LabelEn = "Joined",        Value = user.CreatedAt.ToString("dd/MM/yyyy") },
+
                 new { LabelAr = "تفعيل الإيميل",  LabelEn = "Email Verified",Value = user.IsEmailConfirmed ? "✅" : "❌" },
+
                 new { LabelAr = "الدور",           LabelEn = "Role",          Value = string.Join(", ", Model.Roles) },
+
                 };
+
         }
+
+
 
         @foreach (var row in rows)
+
         {
+
             <div style="display:grid;grid-template-columns:1fr 2fr;padding:12px 20px;
+
                             border-bottom:0.5px solid var(--border);">
+
                 <span style="font-size:12px;color:var(--text-muted);">
+
                     <span data-ar="@row.LabelAr" data-en="@row.LabelEn">@row.LabelAr</span>
+
                 </span>
+
                 <span style="font-size:13px;color:var(--text-primary);">@row.Value</span>
+
             </div>
+
         }
+
+
 
         @if (user.Address is not null)
+
         {
+
             <div style="display:grid;grid-template-columns:1fr 2fr;padding:12px 20px;
+
                             border-bottom:0.5px solid var(--border);">
+
                 <span style="font-size:12px;color:var(--text-muted);">
+
                     <span data-ar="المحافظة" data-en="Governorate">المحافظة</span>
+
                 </span>
+
                 <span style="font-size:13px;color:var(--text-primary);">
+
                     @user.Address.Governorate — @user.Address.City — @user.Address.Street
+
+                </span>
+
+            </div>
+
+        }
+        </div>
+
+            <div class="table-wrap" style="margin-top: 20px; padding: 0; overflow: hidden;">
+            <div style="padding:14px 20px; border-bottom:0.5px solid var(--border); display:flex; align-items:center; justify-content:space-between; background: rgba(255,255,255,0.01);">
+                <div class="section-title" style="margin:0;" data-ar="المراجعات المستلمة" data-en="Received Reviews">
+                    المراجعات المستلمة
+                </div>
+                <span style="font-size: 12px; color: var(--text-muted);">
+                    @Model.Reviews!.Count <span data-ar="مراجعة" data-en="Reviews">مراجعة</span>
                 </span>
             </div>
-        }
 
+            @if (!Model.Reviews.Any())
+            {
+                <div style="padding: 40px; text-align: center; color: var(--text-muted);">
+                    <div style="font-size: 30px; margin-bottom: 10px; opacity:0.5;">💬</div>
+                    <span data-ar="لا توجد مراجعات لهذا المستخدم حتى الآن" data-en="No reviews yet">
+                        لا توجد مراجعات لهذا المستخدم حتى الآن
+                    </span>
+                </div>
+            }
+            else
+            {
+                <div style="display: flex; flex-direction: column;">
+                    @foreach (var review in Model.Reviews.OrderByDescending(r => r.CreateAt))
+                    {
+                        <div style="padding: 16px 20px; border-bottom: 0.5px solid var(--border); display: flex; gap: 15px;">
+                            <div style="flex-shrink: 0;">
+                                <div class="u-av av-blue" style="width:40px; height:40px; font-size:12px;">
+                                    @(review.AuthorName?[0])
+                                </div>
+                            </div>
+
+                            <div style="flex: 1;">
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;">
+                                    <div>
+                                        <span style="font-size: 13px; font-weight: 600; color: var(--text-primary);">
+                                            @review.AuthorName
+                                        </span>
+                                        <span style="font-size: 11px; color: var(--text-muted); margin-right: 8px;">
+                                            @review.CreateAt.ToString("dd/MM/yyyy")
+                                        </span>
+                                    </div>
+
+                                    <div style="display: flex; align-items: center; gap: 2px; color: #f59e0b;">
+                                        <span style="font-size: 13px; font-weight: bold; color: var(--text-primary); margin-left: 4px;">@review.Rate.ToString("0.0")</span>
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                                            <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                                        </svg>
+                                    </div>
+                                </div>
+
+                                <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.6; font-style: italic;">
+                                    "@review.ReviewText"
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
     </div>
-
 </div>

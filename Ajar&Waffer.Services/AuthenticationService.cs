@@ -1,14 +1,24 @@
 ﻿using Ajar_Waffer.Domain.Entities.IdentityModule;
+using Ajar_Waffer.Domain.Entities.ItemModule;
+using Ajar_Waffer.Domain.Entities.ReviewModule;
 using Ajar_Waffer.Domain.Interfaces;
+using Ajar_Waffer.Services.SpecificationServices.ItemSpecification;
+using Ajar_Waffer.Services.SpecificationServices.ReviewSpecifications;
 using Ajar_Waffer.ServicesAbstraction;
 using Ajar_Waffer.Shared.CommonResult;
 using Ajar_Waffer.Shared.DTOs.IdentityDTOs;
+using Ajar_Waffer.Shared.DTOs.ItemDTOs;
+using Ajar_Waffer.Shared.Helpers;
+using Azure.Core;
 using Domain.Entities;
+using Google.Api.Gax;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.Data;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using System;
@@ -30,11 +40,13 @@ namespace Ajar_Waffer.Services
         private readonly IOtpRepository _otpRepository;
         private readonly IEmailService _emailService;
         private readonly IOAuthService _oAuthService;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly IMemoryCache _cache;
 
         public AuthenticationService(UserManager<ApplicationUser> userManager,
             IConfiguration configuration, IFileStorageService fileStorageService,
             IOtpRepository otpRepository, IEmailService emailService,
-            IOAuthService oAuthService)
+            IOAuthService oAuthService, IUnitOfWork unitOfWork, IMemoryCache cache)
         {
             _userManager = userManager;
             _configuration = configuration;
@@ -42,6 +54,8 @@ namespace Ajar_Waffer.Services
             _otpRepository = otpRepository;
             _emailService = emailService;
             _oAuthService = oAuthService;
+            _unitOfWork = unitOfWork;
+            _cache = cache;
         }
 
         public async Task<Result<AuthResponseDTO>> OAuthLoginAsync(OAuthLoginRequestDTO request)
@@ -151,6 +165,7 @@ namespace Ajar_Waffer.Services
                 Governorate = userAddress?.Address?.Governorate,
                 ImagePublicId = user.ImagePublicId,
                 ImageUrl = user.ImageUrl ?? null,
+                AverageRate = user.AverageRate,
                 Token = await CreateTokenAsync(user),
                 TokenExpirey = GetTokenExpiry()
             };
@@ -212,6 +227,7 @@ namespace Ajar_Waffer.Services
                 Governorate = userAddress?.Address?.Governorate,
                 ImagePublicId = user.ImagePublicId,
                 ImageUrl = user.ImageUrl ?? null,
+                AverageRate = user.AverageRate,
                 Token = await CreateTokenAsync(user),
                 TokenExpirey = GetTokenExpiry()
             };
@@ -303,8 +319,10 @@ namespace Ajar_Waffer.Services
                 return Result<bool>.Failure(
                     new List<Error> { Error.NotFound("Email", "المستخدم غير موجود", "User not found") },
                     "المستخدم غير موجود", "User not found");
+
             var decodedTokenBytes = WebEncoders.Base64UrlDecode(token);
             var decodedToken = Encoding.UTF8.GetString(decodedTokenBytes);
+
             var result = await _userManager.ConfirmEmailAsync(user, decodedToken);
             if (!result.Succeeded)
             {
@@ -316,36 +334,6 @@ namespace Ajar_Waffer.Services
             user.IsEmailConfirmed = true;
             await _userManager.UpdateAsync(user);
             return Result<bool>.Success(true, "تم تفعيل الحساب بنجاح", "Email verified successfully");
-        }
-
-        public async Task<Result<FileUploadResultDTO>> UpdateProfileImageAysnc(string userId, IFormFile newImage)
-        {
-            var user = await _userManager.FindByIdAsync(userId);
-            if (user is null)
-                return Result<FileUploadResultDTO>.Failure(
-                    new List<Error> { Error.NotFound("UserId", "المستخدم غير موجود", "User not found") },
-                    "المستخدم غير موجود", "User not found");
-
-            // لو عنده صورة قديمة احذفها الأول
-            if (!string.IsNullOrEmpty(user.ImagePublicId))
-                await _fileStorageService.DeleteImageAsync(user.ImagePublicId);
-
-            // ارفع الجديدة
-            var uploadResult = await _fileStorageService.UploadImageAsync(newImage, "users/profiles");
-            if (!uploadResult.IsSuccess)
-                return Result<FileUploadResultDTO>.Failure(null, uploadResult.MessageAr, uploadResult.MessageEn);
-
-            // احفظ الـ URL في الـ Database
-            user.ImageUrl = uploadResult.Data!.Url;
-            user.ImagePublicId = uploadResult.Data.PublicId;
-            var data = new FileUploadResultDTO
-            {
-                Url = user.ImageUrl,
-                PublicId = user.ImagePublicId
-            };
-            await _userManager.UpdateAsync(user);
-
-            return Result<FileUploadResultDTO>.Success(data, "تم تحديث الصورة بنجاح", "Profile image updated");
         }
 
         public async Task<Result<bool>> ForgotPasswordAsync(ForgotPasswordRequestDTO request)
@@ -430,15 +418,74 @@ namespace Ajar_Waffer.Services
             }
             return Result<bool>.Success(true, "تم إعادة تعيين كلمة المرور بنجاح", "Password reset successful");
         }
+        public async Task<Result<bool>> ResendVerificationEmailAsync(string email)
+        {
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user is null)
+            {
+                return Result<bool>.Failure(
+                    new List<Error> { Error.NotFound("Email", "المستخدم غير موجود", "User not found") },
+                    "المستخدم غير موجود", "User not found");
+            }   
+            if(user.Email is null)
+            {
+                return Result<bool>.Failure(
+                    new List<Error> { Error.Failure("Email", "المستخدم لا يملك بريد إلكتروني", "User does not have an email") },
+                    "المستخدم لا يملك بريد إلكتروني", "User does not have an email");
+            }
+            if (user.EmailConfirmed)
+            {
+                return Result<bool>.Failure(
+                    new List<Error> { Error.Failure("Email", "الحساب مفعل بالفعل", "Account already verified") },
+                    "الحساب مفعل بالفعل", "Account already verified");
+            }
 
+            var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+
+            var verificationLink = $"{_configuration["Urls:BaseUrl"]}/api/Authentication/verify-email?email={user.Email}&token={encodedToken}";
+            await _emailService.SendVerificationEmailAsync(user.Email, verificationLink);
+
+                var cacheKey = $"resend_verification_{email}";
+                if (_cache.TryGetValue(cacheKey, out _))
+                {
+                    return Result<bool>.Failure(
+                        new List<Error> { Error.Failure("TooManyRequests", "يرجى الانتظار قبل طلب رابط تفعيل جديد", "Please wait before requesting a new verification link") },
+                        "يرجى الانتظار قبل طلب رابط تفعيل جديد", "Please wait before requesting a new verification link",
+                        429);
+            }
+
+            _cache.Set(cacheKey, true, TimeSpan.FromMinutes(2));
+
+            return Result<bool>.Success(true, "تم إرسال رابط التفعيل", "Verification email resent successfully");
+        }
+
+        #region UserService
         public async Task<Result<AddressAndPhoneNumberDTO>> UpdateAddressAsync(string userId, AddressAndPhoneNumberDTO dto)
         {
-            var user = await _userManager.Users.Include(x=>x.Address).FirstOrDefaultAsync(u => u.Id == userId);
+            var user = await _userManager.Users.Include(x => x.Address).FirstOrDefaultAsync(u => u.Id == userId);
             if (user is null)
                 return Result<AddressAndPhoneNumberDTO>.Failure(
                     new List<Error> { Error.NotFound("UserId", "المستخدم غير موجود", "User not found") },
                     "المستخدم غير موجود", "User not found");
-            if(user.Address is null)
+
+            //if (dto.Governorate != null)
+            //{
+            //    var mappedGovernorate = ArabicMapper.MapEgyptianGovernorate(dto.Governorate);
+
+            //    if (!Enum.TryParse<EgyptianGovernorate>(mappedGovernorate,ignoreCase: true, out var governorate))
+            //    {
+            //        return Result<AddressAndPhoneNumberDTO>.Failure(
+            //        new List<Error> { Error.Validation("Governorate", "المحافظة غير صالحة", "Invalid governorate") },
+            //       "المحافظة غير صالحة", "Invalid governorate");             
+            //    }
+            //    if (mappedGovernorate is null)
+            //    {   return Result<AddressAndPhoneNumberDTO>.Failure(
+            //            new List<Error> { Error.Validation("Governorate", "المحافظة غير صحيحة", "Invalid governorate") },
+            //            "المحافظة غير صحيحة", "Invalid governorate");
+            //    }
+            //}
+            if (user.Address is null)
             {
                 user.Address = new Address
                 {
@@ -469,7 +516,7 @@ namespace Ajar_Waffer.Services
                 return Result<AddressAndPhoneNumberDTO>.Failure(
                     new List<Error> { Error.NotFound("UserId", "المستخدم غير موجود", "User not found") },
                     "المستخدم غير موجود", "User not found");
-            if(user.Address is null)
+            if (user.Address is null)
                 return Result<AddressAndPhoneNumberDTO>.Failure(
                     new List<Error> { Error.NotFound("Address", "العنوان غير موجود", "Address not found") },
                     "العنوان غير موجود", "Address not found");
@@ -493,9 +540,10 @@ namespace Ajar_Waffer.Services
             user.FirstName = updateUserDTO.FirstName ?? user.FirstName;
             user.LastName = updateUserDTO.LastName ?? user.LastName;
             user.PhoneNumber = updateUserDTO.PhoneNumber ?? user.PhoneNumber;
-            if (updateUserDTO.Email is not null) {
+            if (updateUserDTO.Email is not null)
+            {
                 var emailExists = await _userManager.FindByEmailAsync(updateUserDTO.Email);
-                if(emailExists != null && emailExists.Id != userId)
+                if (emailExists != null && emailExists.Id != userId)
                 {
                     return Result<AuthResponseDTO>.Failure(
                         new List<Error> { Error.Failure("Email", "الإيميل مستخدم بالفعل", "Email already exists") },
@@ -531,7 +579,7 @@ namespace Ajar_Waffer.Services
                 }
             }
             await _userManager.UpdateAsync(user);
-            var userAddress = await _userManager.Users.Include(u => u.Address).FirstOrDefaultAsync(id=>id.Id==user.Id);
+            var userAddress = await _userManager.Users.Include(u => u.Address).FirstOrDefaultAsync(id => id.Id == user.Id);
             var response = new AuthResponseDTO
             {
                 Id = user.Id,
@@ -543,11 +591,144 @@ namespace Ajar_Waffer.Services
                 street = userAddress?.Address?.Street,
                 Governorate = userAddress?.Address?.Governorate,
                 ImagePublicId = user.ImagePublicId,
-                ImageUrl = user.ImageUrl
+                ImageUrl = user.ImageUrl,
+                AverageRate = user.AverageRate
             };
             return Result<AuthResponseDTO>.Success(response, "تم تحديث بيانات المستخدم بنجاح", "User updated successfully");
         }
 
+        public async Task<Result<FileUploadResultDTO>> UpdateProfileImageAysnc(string userId, IFormFile newImage)
+        {
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user is null)
+                return Result<FileUploadResultDTO>.Failure(
+                    new List<Error> { Error.NotFound("UserId", "المستخدم غير موجود", "User not found") },
+                    "المستخدم غير موجود", "User not found");
+
+            // لو عنده صورة قديمة احذفها الأول
+            if (!string.IsNullOrEmpty(user.ImagePublicId))
+                await _fileStorageService.DeleteImageAsync(user.ImagePublicId);
+
+            // ارفع الجديدة
+            var uploadResult = await _fileStorageService.UploadImageAsync(newImage, "users/profiles");
+            if (!uploadResult.IsSuccess)
+                return Result<FileUploadResultDTO>.Failure(null, uploadResult.MessageAr, uploadResult.MessageEn);
+
+            // احفظ الـ URL في الـ Database
+            user.ImageUrl = uploadResult.Data!.Url;
+            user.ImagePublicId = uploadResult.Data.PublicId;
+            var data = new FileUploadResultDTO
+            {
+                Url = user.ImageUrl,
+                PublicId = user.ImagePublicId
+            };
+            await _userManager.UpdateAsync(user);
+
+            return Result<FileUploadResultDTO>.Success(data, "تم تحديث الصورة بنجاح", "Profile image updated");
+        }
+
+        public async Task<Result<List<AuthResponseDTO>>> GetAllUsersAsync()
+        {
+            var users = await _userManager.Users.Include(u => u.Address).ToListAsync();
+            var response = users.Select(user => new AuthResponseDTO
+            {
+                Id = user.Id,
+                Email = user.Email!,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                PhoneNumber = user.PhoneNumber,
+                City = user.Address?.City,
+                street = user.Address?.Street,
+                Governorate = user.Address?.Governorate,
+                ImagePublicId = user.ImagePublicId,
+                ImageUrl = user.ImageUrl ?? null,
+                AverageRate = user.AverageRate
+            }).ToList();
+            return Result<List<AuthResponseDTO>>.Success(response, "تم جلب المستخدمين بنجاح", "Users retrieved successfully");
+        }
+        public async Task<Result<AuthResponseDTO>> GetUserByIdAsync(string userId)
+        {
+            var user = await _userManager.Users.Include(u => u.Address).FirstOrDefaultAsync(u => u.Id == userId);
+            if (user is null)
+                return Result<AuthResponseDTO>.Failure(
+                    new List<Error> { Error.NotFound("UserId", "المستخدم غير موجود", "User not found") },
+                    "المستخدم غير موجود", "User not found");
+            var response = new AuthResponseDTO
+            {
+                Id = user.Id,
+                Email = user.Email!,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                PhoneNumber = user.PhoneNumber,
+                City = user.Address?.City,
+                street = user.Address?.Street,
+                Governorate = user.Address?.Governorate,
+                ImagePublicId = user.ImagePublicId,
+                ImageUrl = user.ImageUrl ?? null,
+                AverageRate = user.AverageRate
+            };
+            return Result<AuthResponseDTO>.Success(response, "تم جلب بيانات المستخدم بنجاح", "User retrieved successfully");
+        }
+
+        public async Task UpdateUserAverageRateAsync(string userId)
+        {
+            var reviewRepo = _unitOfWork.GetRepository<Review, int>();
+
+            // جلب كل reviews اللي اتكتبت عن الـ user ده
+            var spec = new ReviewUserRatesSpecification(userId);
+            var reviews = await reviewRepo.GetAllAsync(spec);
+
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user is null) return;
+
+            user.AverageRate =  reviews.Any()
+                ? reviews.Average(r => r.Rate)
+                : 0;
+
+            await _userManager.UpdateAsync(user);
+
+        }
+        public async Task<Result<bool>> DeleteProfileImageAsync(string userId)
+        {
+            var user = await _userManager.Users.FirstOrDefaultAsync(u => u.Id == userId);
+            if (user is null)
+            {
+                return Result<bool>.Failure(
+                    new List<Error> { Error.NotFound("UserId", "المستخدم غير موجود", "User not found") },
+                    "المستخدم غير موجود", "User not found");
+            }
+
+            if (user.ImagePublicId is null)
+            {
+                return Result<bool>.Failure(
+                    new List<Error> { Error.NotFound("ProfileImage", "صورة الملف الشخصي غير موجودة", "Profile image not found") },
+                    "صورة الملف الشخصي غير موجودة", "Profile image not found");
+            }
+
+            var deleteResult = await _fileStorageService.DeleteImageAsync(user.ImagePublicId);
+
+            if (!deleteResult.IsSuccess)
+            {
+                return Result<bool>.Failure(
+                    null,
+                    deleteResult.MessageAr ?? "فشل حذف الصورة",
+                    deleteResult.MessageEn ?? "Failed to delete profile image"
+                );
+            }
+               
+            user.ImageUrl = null;
+            user.ImagePublicId = null;
+
+            var updateResult = await _userManager.UpdateAsync(user);
+            if (!updateResult.Succeeded)
+                return Result<bool>.Failure(
+                    updateResult.Errors.Select(e => Error.Failure(e.Code, e.Description, e.Description)).ToList(),
+                    "فشل تحديث بيانات المستخدم", "Failed to update user data");
+
+            return Result<bool>.Success(true, "تم حذف الصورة بنجاح", "Profile image deleted successfully");
+        }
+
+        #endregion
 
         private async Task<string> CreateTokenAsync(ApplicationUser user)
         {
@@ -584,5 +765,7 @@ namespace Ajar_Waffer.Services
             var random = new Random();
             return random.Next(1000, 9999).ToString();
         }
+
+       
     }
 }

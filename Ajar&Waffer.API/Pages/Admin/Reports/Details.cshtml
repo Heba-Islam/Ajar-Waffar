@@ -1,0 +1,273 @@
+﻿@page "{id}"
+@model Ajar_Waffer.API.Pages.Admin.Reports.DetailsModel
+@{
+    ViewData["Title"] = "Report Details";
+    ViewData["ActivePage"] = "Reports";
+    Layout = "/Pages/Admin/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    .info-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+        .info-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+    .card-header-flex {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+        padding: 6px 0;
+    }
+
+    .info-label {
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .info-value {
+        color: var(--text-primary);
+        font-weight: 600;
+        text-align: left;
+    }
+
+    .user-link {
+        color: var(--accent);
+        text-decoration: none;
+        background: rgba(var(--accent-rgb), 0.1);
+        padding: 2px 8px;
+        border-radius: 6px;
+        transition: all 0.3s ease;
+    }
+
+        .user-link:hover {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.4);
+        }
+
+    /* كلاس التوهج الخاص بالمُبلّغ عنه باللون الأحمر */
+    .reported-link {
+        color: #ef4444;
+        background: rgba(239, 68, 68, 0.1);
+    }
+
+        .reported-link:hover {
+            background: #ef4444;
+            color: white;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+        }
+
+    .attachments-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 12px;
+        margin-top: 10px;
+    }
+
+    .attachment-img {
+        width: 100%;
+        height: 120px;
+        object-fit: cover;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+
+        .attachment-img:hover {
+            transform: translateY(-5px);
+        }
+
+    .description-box {
+        background: rgba(255,255,255,0.02);
+        padding: 15px;
+        border-radius: 12px;
+        border: 1px dashed var(--border);
+        color: var(--text-primary);
+        line-height: 1.6;
+        font-size: 14px;
+    }
+</style>
+
+@if (Model.ReportDetails is null)
+{
+    <div style="padding:100px 20px; text-align:center;">
+        <div style="font-size:50px; margin-bottom:20px;">🔍</div>
+        <h3 style="color:var(--text-primary)" data-ar="البلاغ غير موجود" data-en="Report Not Found">البلاغ غير موجود</h3>
+        <a href="/Admin/Reports" class="btn-ghost" style="margin-top:15px; text-decoration:none; display:inline-block;">العودة للقائمة</a>
+    </div>
+    return;
+}
+
+@{
+    var report = Model.ReportDetails;
+    var reporter = report.Reporter;
+    var reported = report.ReportedUser;
+}
+
+<!-- Top Header -->
+<div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:24px; gap:15px;">
+    <div>
+        <a href="/Admin/Reports" style="text-decoration:none; color:var(--text-muted); font-size:13px; display:flex; align-items:center; gap:5px; margin-bottom:8px;">
+            <i class="fas fa-arrow-right"></i> <span data-ar="العودة للبلاغات" data-en="Back to Reports">العودة للبلاغات</span>
+        </a>
+        <h2 style="margin:0; color:var(--text-primary); font-size:24px; font-weight:800;">
+            <span data-ar="تفاصيل البلاغ #" data-en="Report #">البلاغ #</span>@report.Id
+        </h2>
+        <div style="color:var(--text-muted); font-size:13px; margin-top:4px;">
+            <i class="far fa-calendar-alt"></i> @report.CreatedAt.ToString("f")
+        </div>
+    </div>
+
+    <form method="post" asp-page-handler="Delete" onsubmit="return confirm('هل أنت متأكد من حذف هذا السجل؟')">
+        <input type="hidden" name="id" value="@report.Id" />
+        <button type="submit" class="btn-danger" style="padding:10px 20px; border-radius:10px; display:flex; align-items:center; gap:8px; font-weight:600;">
+            <i class="fas fa-trash-alt"></i>
+            <span data-ar="حذف البلاغ" data-en="Delete Report">حذف البلاغ</span>
+        </button>
+    </form>
+</div>
+
+<!-- Main Grid Layout -->
+<div style="display:grid; grid-template-columns: 1.2fr 2fr; gap:24px; align-items: start;">
+
+    <!-- Left Column -->
+    <div style="display:flex; flex-direction:column; gap:24px;">
+
+        <!-- Reporter Card -->
+        <div class="info-card">
+            <div class="card-header-flex">
+                <i class="fas fa-user-shield" style="color:var(--accent);"></i>
+                <div class="card-title" data-ar="المُبلّغ (صاحب الشكوى)" data-en="Reporter">المُبلّغ</div>
+            </div>
+            <div class="info-row">
+                <span class="info-label">ID</span>
+                <span class="info-value">#@reporter?.Id</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label" data-ar="الاسم" data-en="Name">الاسم</span>
+                <a asp-page="/Admin/Users/Details" asp-route-id="@reporter?.Id" class="user-link">
+                    @reporter?.FirstName @reporter?.LastName
+                </a>
+            </div>
+            <div class="info-row">
+                <span class="info-label" data-ar="البريد" data-en="Email">البريد</span>
+                <span class="info-value">@reporter?.Email</span>
+            </div>
+        </div>
+
+        <!-- Reported User Card -->
+        <div class="info-card">
+            <div class="card-header-flex">
+                <i class="fas fa-user-slash" style="color:#ef4444;"></i>
+                <div class="card-title" data-ar="المُبلّغ عنه" data-en="Reported User">المُبلّغ عنه</div>
+            </div>
+            <div class="info-row">
+                <span class="info-label">ID</span>
+                <span class="info-value">#@reported?.Id</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label" data-ar="الاسم" data-en="Name">الاسم</span>
+                <!-- تمت إضافة كلاس reported-link هنا ليضيء باللون الأحمر -->
+                <a asp-page="/Admin/Users/Details" asp-route-id="@reported?.Id" class="user-link reported-link">
+                    @reported?.FirstName @reported?.LastName
+                </a>
+            </div>
+            <div class="info-row">
+                <span class="info-label" data-ar="البريد" data-en="Email">البريد</span>
+                <span class="info-value">@reported?.Email</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column -->
+    <div style="display:flex; flex-direction:column; gap:24px;">
+
+        <!-- Content Card -->
+        <div class="info-card">
+            <div class="card-header-flex">
+                <i class="fas fa-file-alt" style="color:var(--accent);"></i>
+                <div class="card-title" data-ar="تفاصيل ومحتوى البلاغ" data-en="Report Details">تفاصيل البلاغ</div>
+            </div>
+
+            <div style="display:flex; gap:30px; margin-bottom:10px;">
+                <div class="info-row" style="flex:1; border-bottom:1px solid var(--border);">
+                    <span class="info-label" data-ar="نوع المخالفة" data-en="Violation Type">النوع</span>
+                    <span class="pill" style="background:#fee2e2; color:#b91c1c; font-weight:700;">@report.Type</span>
+                </div>
+                <div class="info-row" style="flex:1; border-bottom:1px solid var(--border);">
+                    <span class="info-label" data-ar="الحالة" data-en="Status">الحالة</span>
+                    <!-- تم تعديل كلمة نشط لتشمل اللغتين -->
+                    <span class="pill pill-on" style="display: flex; gap: 5px; align-items: center;">
+                        <span data-ar="نشط" data-en="Active">نشط</span>
+                        @* <span style="opacity: 0.5; font-size: 10px; font-weight: 400; border-left: 1px solid rgba(255,255,255,0.3); padding-left: 5px;">Active</span>
+                    *@ </span>
+                </div>
+            </div>
+
+            <div style="margin-top:10px;">
+                <div class="info-label" style="margin-bottom:8px; font-weight:700; color:var(--text-primary);">
+                    <i class="fas fa-quote-right"></i> <span data-ar="نص الشكوى" data-en="Description">نص الشكوى</span>
+                </div>
+                <div class="description-box">
+                    @report.Description
+                </div>
+            </div>
+        </div>
+
+        <!-- Evidence/Attachments Card -->
+        <div class="info-card">
+            <div class="card-header-flex">
+                <i class="fas fa-camera" style="color:var(--accent);"></i>
+                <div class="card-title" data-ar="المرفقات والأدلة" data-en="Evidence & Attachments">الأدلة المرفقة</div>
+            </div>
+
+            @if (report.Attachments?.Any() == true)
+            {
+                <div class="attachments-grid">
+                    @foreach (var img in report.Attachments)
+                    {
+                        <img src="@img.Url" class="attachment-img" onclick="window.open(this.src)" title="اضغط للتكبير" />
+                    }
+                </div>
+            }
+            else
+            {
+                <div style="text-align:center; padding:30px; color:var(--text-muted); border:1px dashed var(--border); border-radius:12px;">
+                    <i class="fas fa-image-slash" style="display:block; font-size:24px; margin-bottom:10px;"></i>
+                    <span data-ar="لا توجد مرفقات" data-en="No attachments provided">لا توجد مرفقات</span>
+                </div>
+            }
+        </div>
+    </div>
+</div>

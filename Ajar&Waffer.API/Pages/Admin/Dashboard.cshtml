@@ -1,72 +1,208 @@
 ﻿@page
 @model Ajar_Waffer.API.Pages.Admin.DashboardModel
+@using Ajar_Waffer.Domain.Entities.RentalRequestModule
 @{
-    ViewData["Title"] = "الإحصائيات";
+    ViewData["Title"] = "Dashboard";
     ViewData["ActivePage"] = "Dashboard";
     Layout = "/Pages/Admin/Shared/_AdminLayout.cshtml";
 }
 
-<!-- Stats Cards -->
-<div class="stats-grid">
-    <div class="stat-card">
-        <div class="stat-label" data-ar="إجمالي المستخدمين" data-en="Total Users">إجمالي المستخدمين</div>
-        <div class="stat-value">@Model.TotalUsers.ToString("N0")</div>
-        <div class="stat-change stat-up">+@Model.ActiveUsers نشط</div>
+<div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:16px;margin-bottom:20px;">
+
+    <div class="stat-card" style="border-right:4px solid #10b981; background: var(--bg-card); padding: 20px; border-radius: 12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <div class="stat-label" style="font-weight:600; color:var(--text-muted); font-size:13px;"
+                 data-ar="إجمالي الإيرادات" data-en="Total Revenue">
+                إجمالي الإيرادات
+            </div>
+            <div style="width:38px;height:38px;border-radius:10px;background:rgba(16, 185, 129, 0.1); display:flex;align-items:center;justify-content:center;font-size:18px;">💰</div>
+        </div>
+        <div class="stat-value" style="font-size:24px; font-weight:700; color:#10b981;">
+            @Model.TotalRevenue.ToString("N0")
+            <span style="font-size:13px;" data-ar="ج.م" data-en="EGP">ج.م</span>
+        </div>
+        <div style="margin-top:10px; border-top: 1px solid rgba(255,255,255,0.05); padding-top:10px;">
+            <span style="font-size:11px;color:var(--text-muted);" data-ar="من الطلبات المكتملة" data-en="From completed orders">من الطلبات المكتملة</span>
+        </div>
     </div>
-    <div class="stat-card">
-        <div class="stat-label" data-ar="المستخدمين النشطين" data-en="Active Users">المستخدمين النشطين</div>
-        <div class="stat-value">@Model.ActiveUsers.ToString("N0")</div>
-        <div class="stat-change stat-down">@Model.InactiveUsers موقوف</div>
+
+    <div class="stat-card" style="border-right:4px solid #8b5cf6; background: var(--bg-card); padding: 20px; border-radius: 12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <div class="stat-label" style="font-weight:600; color:var(--text-muted); font-size:13px;"
+                 data-ar="إجمالي الطلبات" data-en="Total Orders">
+                إجمالي الطلبات
+            </div>
+            <div style="width:38px;height:38px;border-radius:10px;background:rgba(139, 92, 246, 0.1); display:flex;align-items:center;justify-content:center;font-size:18px;">🛒</div>
+        </div>
+        <div class="stat-value" style="font-size:24px; font-weight:700; color:var(--text-primary);">@Model.TotalOrders.ToString("N0")</div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:10px; border-top: 1px solid rgba(255,255,255,0.05); padding-top:10px;">
+            <span style="font-size:10px; color:#10b981; padding:2px 6px; border-radius:4px;"> @Model.CompletedOrders<span data-ar="مكتمل" data-en=" Done"> مكتمل</span></span>
+            <span style="font-size:10px; color:#f59e0b; padding:2px 6px; border-radius:4px;"> @Model.PendingOrders<span data-ar=" معلق" data-en=" Pending">معلق</span></span>
+            <span style="font-size:10px; color:#38bdf8; padding:2px 6px; border-radius:4px;"> @Model.ApprovedOrders<span data-ar=" مقبولة" data-en=" Approved">مقبولة</span></span>
+            <span style="font-size:10px; color:#ef4444; padding:2px 6px; border-radius:4px;"> @Model.RejectedOrders<span data-ar=" مرفوض" data-en=" Rejected">مرفوض</span></span>
+            
+        </div>
     </div>
-    <div class="stat-card">
-        <div class="stat-label" data-ar="الإيميل المفعّل" data-en="Verified Emails">الإيميل المفعّل</div>
-        <div class="stat-value">@Model.VerifiedUsers.ToString("N0")</div>
-        <div class="stat-change stat-up">من @Model.TotalUsers</div>
+
+    <div class="stat-card" style="border-right:4px solid #3b82f6; background: var(--bg-card); padding: 20px; border-radius: 12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <div class="stat-label" style="font-weight:600; color:var(--text-muted); font-size:13px;"
+                 data-ar="إجمالي المستخدمين" data-en="Total Users">
+                إجمالي المستخدمين
+            </div>
+            <div style="width:38px;height:38px;border-radius:10px;background:rgba(59, 130, 246, 0.1); display:flex;align-items:center;justify-content:center;font-size:18px;">👥</div>
+        </div>
+        <div class="stat-value" style="font-size:24px; font-weight:700; color:var(--text-primary);">@Model.TotalUsers.ToString("N0")</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:10px; border-top: 1px solid rgba(255,255,255,0.05); padding-top:10px;">
+            <span style="font-size:10px;color:#10b981; font-weight:500;">@Model.ActiveUsers <span data-ar="نشط" data-en="Active">نشط</span></span>
+            <span style="font-size:10px;color:#ef4444; font-weight:500;">@Model.InactiveUsers <span data-ar="موقف" data-en="Banned">موقف</span></span>
+        </div>
     </div>
-    <div class="stat-card">
-        <div class="stat-label" data-ar="المنتجات النشطة" data-en="Active Products">المنتجات النشطة</div>
-        <div class="stat-value">@Model.ActiveProducts.ToString("N0")</div>
-        <div class="stat-change stat-up" data-ar="قريباً" data-en="Coming soon">قريباً</div>
+
+    <div class="stat-card" style="border-right:4px solid #f59e0b; background: var(--bg-card); padding: 20px; border-radius: 12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <div class="stat-label" style="font-weight:600; color:var(--text-muted); font-size:13px;"
+                 data-ar="إجمالي المنتجات" data-en="Total Products">
+                إجمالي المنتجات
+            </div>
+            <div style="width:38px;height:38px;border-radius:10px;background:rgba(245, 158, 11, 0.1); display:flex;align-items:center;justify-content:center;font-size:18px;">📦</div>
+        </div>
+        <div class="stat-value" style="font-size:24px; font-weight:700; color:var(--text-primary);">@Model.TotalProducts.ToString("N0")</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:10px; border-top: 1px solid rgba(255,255,255,0.05); padding-top:10px;">
+            <span style="font-size:10px;color:#10b981; font-weight:500;">@Model.AvailableProducts <span data-ar="متاح" data-en="Available">متاح</span></span>
+            <span style="font-size:10px;color:#ef4444; font-weight:500;">@Model.unavailableProducts <span data-ar="غير متاح" data-en="UnAvailable">غير متاح</span></span>
+        </div>
     </div>
 </div>
 
-<!-- Recent Users -->
-<div class="section-title" data-ar="أحدث المستخدمين" data-en="Recent Users">أحدث المستخدمين</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;">
 
-<div class="table-wrap">
-    <div class="th-row" style="grid-template-columns: 2fr 1.5fr 1fr 1fr;">
-        <span data-ar="المستخدم" data-en="User">المستخدم</span>
-        <span data-ar="البريد" data-en="Email">البريد</span>
-        <span data-ar="تاريخ التسجيل" data-en="Joined">تاريخ التسجيل</span>
-        <span data-ar="الحالة" data-en="Status">الحالة</span>
+    <div class="table-wrap" style="padding:20px; background: var(--bg-card); border-radius: 12px;">
+        <div class="section-title" style="margin-bottom:20px; font-size:15px; color:var(--text-primary);" data-ar="تحليل الحسابات" data-en="Accounts Analytics">تحليل الحسابات</div>
+        @{
+            var verifyPct = Model.TotalUsers > 0 ? (int)((Model.VerifiedUsers * 100.0) / Model.TotalUsers) : 0;
+            var activePct = Model.TotalUsers > 0 ? (int)((Model.ActiveUsers * 100.0) / Model.TotalUsers) : 0;
+        }
+        <div style="margin-bottom:18px;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px;">
+                <span style="color:var(--text-muted);" data-ar="إيميلات مفعلة" data-en="Verified Emails">إيميلات مفعلة</span>
+                <span style="color:var(--text-primary);font-weight:600;">@Model.VerifiedUsers (@verifyPct%)</span>
+            </div>
+            <div style="height:6px;background:rgba(255,255,255,0.05);border-radius:10px;overflow:hidden;">
+                <div style="height:100%;width:@verifyPct%;background:#3b82f6;border-radius:10px;"></div>
+            </div>
+        </div>
+        <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px;">
+                <span style="color:var(--text-muted);" data-ar="حسابات نشطة" data-en="Active Accounts">حسابات نشطة</span>
+                <span style="color:var(--text-primary);font-weight:600;">@Model.ActiveUsers (@activePct%)</span>
+            </div>
+            <div style="height:6px;background:rgba(255,255,255,0.05);border-radius:10px;overflow:hidden;">
+                <div style="height:100%;width:@activePct%;background:#10b981;border-radius:10px;"></div>
+            </div>
+        </div>
     </div>
 
-    @foreach (var user in Model.RecentUsers)
-    {
-        var initials = user.FirstName[0].ToString() + user.LastName[0].ToString();
-        var avColors = new[] { "av-blue", "av-green", "av-amber", "av-pink" };
-        var avColor = avColors[Math.Abs(user.Email!.GetHashCode()) % avColors.Length];
-
-        <div class="td-row" style="grid-template-columns: 2fr 1.5fr 1fr 1fr;">
-            <div style="display:flex;align-items:center;gap:10px;">
-                @if (!string.IsNullOrEmpty(user.ImageUrl))
-                {
-                    <img src="@user.ImageUrl" style="width:28px;height:28px;border-radius:50%;object-fit:cover;" />
-                }
-                else
-                {
-                    <div class="u-av @avColor">@initials</div>
-                }
-                <span>@user.FirstName @user.LastName</span>
+    <div class="table-wrap" style="padding:20px; background: var(--bg-card); border-radius: 12px;">
+        <div class="section-title" style="margin-bottom:20px; font-size:15px; color:var(--text-primary);" data-ar="حالات الطلبات" data-en="Orders Status">حالات الطلبات</div>
+        @{
+            var bars = new[] {
+                new { Ar="قيد الموافقة", En="Pending", Count=Model.PendingOrders, Pct=Model.TotalOrders > 0 ? (int)((Model.PendingOrders * 100.0) / Model.TotalOrders) : 0, Color="#f59e0b" },
+                new { Ar="مقبولة", En="Approved", Count=Model.ApprovedOrders, Pct=Model.TotalOrders > 0 ? (int)((Model.ApprovedOrders * 100.0) / Model.TotalOrders) : 0, Color="#3b82f6" },
+                new { Ar="مكتملة", En="Completed", Count=Model.CompletedOrders, Pct=Model.TotalOrders > 0 ? (int)((Model.CompletedOrders * 100.0) / Model.TotalOrders) : 0, Color="#10b981" },
+                };
+        }
+        @foreach (var bar in bars)
+        {
+            <div style="margin-bottom:14px;">
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+                    <span style="color:var(--text-muted);" data-ar="@bar.Ar" data-en="@bar.En">@bar.Ar</span>
+                    <span style="color:var(--text-primary);font-weight:600;">@bar.Count (@bar.Pct%)</span>
+                </div>
+                <div style="height:6px;background:rgba(255,255,255,0.05);border-radius:10px;overflow:hidden;">
+                    <div style="height:100%;width:@bar.Pct%;background:@bar.Color;"></div>
+                </div>
             </div>
-            <span class="td-email">@user.Email</span>
-            <span class="td-email">@user.CreatedAt.ToString("dd/MM/yyyy")</span>
-            <span class="pill @(user.IsActive ? "pill-on" : "pill-off")">
-                <span data-ar="@(user.IsActive ? "نشط" : "موقوف")"
-                      data-en="@(user.IsActive ? "Active" : "Inactive")">
-                    @(user.IsActive ? "نشط" : "موقوف")
-                </span>
-            </span>
+        }
+    </div>
+</div>
+<div style="display:grid; grid-template-columns: 1fr 1.3fr; gap:20px;">
+
+    <div style="background: var(--bg-card); border-radius: 16px; padding: 20px; border: 1px solid rgba(56, 140, 255, 0.3);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <h3 style="margin:0; font-size:15px; font-weight:600; color:var(--text-primary);" data-ar="أحدث الأعضاء" data-en="New Members">أحدث الأعضاء</h3>
+            <a href="/Admin/Users" style="color:#38bdf8; font-size:12px; text-decoration:none; font-weight:500;">View All</a>
         </div>
-    }
+
+        <div style="display:flex; flex-direction:column; gap:12px;">
+            @foreach (var user in Model.RecentUsers.Take(5))
+            {
+                <div style="background: rgba(255,255,255,0.02); padding: 12px; border-radius: 14px; display:flex; align-items:center; border: 1px solid rgba(255,255,255,0.03); transition: all 0.2s ease;">
+                    <div style="display:flex; align-items:center; gap:12px; flex:1;">
+                        <div style="position: relative; flex-shrink: 0;">
+                            @if (!string.IsNullOrEmpty(user.ImageUrl))
+                            {
+                                <img src="@user.ImageUrl" style="width:40px; height:40px; border-radius:10px; object-fit:cover; border:1px solid rgba(255,255,255,0.1);" />
+                            }
+                            else
+                            {
+                                <div style="width:40px; height:40px; border-radius:10px; background:#0f172a; color:#38bdf8; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:12px; border:1px solid rgba(255,255,255,0.05);">@user.FirstName[0]</div>
+                            }
+                            <div style="position:absolute; bottom:-2px; right:-2px; width:10px; height:100x; border-radius:50%; border:2px solid #1e293b; background:@(user.IsActive ? "#4ade80" : "#f87171"); width:10px; height:10px; box-shadow: 0 0 5px @(user.IsActive ? "#4ade80" : "#f87171");"></div>
+                        </div>
+                        <div>
+                            <div style="font-size:13px; font-weight:600; color:#f8fafc;">@user.FirstName @user.LastName</div>
+                            <div style="font-size:11px; color:#64748b;">Joined @user.CreatedAt.ToString("MMM dd")</div>
+                        </div>
+                    </div>
+                    <a href="/Admin/Users/Details?id=@user.Id" style="width:30px; height:30px; border-radius:8px; background:rgba(255,255,255,0.03); display:flex; align-items:center; justify-content:center; color:#64748b; text-decoration:none;">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6" /></svg>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div style="background: var(--bg-card); border-radius: 16px; padding: 20px; border: 1px solid rgba(56,150,255,.3);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <h3 style="margin:0; font-size:15px; font-weight:600; color:var(--text-primary);" data-ar="آخر حالات الطلبات" data-en="Latest Orders">آخر الطبات</h3>
+            <a href="/Admin/Orders" style="color:#38bdf8; font-size:12px; text-decoration:none; font-weight:500;">View All</a>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:12px;">
+            @foreach (var order in Model.RecentOrders.Take(5))
+            {
+                <div style="background: rgba(255,255,255,0.02); padding: 12px; border-radius: 14px; display:flex; align-items:center; border: 1px solid rgba(255,255,255,0.03); transition: all 0.2s ease;">
+                    <div style="position: relative; flex-shrink: 0;">
+                        @if (!string.IsNullOrEmpty(order.Item?.Images?.FirstOrDefault()?.Url))
+                        {
+                            <img src="@order.Item?.Images?.FirstOrDefault()?.Url" style="width:40px; height:40px; border-radius:10px; object-fit:cover; border:1px solid rgba(255,255,255,0.1);" />
+                        }
+                        else
+                        {
+                            <div style="width:40px; height:40px; border-radius:10px; background:#0f172a; display:flex; align-items:center; justify-content:center; font-size:18px; border:1px solid rgba(255,255,255,0.05);">📦</div>
+                        }
+                        <div style="position:absolute; bottom:-2px; right:-2px; width:10px; height:10px; border-radius:50%; border:2px solid #1e293b; background:@(order.rentalRequestStatus switch { RequestStatus.Completed => "#4ade80", RequestStatus.Pending => "#fbbf24", _ => "#38bdf8" });"></div>
+                    </div>
+
+                    <div style="flex:1; margin-left: 12px; margin-right: 12px;">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                            <span style="font-size:13px; font-weight:600; color:#f8fafc; display:block; max-width:140px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">@order.Item?.Name</span>
+                            <span style="font-size:13px; font-weight:700; color:#4ade80;">@order.TotalPrice.ToString("N0") <small style="font-size:9px; opacity:0.7;">EGP</small></span>
+                        </div>
+
+                        <div style="display:flex; align-items:center; gap:6px; margin-top:2px;">
+                            <span style="font-size:11px; color:#94a3b8;">👤 @order.Rentee?.FirstName</span>
+                            <span style="color:rgba(255,255,255,0.1);">|</span>
+                            <span style="font-size:10px; color:#64748b;">@order.rentalRequestStatus</span>
+                        </div>
+                    </div>
+
+                    <a href="/Admin/Orders/Details?id=@order.Id" style="width:30px; height:30px; border-radius:8px; background:rgba(255,255,255,0.03); display:flex; align-items:center; justify-content:center; color:#64748b; text-decoration:none;">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6" /></svg>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
 </div>

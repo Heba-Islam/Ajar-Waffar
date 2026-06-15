@@ -1,26 +1,60 @@
 ﻿@page
+@model Ajar_Waffer.API.Pages.Admin.Products.IndexModel
 @{
-    ViewData["Title"] = "المنتجات";
+    ViewData["Title"] = "Products";
     ViewData["ActivePage"] = "Products";
     Layout = "/Pages/Admin/Shared/_AdminLayout.cshtml";
 }
+<style>
+    .rating-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .stars-gold {
+        /* لون ذهبي هاديء يظهر بوضوح في الـ Dark والـ Light */
+        color: #fbbf24;
+        font-size: 11px;
+        display: flex;
+        gap: 1px;
+    }
+
+    .rate-val {
+        font-size: 11px;
+        font-weight: bold;
+        /* بيستخدم متغيراتك عشان ينسجم مع الثيم */
+        color: var(--text-primary);
+        background: var(--bg-hover);
+        padding: 2px 5px;
+        border-radius: 4px;
+        border: 0.5px solid var(--border);
+    }
+</style>
 
 <!-- Header -->
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
     <div class="page-tabs">
-        <button class="page-tab active">
+        <button class="page-tab @(Model.Filter == "all" ? "active" : "")" onclick="location.href='?filter=all'">
             <span data-ar="الكل" data-en="All">الكل</span>
-            <span style="font-size:11px;opacity:0.6">(0)</span>
+            <span style="font-size:11px;opacity:0.6">(@Model.TotalCount)</span>
         </button>
-        <button class="page-tab">
-            <span data-ar="نشط" data-en="Active">نشط</span>
+        <button class="page-tab @(Model.Filter == "available" ? "active" : "")" onclick="location.href='?filter=available'">
+            <span data-ar="متاح" data-en="Available">متاح</span>
         </button>
-        <button class="page-tab">
-            <span data-ar="موقوف" data-en="Inactive">موقوف</span>
+        <button class="page-tab @(Model.Filter == "unavailable" ? "active" : "")" onclick="location.href='?filter=unavailable'">
+            <span data-ar="غير متاح" data-en="Unavailable">غير متاح</span>
         </button>
     </div>
-    <form style="display:flex;gap:8px;">
-        <input type="text" placeholder="بحث عن منتج..."
+
+    <form method="get" style="display:flex;gap:8px;">
+        <input type="hidden" name="filter" value="@Model.Filter" />
+        <input type="text"
+               name="search"
+               value="@Model.Search"
+               data-ar="بحث عن منتج أو مالك..."
+               data-en="Search by product or owner..."
+               placeholder="بحث عن منتج أو مالك..."
                style="padding:7px 12px;border-radius:8px;border:0.5px solid var(--border);
                       background:var(--bg-surface);color:var(--text-primary);
                       font-size:13px;width:220px;outline:none;" />
@@ -32,27 +66,135 @@
 
 <!-- Table -->
 <div class="table-wrap">
-    <div class="th-row" style="grid-template-columns:60px 2fr 1.5fr 1fr 1fr 1fr 1fr;">
+    <div class="th-row" style="grid-template-columns: 60px 1.8fr 1.2fr 100px 120px 120px 140px;">
         <span></span>
         <span data-ar="المنتج" data-en="Product">المنتج</span>
         <span data-ar="صاحب المنتج" data-en="Owner">صاحب المنتج</span>
         <span data-ar="السعر" data-en="Price">السعر</span>
-        <span data-ar="تاريخ الإضافة" data-en="Added">تاريخ الإضافة</span>
-        <span data-ar="الحالة" data-en="Status">الحالة</span>
+        <span data-ar="الفئة" data-en="Category">الفئة</span>
+        <span data-ar="التقييم" data-en="Rating">التقييم</span>
         <span data-ar="إجراءات" data-en="Actions">إجراءات</span>
     </div>
 
-    <!-- Empty State -->
-    <div style="padding:60px;text-align:center;">
-        <div style="font-size:32px;margin-bottom:12px;">📦</div>
-        <div style="font-size:14px;color:var(--text-primary);margin-bottom:6px;"
-             data-ar="لا يوجد منتجات بعد" data-en="No products yet">
-            لا يوجد منتجات بعد
+    @if (!Model.Items.Any())
+    {
+        <div style="padding:60px;text-align:center;">
+            <div style="font-size:32px;margin-bottom:12px;">📦</div>
+            <div style="font-size:14px;color:var(--text-primary);"
+                 data-ar="لا يوجد منتجات" data-en="No products found">
+                لا يوجد منتجات
+            </div>
         </div>
-        <div style="font-size:12px;color:var(--text-muted);"
-             data-ar="ستظهر المنتجات هنا بعد ربط الـ Products module"
-             data-en="Products will appear here after connecting the Products module">
-            ستظهر المنتجات هنا بعد ربط الـ Products module
+    }
+
+    @foreach (var item in Model.Items)
+    {
+        var firstImage = item.Images?.FirstOrDefault()?.Url;
+        var ownerName = $"{item.Owner?.FirstName} {item.Owner?.LastName}";
+
+        <div class="td-row" style="grid-template-columns: 60px 1.8fr 1.2fr 100px 120px 120px 140px;">
+
+            <!-- صورة المنتج -->
+            <div>
+                @if (!string.IsNullOrEmpty(firstImage))
+                {
+                    <img src="@firstImage"
+                         style="width:40px;height:40px;border-radius:8px;object-fit:cover;" />
+                }
+                else
+                {
+                    <div style="width:40px;height:40px;border-radius:8px;background:var(--bg-hover);
+                                        display:flex;align-items:center;justify-content:center;font-size:18px;">
+                        📦
+                    </div>
+                }
+            </div>
+
+            <!-- اسم المنتج -->
+            <div>
+                <div style="font-size:13px;font-weight:500;">@item.Name</div>
+                <div style="font-size:11px;color:var(--text-muted);">
+                    @(item.Images?.Count ?? 0)
+                    <span data-ar="صورة" data-en="images">صورة</span>
+                </div>
+            </div>
+
+            <!-- صاحب المنتج -->
+            <div style="display:flex;align-items:center;gap:8px;">
+                <div class="u-av av-blue" style="font-size:9px;">
+                    @(item.Owner?.FirstName?.FirstOrDefault())@(item.Owner?.LastName?.FirstOrDefault())
+                </div>
+                <span style="font-size:12px;">@ownerName</span>
+            </div>
+
+            <!-- السعر -->
+            <span style="font-size:13px;font-weight:500;color:#22c55e;">
+                @item.Price.ToString("N0")<span data-ar=" ج.م" data-en=" EGP"></span>
+            </span>
+
+            <!-- الفئة -->
+            <div style="display:flex; justify-content:flex-start;">
+                <span class="pill" style="
+            background: var(--badge-bg);
+            color: var(--badge-text);
+            font-size: 10px;
+            padding: 2px 8px;
+            font-weight: 600;
+            border-radius: 4px;
+            white-space: nowrap;
+            margin-inline-end: 15px; /* دي أهم حتة: بتبعد العناصر اللي بعدها عنها */
+        ">
+                    @(item.Category?.Name ?? "-")
+                </span>
+            </div>
+
+            <!-- التقييم -->
+            <div class="rating-wrapper">
+                <div class="stars-gold">
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        @* logic: لو الرقم الحالي أقل من التقييم، ارسم نجمة كاملة، غير كده ارسم نجمة فاضية *@
+                        if (i <= Math.Ceiling(item.AverageRate))
+                        {
+                            <i class="fas fa-star"></i>
+                        }
+                        else
+                        {
+                            <i class="far fa-star" style="opacity: 0.2;"></i>
+                        }
+                    }
+                </div>
+                <span class="rate-val">@item.AverageRate.ToString("0.0")</span>
+            </div>
+
+
+            <!-- إجراءات -->
+            
+
+                <div style="display:flex;gap:6px;align-items:center;">
+                    <a href="/Admin/Products/Details?id=@item.Id"
+                       style="font-size:12px;color:var(--accent);text-decoration:none;
+                  padding:3px 8px;border:0.5px solid var(--border);border-radius:6px;">
+                        <span data-ar="تفاصيل" data-en="Details">تفاصيل</span>
+                    </a>
+                </div>
+
+         
         </div>
-    </div>
+    }
 </div>
+
+<!-- Pagination -->
+@if (Model.TotalPages > 1)
+{
+    <div style="display:flex;justify-content:center;gap:6px;margin-top:16px;">
+        @for (int i = 1; i <= Model.TotalPages; i++)
+        {
+            <a href="?filter=@Model.Filter&search=@Model.Search&page=@i"
+               style="padding:6px 12px;border-radius:6px;font-size:12px;text-decoration:none;
+                                      background:@(i == Model.CurrentPage ? "var(--accent)" : "var(--bg-surface)");
+                                      color:@(i == Model.CurrentPage ? "#fff" : "var(--text-secondary)");
+                                      border:0.5px solid var(--border);">@i</a>
+        }
+    </div>
+}

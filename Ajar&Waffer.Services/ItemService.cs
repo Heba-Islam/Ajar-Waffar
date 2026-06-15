@@ -1,13 +1,21 @@
-﻿using Ajar_Waffer.Domain.Entities.ItemModule;
+﻿using Ajar_Waffer.Domain.Entities.FavoriteItemModule;
+using Ajar_Waffer.Domain.Entities.ItemModule;
 using Ajar_Waffer.Domain.Entities.ItemModule.Enums;
+using Ajar_Waffer.Domain.Entities.ReviewModule;
 using Ajar_Waffer.Domain.Interfaces;
+using Ajar_Waffer.Persistence.Data.DbContexts;
+using Ajar_Waffer.Services.SpecificationServices.FavoriteItemSpecification;
 using Ajar_Waffer.Services.SpecificationServices.ItemSpecification;
+using Ajar_Waffer.Services.SpecificationServices.ReviewSpecifications;
 using Ajar_Waffer.ServicesAbstraction;
 using Ajar_Waffer.Shared;
 using Ajar_Waffer.Shared.CommonResult;
+using Ajar_Waffer.Shared.DTOs.CategoryDTOs;
 using Ajar_Waffer.Shared.DTOs.ItemDTOs;
+using Ajar_Waffer.Shared.DTOs.RentalRequestDTOs;
 using Ajar_Waffer.Shared.Helpers;
 using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,15 +29,20 @@ namespace Ajar_Waffer.Services
         private readonly IMapper _mapper;
         private readonly IUnitOfWork _uow;
         private readonly IFileStorageService _fileStorageService;
+        private readonly Ajar_WafferDbContext _context;
 
-        public ItemService(IMapper mapper , IUnitOfWork unitOfWork , IFileStorageService fileStorageService )
+
+        public ItemService(IMapper mapper , IUnitOfWork unitOfWork , IFileStorageService fileStorageService , Ajar_WafferDbContext context)
         {
             _mapper = mapper;
             _uow = unitOfWork;
             _fileStorageService = fileStorageService;
+            _context = context;
+
         }
         public async Task<Result<ItemResponseDTO>> AddItemAsync(AddItemDTO request, string ownerId)
         {
+            Console.WriteLine($"OwnerId from token: {ownerId}");
             // map Arabic to English first
             var mappedCondition = ArabicMapper.MapCondition(request.Condition);
             var mappedRentUnit = ArabicMapper.MapRentUnit(request.RentUnit);
@@ -84,8 +97,49 @@ namespace Ajar_Waffer.Services
                     404
                 );
 
+            var owner = await _context.Users.Include(u => u.Address).FirstOrDefaultAsync(u => u.Id == ownerId);
+            if(owner is null)
+            {
+                return Result<ItemResponseDTO>.Failure(
+                    new List<Error>
+                    {
+
+                    Error.NotFound(
+                    ErrorCodes.UserNotFound,
+                    "المستخدم غير موجود",
+                    "user not found"
+                )
+                    },
+                    "المستخدم غير موجود",
+                    "user not found",
+                    404
+                    );
+            }
+            if(owner.Address is null)
+            {
+                return Result<ItemResponseDTO>.Failure(
+                    new List<Error>
+                    {
+                    Error.Validation(ErrorCodes.IncompleteAddress,
+                    "عنوان المستخدم غير موجود",
+                    "address not found")},
+                    "عنوان المستخدم غير موجود","user address not found", 404);
+            }
+            if (owner.Address.Governorate is null)
+            {
+                return Result<ItemResponseDTO>.Failure(
+                    new List<Error>
+                    {
+                    Error.Validation(ErrorCodes.IncompleteAddress,
+                    "عنوان المستخدم ينقصه المحافظة",
+                    "address missing governorate")},
+                    "عنوان المستخدم ينقصه المحافظة", "user address missing governorate");
+            }
+
+
             // build entity
             var item = _mapper.Map<Item>(request);
+
             item.OwnerId = ownerId;
             item.Condition = condition;
             item.RentUnit = rentUnit.ToString();
@@ -114,10 +168,25 @@ namespace Ajar_Waffer.Services
 
                     item.Images.Add(new ItemImages
                     {
-                        Url = uploadResult.Data!.Url,
-                        PublicId = uploadResult.Data!.PublicId
+                        Url = uploadResult.Data!.Url!,
+                        PublicId = uploadResult.Data!.PublicId!
                     });
                 }
+            }
+            else
+            {
+                return Result<ItemResponseDTO>.Failure(
+                    new List<Error>
+                    {
+                Error.Validation(
+                    ErrorCodes.ValidationError,
+                    "يجب رفع صورة واحدة على الأقل للمنتج",
+                    "At least one image must be uploaded for the item"
+                )
+                    },
+                    "يجب رفع صورة واحدة على الأقل",
+                    "At least one image is required"
+                );
             }
 
             await _uow.GetRepository<Item, int>().AddAsync(item);
@@ -159,7 +228,19 @@ namespace Ajar_Waffer.Services
             );
         }
 
-        public async Task<Result<PaginatedResult<ItemResponseDTO>>> GetAllItemsAsync(ItemQueryParams p)
+        public async Task<Result<IEnumerable<CategoryResponseDTO>>> GetAllCategoriesAsync()
+        {
+            var categories = await _uow.GetRepository<Category, int>().GetAllAsync();
+            var data = _mapper.Map<IEnumerable<CategoryResponseDTO>>(categories);
+
+            return Result<IEnumerable<CategoryResponseDTO>>.Success(
+                data,
+                "تم احضار الفئات بنجاح",
+                "Categories fetched successfully"
+            );
+        }
+
+        public async Task<Result<PaginatedResult<ItemResponseDTO>>> GetAllItemsAsync(ItemQueryParams p , string? userId = null)
         {
             var spec = new ItemSpecifications(p);
             var countSpec = new ItemCountSpecification(p);    
@@ -169,10 +250,21 @@ namespace Ajar_Waffer.Services
             var count = await _uow.GetRepository<Item, int>().CountAsync(countSpec);
             var data = _mapper.Map<IEnumerable<ItemResponseDTO>>(items);
 
+            if (!string.IsNullOrEmpty(userId))
+            {
+                var favRepo = _uow.GetRepository<FavoriteItem, int>();
+                foreach (var dto in data)
+                {
+                    var favSpec = new FavoriteItemsSpecification(userId, dto.Id);
+                    var fav = await favRepo.GetByIdAsync(favSpec);
+                    dto.IsFavourite = fav is not null;
+                }
+            }
+
             return Result<PaginatedResult<ItemResponseDTO>>.Success(
-                new PaginatedResult<ItemResponseDTO>(p.PageIndex, p.PageSize, count, data),
-                "تم احضار المنتجات بنجاح",
-                "Items fetched successfully"
+            new PaginatedResult<ItemResponseDTO>(p.PageIndex, p.PageSize, count, data),
+            "تم احضار المنتجات بنجاح",
+            "Items fetched successfully"
             );
         }
 
@@ -364,8 +456,8 @@ namespace Ajar_Waffer.Services
 
                     item.Images.Add(new ItemImages
                     {
-                        Url = uploadResult.Data!.Url,
-                        PublicId = uploadResult.Data!.PublicId
+                        Url = uploadResult.Data!.Url!,
+                        PublicId = uploadResult.Data!.PublicId!
                     });
                 }
             }
@@ -375,5 +467,26 @@ namespace Ajar_Waffer.Services
 
             return await GetItemByIdAsync(item.Id);
         }
+
+
+        #region Average Rate Update
+        public async Task UpdateAverageRateAsync(int itemId)
+        {
+            var spec = new ReviewSpecification(itemId, 1, int.MaxValue);
+            var reviews = await _uow.GetRepository<Review, int>()
+                              .GetAllAsync(spec);
+
+            var item = await _uow.GetRepository<Item, int>()
+                           .GetByIdAsync(itemId);
+            if (item is null) return;
+
+            item.AverageRate = reviews.Any()
+                ? reviews.Average(r => r.Rate)
+                : 0;
+
+            _uow.GetRepository<Item, int>().Update(item);
+            await _uow.SaveChangesAsync();
+        }
+        #endregion
     }
 }

@@ -1,0 +1,314 @@
+﻿@page
+@model Ajar_Waffer.API.Pages.Admin.Products.DetailsModel
+@{
+    ViewData["Title"] = "Product Details";
+    ViewData["ActivePage"] = "Products";
+    Layout = "/Pages/Admin/Shared/_AdminLayout.cshtml";
+}
+
+@if (Model.ItemDetails is null)
+{
+    <div style="padding:60px;text-align:center;color:var(--text-muted);">
+        <span data-ar="المنتج غير موجود" data-en="Product not found">المنتج غير موجود</span>
+    </div>
+    return;
+}
+
+@{
+    var item = Model.ItemDetails;
+}
+
+<!-- Back Button -->
+<a href="/Admin/Products"
+   style="display:inline-flex;align-items:center;gap:6px;font-size:13px;
+          color:var(--text-secondary);text-decoration:none;margin-bottom:20px;">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6"/>
+    </svg>
+    <span data-ar="رجوع للمنتجات" data-en="Back to Products">رجوع للمنتجات</span>
+</a>
+
+<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:16px;">
+
+    <!-- ===== Left — الصور ===== -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+
+        <!-- الصورة الرئيسية -->
+        <div class="table-wrap" style="padding:0;overflow:hidden;background: #f8f9fa; display: flex; align-items: center; justify-content: center;">
+            @if (item.Images?.Any() == true)
+            {
+                <img id="main-img"
+                     src="@item.Images.First().Url"
+                     style="width:100%; height:350px; object-fit:contain; background:var(--bg-surface);" />
+                @* غيرت cover لـ contain عشان الصورة تظهر كاملة *@
+            }
+            else
+            {
+                <div style="width:100%;height:350px;background:var(--bg-hover);
+                            display:flex;align-items:center;justify-content:center;font-size:60px;">
+                    📦
+                </div>
+            }
+        </div>
+
+        <!-- باقي الصور (الصور المصغرة) -->
+        @if (item.Images?.Count > 1)
+        {
+            <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(70px, 1fr));gap:8px;">
+                @foreach (var img in item.Images)
+                {
+                    <div style="height:70px; background:#f8f9fa; border-radius:8px; overflow:hidden; border:2px solid transparent; transition:0.2s; cursor:pointer;"
+                         onmouseover="this.style.borderColor='#3b82f6'"
+                         onmouseout="this.style.borderColor='transparent'"
+                         onclick="document.getElementById('main-img').src='@img.Url'">
+
+                        <img src="@img.Url"
+                             style="width:100%; height:100%; object-fit:contain;" />
+                    </div>
+                }
+            </div>
+        }
+
+        <!-- باقي الكود (الزراير) كما هو... -->
+        <!-- Action Buttons -->
+        <div style="display:flex;gap:8px;">
+
+            <!-- تفعيل / تعطيل -->
+            <form method="post" asp-page-handler="ToggleAvailability" style="flex:1;">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@item.Id" />
+                <button type="submit"
+                        class="@(item.IsAvailable ? "btn-danger" : "btn-primary")"
+                        style="width:100%;padding:10px;">
+                    <span data-ar="@(item.IsAvailable ? "تعطيل المنتج" : "تفعيل المنتج")"
+                          data-en="@(item.IsAvailable ? "Disable Product" : "Enable Product")">
+                        @(item.IsAvailable ? "تعطيل المنتج" : "تفعيل المنتج")
+                    </span>
+                </button>
+            </form>
+
+            <!-- حذف -->
+            <form method="post" asp-page-handler="Delete" style="flex:1;"
+                  onsubmit="return confirm('هل أنت متأكد؟ سيتم حذف المنتج وجميع صوره نهائياً.')">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@item.Id" />
+                <button type="submit"
+                        style="width:100%;padding:10px;background:#fee2e2;color:#b91c1c;
+                               border:none;border-radius:8px;font-size:13px;cursor:pointer;">
+                    <span data-ar="حذف المنتج" data-en="Delete Product">حذف المنتج</span>
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- ===== Right — التفاصيل ===== -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+
+        <!-- معلومات المنتج -->
+        <div class="table-wrap" style="padding:0;overflow:hidden;">
+            <div style="padding:14px 20px;border-bottom:0.5px solid var(--border);
+                        display:flex;align-items:center;justify-content:space-between;">
+                <div class="section-title" style="margin:0;"
+                     data-ar="معلومات المنتج" data-en="Product Information">
+                    معلومات المنتج
+                </div>
+                <span class="pill @(item.IsAvailable ? "pill-on" : "pill-off")">
+                    <span data-ar="@(item.IsAvailable ? "متاح" : "غير متاح")"
+                          data-en="@(item.IsAvailable ? "Available" : "Unavailable")">
+                        @(item.IsAvailable ? "متاح" : "غير متاح")
+                    </span>
+                </span>
+            </div>
+
+            @{
+                var rows = new[]
+                {
+                    new { LabelAr="اسم المنتج",     LabelEn="Name",        Value=item.Name },
+                    new { LabelAr="الفئة",           LabelEn="Category",    Value=item.Category?.Name ?? "-" },
+                    new { LabelAr="السعر",           LabelEn="Price",       Value=$"{item.Price:N0} ج.م" },
+                    new { LabelAr="التأمين",         LabelEn="Insurance",   Value=$"{item.Insurance:N0} ج.م" },
+                    new { LabelAr="وحدة الإيجار",   LabelEn="Rent Unit",   Value=item.RentUnit ?? "-" },
+                    new { LabelAr="حالة المنتج",    LabelEn="Condition",   Value=item.Condition.ToString() },
+                    new { LabelAr="عدد الصور",       LabelEn="Images",      Value=$"{item.Images?.Count ?? 0}" },
+                    new { LabelAr="التقييم",          LabelEn="Rating",      Value= $"{item.AverageRate:N1} / 5" },
+                };
+            }
+
+            @foreach (var row in rows)
+            {
+                <div style="display:grid;grid-template-columns:1fr 2fr;padding:11px 20px;
+                            border-bottom:0.5px solid var(--border);">
+                    <span style="font-size:12px;color:var(--text-muted);">
+                        <span data-ar="@row.LabelAr" data-en="@row.LabelEn">@row.LabelAr</span>
+                    </span>
+                    <span style="font-size:13px;color:var(--text-primary);font-weight:500;">
+                        @row.Value
+                    </span>
+                </div>
+            }
+
+            <!-- الوصف -->
+            @if (!string.IsNullOrEmpty(item.Description))
+            {
+                <div style="padding:14px 20px;">
+                    <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;"
+                         data-ar="الوصف" data-en="Description">الوصف</div>
+                    <div style="font-size:13px;color:var(--text-primary);line-height:1.7;">
+                        @item.Description
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- معلومات صاحب المنتج -->
+        <div class="table-wrap" style="padding:0;overflow:hidden;">
+            <div style="padding:14px 20px;border-bottom:0.5px solid var(--border);">
+                <div class="section-title" style="margin:0;"
+                     data-ar="صاحب المنتج" data-en="Product Owner">
+                    صاحب المنتج
+                </div>
+            </div>
+
+            @if (item.Owner is not null)
+            {
+                var ownerInitials = $"{item.Owner.FirstName?[0]}{item.Owner.LastName?[0]}";
+
+                <div style="padding:16px 20px;display:flex;align-items:center;gap:12px;
+                            border-bottom:0.5px solid var(--border);">
+                    @if (!string.IsNullOrEmpty(item.Owner.ImageUrl))
+                    {
+                        <img src="@item.Owner.ImageUrl"
+                             style="width:44px;height:44px;border-radius:50%;object-fit:cover;" />
+                    }
+                    else
+                    {
+                        <div class="u-av av-blue"
+                             style="width:44px;height:44px;font-size:14px;">
+                            @ownerInitials
+                        </div>
+                    }
+                    <div>
+                        <div style="font-size:14px;font-weight:500;color:var(--text-primary);">
+                            @item.Owner.FirstName @item.Owner.LastName
+                        </div>
+                        <div style="font-size:12px;color:var(--text-muted);">
+                            @item.Owner.Email
+                        </div>
+                    </div>
+                    <a href="/Admin/Users/Details?id=@item.Owner.Id"
+                       class="btn-ghost"
+                       style="margin-right:auto;font-size:12px;text-decoration:none;padding:6px 14px;">
+                        <span data-ar="عرض الملف" data-en="View Profile">عرض الملف</span>
+                    </a>
+                </div>
+
+                
+                   
+                    var ownerRows = new[]
+                    {
+                        new { 
+                            LabelAr="رقم الهاتف",    
+                            LabelEn="Phone",    
+                            ValueAr = item.Owner.PhoneNumber ?? "-", 
+                            ValueEn = item.Owner.PhoneNumber ?? "-" 
+                        },
+                        new { 
+                            LabelAr="تاريخ التسجيل", 
+                            LabelEn="Joined",   
+                            ValueAr = item.Owner.CreatedAt.ToString("dd/MM/yyyy"), 
+                            ValueEn = item.Owner.CreatedAt.ToString("dd/MM/yyyy") 
+                        },
+                        new { 
+                            LabelAr="حالة الحساب",  
+                            LabelEn="Status",   
+                            ValueAr = item.Owner.IsActive ? "نشط" : "موقوف", 
+                            ValueEn = item.Owner.IsActive ? "Active" : "Inactive" 
+                        },
+                    };
+
+                @foreach (var row in ownerRows)
+                {
+                    <div style="display:grid;grid-template-columns:1fr 2fr;padding:10px 20px;
+                                border-bottom:0.5px solid var(--border);">
+                        <span style="font-size:12px;color:var(--text-muted);">
+                            <span data-ar="@row.LabelAr" data-en="@row.LabelEn">@row.LabelAr</span>
+                        </span>
+                        <span style="font-size:13px;color:var(--text-primary);font-weight:500;">
+                            <span data-ar="@row.ValueAr" data-en="@row.ValueEn">@row.ValueAr</span>
+                        </span>
+                    </div>
+                }
+            }
+        </div>
+        <div class="table-wrap" style="margin-top: 20px; padding: 0; overflow: hidden;">
+            <div style="padding:14px 20px; border-bottom:0.5px solid var(--border); display:flex; align-items:center; justify-content:space-between; background: var(--bg-card);">
+                <div class="section-title" style="margin:0;" data-ar="مراجعات المنتج" data-en="Product Reviews">
+                    مراجعات المنتج
+                </div>
+                <span style="font-size: 12px; color: var(--text-muted);">
+                    @item.Reviews?.Count() <span data-ar="مراجعة" data-en="Reviews">مراجعة</span>
+                </span>
+            </div>
+
+            @if (item.Reviews == null || !item.Reviews.Any())
+            {
+                <div style="padding: 40px; text-align: center; color: var(--text-muted);">
+                    <div style="font-size: 30px; margin-bottom: 10px;">💬</div>
+                    <span data-ar="لا توجد مراجعات لهذا المنتج حتى الآن" data-en="No reviews for this product yet">
+                        لا توجد مراجعات لهذا المنتج حتى الآن
+                    </span>
+                </div>
+            }
+            else
+            {
+                <div style="display: flex; flex-direction: column;">
+                    @foreach (var review in item.Reviews.OrderByDescending(r => r.CreateAt))
+                    {
+                        if (review.ReviewType != 1) continue;
+                        <div style="padding: 16px 20px; border-bottom: 0.5px solid var(--border); display: flex; gap: 15px;">
+                            <div style="flex-shrink: 0;">
+                                @if (!string.IsNullOrEmpty(review.Author?.ImageUrl))
+                                {
+                                    <img src="@review.Author.ImageUrl" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border: 1px solid var(--border);" />
+                                }
+                                else
+                                {
+                                    <div class="u-av av-blue" style="width:40px; height:40px; font-size:12px;">
+                                        @(review.Author?.FirstName?[0])@(review.Author?.LastName?[0])
+                                    </div>
+                                }
+                            </div>
+
+                            <div style="flex: 1;">
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;">
+                                    <div>
+                                        <span style="font-size: 13px; font-weight: 600; color: var(--text-primary);">
+                                            @review.Author?.FirstName @review.Author?.LastName
+                                        </span>
+                                        <span style="font-size: 11px; color: var(--text-muted); margin-right: 8px;">
+                                            @review.CreateAt.ToString("dd/MM/yyyy")
+                                        </span>
+                                    </div>
+
+                                    <div style="display: flex; align-items: center; gap: 2px; color: #f59e0b;">
+                                        <span style="font-size: 13px; font-weight: bold; color: var(--text-primary); margin-left: 4px;">@review.Rate.ToString("0.0")</span>
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                                            <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                                        </svg>
+                                    </div>
+                                </div>
+
+                                <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
+                                    @review.ReviewText
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+    </div>
+</div>

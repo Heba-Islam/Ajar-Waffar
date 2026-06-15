@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+Ajar&Waffer.API/appsettings.json
+Ajar&Waffer.API\Program.cs

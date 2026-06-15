@@ -12,7 +12,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Ajar&amp;Waffer.Domain\Ajar&amp;Waffer.Domain.csproj" />
+    <ProjectReference Include="..\Ajar&amp;Waffer.Persistence\Ajar&amp;Waffer.Persistence.csproj" />
     <ProjectReference Include="..\Ajar&amp;Waffer.Shared\Ajar&amp;Waffer.Shared.csproj" />
+
   </ItemGroup>
 
 </Project>

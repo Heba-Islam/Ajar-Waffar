@@ -15,12 +15,20 @@ namespace Ajar_Waffer.Domain.Entities.ReviewModule
         [Column(TypeName = "decimal(8,2)")]
         public decimal Rate { get; set;}
         public DateTime CreateAt { get; set; }
+        public int ReviewType { get; set; }
 
         #region Navigation Properties
         public Item Item { get; set; } = default!;
         public int ItemId { get; set; }
+
+
         public ApplicationUser Author { get; set; } = default!;
         public string AuthorId { get; set; } = default!;
+
+
+
+        public string? ReviewedUserId { get; set; }
+        public ApplicationUser? ReviewedUser { get; set; }
         #endregion
     }
 }

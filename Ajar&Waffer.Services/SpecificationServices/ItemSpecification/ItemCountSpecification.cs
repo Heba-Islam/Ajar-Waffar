@@ -17,7 +17,8 @@ namespace Ajar_Waffer.Services.SpecificationServices.ItemSpecification
                 (!p.CategoryId.HasValue || i.CategoryId == p.CategoryId) &&
                 (!p.IsAvailable.HasValue || i.IsAvailable == p.IsAvailable) &&
                 (string.IsNullOrEmpty(p.Condition) || i.Condition == Enum.Parse<ItemCondition>(p.Condition)) &&
-                (string.IsNullOrEmpty(p.OwnerId) || i.OwnerId == p.OwnerId)
+                (string.IsNullOrEmpty(p.OwnerId) || i.OwnerId == p.OwnerId) &&
+              (string.IsNullOrEmpty(p.Governorate) || (i.Owner.Address != null && i.Owner.Address.Governorate == p.Governorate))
             )
         {
         }

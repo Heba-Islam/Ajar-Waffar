@@ -7,17 +7,18 @@ using System.Threading.Tasks;
 
 namespace Ajar_Waffer.Shared.DTOs.ItemDTOs
 {
-    public record AddItemDTO(
-       string Name,
-       string Description,
-       decimal Price,
-       decimal Insurance,
-       string Condition,
-       string RentUnit,
-       string CategoryName,
-       IEnumerable<IFormFile>? Images,
-       string? City,
-        bool IsAvailable
+    public record AddItemDTO
+    {
+        public string Name { get; init; } = null!;
+        public string? OwnerId { get; init; }
+        public string Description { get; init; } = null!;
+        public decimal Price { get; init; }
+        public decimal Insurance { get; init; }
+        public string Condition { get; init; } = null!;
+        public string RentUnit { get; init; } = null!;
+        public string CategoryName { get; init; } = null!;
+        public IEnumerable<IFormFile>? Images { get; init; }
+        public bool IsAvailable { get; init; }
 
-    );
+    }
 }

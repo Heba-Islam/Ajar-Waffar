@@ -34,5 +34,7 @@ namespace Ajar_Waffer.Persistence.Repositories
 
         public async Task<int> SaveChangesAsync() => await _dbContext.SaveChangesAsync();
 
+        public Task<int> SaveChangesAsync(CancellationToken cancellationToken)
+        => _dbContext.SaveChangesAsync(cancellationToken);
     }
 }

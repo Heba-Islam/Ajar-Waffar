@@ -16,6 +16,7 @@ namespace Ajar_Waffer.Shared.DTOs.IdentityDTOs
         public string FullName => $"{FirstName} {LastName}";
         public string Email { get; set; } = default!;
         public string? PhoneNumber { get; set; }
+        public decimal AverageRate { get; set; }
         public string? City { get; set; }
         public string? street { get; set; }
         public string? Governorate { get; set; }

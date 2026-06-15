@@ -49,8 +49,22 @@ namespace Ajar_Waffer.Presentation.Controllers
             if (result.IsSuccess)
                 return Redirect("/pages/email-verified.html");
 
-            return Redirect("/pages/verification-failed.html");
+            return Redirect($"/pages/verification-failed.html?email={Uri.EscapeDataString(email)}");
         }
+
+        [HttpPost("resend-verification")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ResendVerification([FromBody] ResendVerificationRequest request)
+        {
+            var result = await _authenticationService.ResendVerificationEmailAsync(request.Email);
+
+            if(result.IsSuccess)
+                return Redirect("/pages/email-verified.html");
+            
+            return Redirect($"/pages/verification-failed.html?email={Uri.EscapeDataString(request.Email)}");
+        }
+
+        public record ResendVerificationRequest(string Email);
 
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginDTO loginDTO)
@@ -108,5 +122,31 @@ namespace Ajar_Waffer.Presentation.Controllers
             var result = await _authenticationService.UpdateUserAysnc(userId, updateUserDTO);
             return HandleResult(result);
         }
+
+        [Authorize]
+        [HttpGet("GetAllUsers")]
+        public async Task<IActionResult> GetAllUsers()
+        {
+            var result = await _authenticationService.GetAllUsersAsync();
+            return HandleResult(result);
+        }
+
+        [Authorize]
+        [HttpGet("GetUserById/{userId}")]
+        public async Task<IActionResult> GetUserById(string userId)
+        {
+            var result = await _authenticationService.GetUserByIdAsync(userId);
+            return HandleResult(result);
+        }
+
+        [Authorize]
+        [HttpDelete("delete-profile-image")]
+        public async Task<IActionResult> DeleteProfileImage()
+        {
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)!.Value;
+            var result = await _authenticationService.DeleteProfileImageAsync(userId);
+            return HandleResult(result);
+        }
+
     }
 }

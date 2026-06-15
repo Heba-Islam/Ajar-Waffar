@@ -7,11 +7,20 @@ using System.Threading.Tasks;
 
 namespace Ajar_Waffer.Domain.Entities.ChatModule
 {
-    public class Message
+    public class Message: BaseEntity<int>
     {
-        public int Id { get; set; }
-        public string Content { get; set; } = string.Empty;
+
         public MessageType Type { get; set; } = MessageType.Text;
+        public string? Content { get; set; } 
+
+        // Location
+        public double? Latitude { get; set; }
+        public double? Longitude { get; set; }
+        public string? Address { get; set; }
+
+        // Image
+        public string? ImageUrl { get; set; }
+
         public DateTime SentAt { get; set; } = DateTime.UtcNow;
         public bool IsRead { get; set; } = false;
 

@@ -9,10 +9,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Ajar&amp;Waffer.Domain\Ajar&amp;Waffer.Domain.csproj" />
-    <ProjectReference Include="..\Ajar&amp;Waffer.Services\Ajar&amp;Waffer.Services.csproj" />
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="FirebaseAdmin" Version="3.5.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.25" />
     <PackageReference Include="StackExchange.Redis" Version="2.12.8" />
   </ItemGroup>

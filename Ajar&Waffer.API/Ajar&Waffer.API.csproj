@@ -9,6 +9,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Hangfire" Version="1.8.23" />
+    <PackageReference Include="Hangfire.SqlServer" Version="1.8.23" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.25">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -19,6 +21,8 @@
   <ItemGroup>
     <ProjectReference Include="..\Ajar&amp;Waffer.Persistence\Ajar&amp;Waffer.Persistence.csproj" />
     <ProjectReference Include="..\Ajar&amp;Waffer.Presentation\Ajar&amp;Waffer.Presentation.csproj" />
+    <ProjectReference Include="..\Ajar&amp;Waffer.Services\Ajar&amp;Waffer.Services.csproj" />
+    <ProjectReference Include="..\Ajar&amp;Waffer.Shared\Ajar&amp;Waffer.Shared.csproj" />
   </ItemGroup>
 
   <ItemGroup>

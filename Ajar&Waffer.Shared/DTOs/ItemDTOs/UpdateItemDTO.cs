@@ -8,16 +8,16 @@ using System.Threading.Tasks;
 namespace Ajar_Waffer.Shared.DTOs.ItemDTOs
 {
     public record UpdateItemDTO
-    (
-         string? Name,
-    string? Description,
-    decimal? Price,
-    decimal? Insurance,
-    string? Condition,
-    string? RentUnit,
-    string? CategoryName,
-    IEnumerable<IFormFile>? Images,
-    string? City,
-    bool? IsAvailable
-    );
+    {
+        public string? Name { get; init; }
+        public string? Description { get; init; }
+        public decimal? Price { get; init; }
+        public decimal? Insurance { get; init; }
+        public string? Condition { get; init; }
+        public string? RentUnit { get; init; }
+        public string? CategoryName { get; init; }
+        public IEnumerable<IFormFile>? Images { get; init; }
+        public string? City { get; init; }
+        public bool? IsAvailable { get; init; }
+    }
 }

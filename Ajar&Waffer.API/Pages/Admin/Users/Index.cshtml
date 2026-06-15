@@ -1,12 +1,11 @@
 ﻿@page
 @model Ajar_Waffer.API.Pages.Admin.Users.IndexModel
 @{
-    ViewData["Title"] = "المستخدمين";
+    ViewData["Title"] = "Users";
     ViewData["ActivePage"] = "Users";
     Layout = "/Pages/Admin/Shared/_AdminLayout.cshtml";
 }
 
-<!-- Header Row -->
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
     <div class="page-tabs">
         <button class="page-tab @(Model.Filter == "all" ? "active" : "")" onclick="location.href='?filter=all'">
@@ -32,24 +31,26 @@
         <input type="text"
                name="search"
                value="@Model.Search"
+               data-ar="بحث بالاسم أو الإيميل..."
+               data-en="Search by name or email..."
                placeholder="بحث بالاسم أو الإيميل..."
                style="padding:7px 12px;border-radius:8px;border:0.5px solid var(--border);
-                      background:var(--bg-surface);color:var(--text-primary);font-size:13px;
-                      width:220px;outline:none;" />
+                  background:var(--bg-surface);color:var(--text-primary);font-size:13px;
+                  width:220px;outline:none;" />
         <button type="submit" class="btn-primary">
             <span data-ar="بحث" data-en="Search">بحث</span>
         </button>
     </form>
 </div>
 
-<!-- Table -->
 <div class="table-wrap">
-    <div class="th-row" style="grid-template-columns: 2.5fr 2fr 1fr 1fr 1fr;">
+    <div class="th-row" style="grid-template-columns: 2fr 1.5fr 1.2fr 1fr 1fr 0.8fr;">
         <span data-ar="المستخدم" data-en="User">المستخدم</span>
         <span data-ar="البريد" data-en="Email">البريد</span>
-        <span data-ar="التفعيل" data-en="Verified">التفعيل</span>
+        <span data-ar="التقييم" data-en="Rating">التقييم</span>
+        <span data-ar="التوثيق" data-en="Verified">التوثيق</span>
         <span data-ar="الحالة" data-en="Status">الحالة</span>
-        <span data-ar="إجراءات" data-en="Actions">إجراءات</span>
+        <span data-ar="إجراء" data-en="Action" style="text-align:center;">إجراء</span>
     </div>
 
     @if (!Model.Users.Any())
@@ -65,68 +66,75 @@
         var avColors = new[] { "av-blue", "av-green", "av-amber", "av-pink" };
         var avColor = avColors[Math.Abs(user.Email!.GetHashCode()) % avColors.Length];
 
-        <div class="td-row" style="grid-template-columns: 2.5fr 2fr 1fr 1fr 1fr;">
+        <div class="td-row" style="grid-template-columns: 2fr 1.5fr 1.2fr 1fr 1fr 0.8fr; align-items:center;">
 
             <div style="display:flex;align-items:center;gap:10px;">
                 @if (!string.IsNullOrEmpty(user.ImageUrl))
                 {
-                    <!-- ✅ ImageUrl مش ProfileImageUrl -->
-                    <img src="@user.ImageUrl"
-                         style="width:30px;height:30px;border-radius:50%;object-fit:cover;" />
+                    <img src="@user.ImageUrl" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" />
                 }
                 else
                 {
-                    <div class="u-av @avColor">@initials</div>
+                    <div class="u-av @avColor" style="width:32px;height:32px;font-size:11px;">@initials</div>
                 }
-                <div>
-                    <div style="font-size:13px;">@user.FirstName @user.LastName</div>
-                    <div style="font-size:11px;color:var(--text-muted);">
-                        @user.CreatedAt.ToString("dd/MM/yyyy")
-                    </div>
+                <div style="overflow:hidden">
+                    <div style="font-size:13px; font-weight:500; white-space:nowrap; text-overflow:ellipsis; overflow:hidden;">@user.FirstName @user.LastName</div>
+                    <div style="font-size:10px;color:var(--text-muted);">@user.CreatedAt.ToString("dd/MM/yyyy")</div>
                 </div>
             </div>
 
-            <span class="td-email">@user.Email</span>
+            <span class="td-email" style="font-size:12px; color:var(--text-secondary);">@user.Email</span>
 
-            <!-- ✅ IsEmailConfirmed مش IsEmailVerified -->
-            <span class="pill @(user.IsEmailConfirmed ? "pill-on" : "pill-off")">
-                <span data-ar="@(user.IsEmailConfirmed ? "مفعّل" : "غير مفعّل")"
-                      data-en="@(user.IsEmailConfirmed ? "Verified" : "Unverified")">
-                    @(user.IsEmailConfirmed ? "مفعّل" : "غير مفعّل")
-                </span>
-            </span>
+            <div style="display:flex; align-items:center; gap:3px; color:#ffc107; font-size:11px;">
+                @for (int i = 1; i <= 5; i++)
+                {
+                    if (i <= (int)user.AverageRate)
+                    {
+                        <i class="fas fa-star"></i>
+                    }
+                    else if (i == (int)user.AverageRate + 1 && (user.AverageRate % 1) >=(decimal) 0.5)
+                    {
 
-            <span class="pill @(user.IsActive ? "pill-on" : "pill-off")">
+                        <i class="fas fa-star-half-alt"></i>
+                    }
+                    else
+                    {
+
+                        <i class="far fa-star" style="opacity:0.3;"></i>
+                    }
+                }
+                <span style="color:var(--text-muted); font-size:10px; margin-left:4px;">(@user.AverageRate.ToString("0.0"))</span>
+            </div>
+
+            <div>
+                @if (user.IsEmailConfirmed)
+                {
+                    <i class="fas fa-check-circle" style="color:#22c55e; font-size:15px;" title="Verified"></i>
+                }
+                else
+                {
+                    <i class="far fa-circle" style="color:var(--border); font-size:15px;" title="Pending"></i>
+                }
+            </div>
+
+            <span class="pill @(user.IsActive ? "pill-on" : "pill-off")" style="padding:2px 8px; font-size:10px; width:fit-content;">
                 <span data-ar="@(user.IsActive ? "نشط" : "موقوف")"
                       data-en="@(user.IsActive ? "Active" : "Inactive")">
                     @(user.IsActive ? "نشط" : "موقوف")
                 </span>
             </span>
 
-            <div style="display:flex;gap:6px;align-items:center;">
+            <div style="text-align:center;">
                 <a href="/Admin/Users/Details?id=@user.Id"
-                   style="font-size:12px;color:var(--accent);text-decoration:none;
-              padding:3px 8px;border:0.5px solid var(--border);border-radius:6px;">
+                   style="text-decoration:none; color:var(--accent); font-size:12px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:4px;">
+                    <i class="far fa-eye"></i>
                     <span data-ar="عرض" data-en="View">عرض</span>
                 </a>
-                <form method="post" asp-page-handler="ToggleStatus" style="display:inline;">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="userId" value="@user.Id" />
-                    <button type="submit"
-                            class="@(user.IsActive ? "btn-danger" : "btn-primary")"
-                            style="font-size:11px;padding:3px 8px;">
-                        <span data-ar="@(user.IsActive ? "تعطيل" : "تفعيل")"
-                              data-en="@(user.IsActive ? "Disable" : "Enable")">
-                            @(user.IsActive ? "تعطيل" : "تفعيل")
-                        </span>
-                    </button>
-                </form>
             </div>
         </div>
     }
 </div>
 
-<!-- Pagination -->
 @if (Model.TotalPages > 1)
 {
     <div style="display:flex;justify-content:center;gap:6px;margin-top:16px;">
@@ -134,7 +142,7 @@
         {
             <a href="?filter=@Model.Filter&search=@Model.Search&page=@i"
                style="padding:6px 12px;border-radius:6px;font-size:12px;text-decoration:none;
-                              background:@(i == Model.CurrentPage ? "#1d4ed8" : "var(--bg-surface)");
+                              background:@(i == Model.CurrentPage ? "var(--accent)" : "var(--bg-surface)");
                               color:@(i == Model.CurrentPage ? "#fff" : "var(--text-secondary)");
                               border:0.5px solid var(--border);">
                 @i

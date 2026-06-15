@@ -25,6 +25,12 @@ namespace Ajar_Waffer.Persistence
                         (current, include) => current.Include(include));
                 }
 
+                if (spec.IncludeStrings != null && spec.IncludeStrings.Any())
+                {
+                    query = spec.IncludeStrings.Aggregate(query,
+                        (current, include) => current.Include(include));
+                }
+
 
                 if (spec.OrderBy is not null)
                     query = query.OrderBy(spec.OrderBy);
