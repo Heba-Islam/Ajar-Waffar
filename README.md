@@ -113,11 +113,8 @@ The backend follows a clean layered architecture including:
 
 # 🚀 Future Improvements
 
-* Real-time chat system
 * Online payment integration
 * AI-based recommendation system
-* Push notifications
-* Ratings & reviews
 * Location-based rental suggestions
 
 ---
