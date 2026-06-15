@@ -363,3 +363,4 @@ MigrationBackup/
 FodyWeavers.xsd
 
 Ajar&Waffer.API/appsettings.json
+Ajar&Waffer.API\Program.cs
