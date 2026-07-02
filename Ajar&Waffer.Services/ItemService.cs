@@ -4,6 +4,7 @@ using Ajar_Waffer.Domain.Entities.ItemModule.Enums;
 using Ajar_Waffer.Domain.Entities.ReviewModule;
 using Ajar_Waffer.Domain.Interfaces;
 using Ajar_Waffer.Persistence.Data.DbContexts;
+using Ajar_Waffer.Services.AIServices;
 using Ajar_Waffer.Services.SpecificationServices.FavoriteItemSpecification;
 using Ajar_Waffer.Services.SpecificationServices.ItemSpecification;
 using Ajar_Waffer.Services.SpecificationServices.ReviewSpecifications;
@@ -30,15 +31,15 @@ namespace Ajar_Waffer.Services
         private readonly IUnitOfWork _uow;
         private readonly IFileStorageService _fileStorageService;
         private readonly Ajar_WafferDbContext _context;
+        private readonly IGeminiClient _geminiClient;
 
-
-        public ItemService(IMapper mapper , IUnitOfWork unitOfWork , IFileStorageService fileStorageService , Ajar_WafferDbContext context)
+        public ItemService(IMapper mapper , IUnitOfWork unitOfWork , IFileStorageService fileStorageService , Ajar_WafferDbContext context, IGeminiClient geminiClient)
         {
             _mapper = mapper;
             _uow = unitOfWork;
             _fileStorageService = fileStorageService;
             _context = context;
-
+            _geminiClient = geminiClient;
         }
         public async Task<Result<ItemResponseDTO>> AddItemAsync(AddItemDTO request, string ownerId)
         {
@@ -486,6 +487,107 @@ namespace Ajar_Waffer.Services
 
             _uow.GetRepository<Item, int>().Update(item);
             await _uow.SaveChangesAsync();
+        }
+
+
+        #endregion
+
+        #region Ai Price suggesstion
+        public async Task<Result<PriceSuggestionResponseDTO>> SuggestPriceAsync(SuggestPriceRequestDTO request)
+        {
+            var mappedCondition = ArabicMapper.MapCondition(request.Condition);
+            var mappedRentUnit = ArabicMapper.MapRentUnit(request.RentUnit);
+            var mappedCategory = ArabicMapper.MapCategory(request.CategoryName);
+
+            if (!Enum.TryParse<ItemCondition>(mappedCondition, out var condition) ||
+                !Enum.TryParse<RentUnit>(mappedRentUnit, out var rentUnit))
+            {
+                return Result<PriceSuggestionResponseDTO>.Failure(
+                 new List<Error> { Error.Validation(ErrorCodes.ValidationError, "بيانات غير صحيحة", "Invalid condition or rent unit") },
+                 "بيانات غير صحيحة", "Invalid input");
+            }
+
+            var categorySpec = new CategoryByNameSpecification(mappedCategory);
+            var category = await _uow.GetRepository<Category, int>().GetByIdAsync(categorySpec);
+            if (category is null){
+                return Result<PriceSuggestionResponseDTO>.Failure(
+                    new List<Error> { Error.NotFound(ErrorCodes.CategoryNotFound, "الفئة غير موجودة", "Category not found") },
+                    "الفئة غير موجودة", "Category not found", 404);
+            }
+
+            var repo = _uow.GetRepository<Item, int>();
+
+            var strictSpec = new ComparableItemsSpecification(category.Id, condition);
+            var strictMatches = await repo.GetAllAsync(strictSpec);
+            var dailyPrices = strictMatches.Select(i => PriceNormalizationHelper.ToDailyPrice(i.Price, Enum.Parse<RentUnit>(i.RentUnit))).ToList();
+            bool conditionMatched = true;
+
+            if (dailyPrices.Count < 3)
+            {
+                var widenedSpec = new ComparableItemsSpecification(category.Id);
+                var widenedMatches = await repo.GetAllAsync(widenedSpec);
+                dailyPrices = widenedMatches.Select(i => PriceNormalizationHelper.ToDailyPrice(i.Price, Enum.Parse<RentUnit>(i.RentUnit))).ToList();
+                conditionMatched = false;
+            }
+            if (dailyPrices.Count == 0)
+            {
+                return Result<PriceSuggestionResponseDTO>.Success(
+                    new PriceSuggestionResponseDTO
+                    {
+                        SuggestedPrice = null,
+                        IsAiEnhanced = false,
+                        ConditionMatched = false,
+                        SampleSize = 0,
+                        MessageAr = "لا توجد بيانات كافية في هذه الفئة بعد، حدد سعرك الخاص",
+                        MessageEn = "Not enough listings yet in this category — set your own price"
+                    },
+                    "لا توجد بيانات كافية", "Insufficient data");
+            }
+            var min = dailyPrices.Min();
+            var max = dailyPrices.Max();
+            var avg = dailyPrices.Average();
+
+            decimal? suggestedDaily = avg;
+            bool isAiEnhanced = false;
+
+            if (dailyPrices.Count >= 3)
+            {
+                var prompt = BuildGeminiPrompt(mappedCategory, mappedCondition, conditionMatched, min, max, avg, dailyPrices.Count);
+                var aiResponse = await _geminiClient.GenerateAsync(prompt);
+                Console.WriteLine($"[DEBUG] SampleSize={dailyPrices.Count}, RawGeminiResponse='{aiResponse}'");
+                if (decimal.TryParse(aiResponse?.Trim(), out var aiSuggested))
+                {
+                    suggestedDaily = aiSuggested;
+                    isAiEnhanced = true;
+                }
+            }
+            var finalSuggested = PriceNormalizationHelper.FromDailyPrice(suggestedDaily!.Value, rentUnit);
+
+            return Result<PriceSuggestionResponseDTO>.Success(
+                new PriceSuggestionResponseDTO
+                {
+                    SuggestedPrice = Math.Round(finalSuggested, 2),
+                    MinPrice = Math.Round(PriceNormalizationHelper.FromDailyPrice(min, rentUnit), 2),
+                    MaxPrice = Math.Round(PriceNormalizationHelper.FromDailyPrice(max, rentUnit), 2),
+                    AveragePrice = Math.Round(PriceNormalizationHelper.FromDailyPrice(avg, rentUnit), 2),
+                    IsAiEnhanced = isAiEnhanced,
+                    ConditionMatched = conditionMatched,
+                    SampleSize = dailyPrices.Count,
+                    MessageAr = isAiEnhanced ? "تم اقتراح السعر بناءً على الذكاء الاصطناعي" : "تم اقتراح السعر بناءً على البيانات المتاحة",
+                    MessageEn = isAiEnhanced ? "AI-enhanced price suggestion" : "Statistics-based price suggestion"
+                },
+                "تم اقتراح السعر بنجاح", "Price suggested successfully");
+        }
+
+        private string BuildGeminiPrompt(string category, string condition, bool conditionMatched, decimal min, decimal max, decimal avg, int sampleSize)
+        {
+            return $@"You are helping suggest a fair daily rental price in EGP for a peer-to-peer rental marketplace in Egypt.Category: {category}
+            Item condition: {condition}
+            {(conditionMatched ? "" : "Note: comparable items below span multiple conditions, not just this one.")}
+            Existing comparable rental prices (per day, EGP), based on {sampleSize} similar listings:
+            Min: {min:F2}, Max: {max:F2}, Average: {avg:F2}
+            Suggest a single fair daily price for this item, adjusting for its condition relative to the comparables.
+            Respond with ONLY a number (e.g. 45.00), no currency symbol, no explanation, no extra text.";
         }
         #endregion
     }

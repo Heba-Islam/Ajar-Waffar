@@ -119,6 +119,13 @@ namespace Ajar_Waffer.Presentation.Controllers
             var result = await _itemService.GetAllCategoriesAsync();
             return StatusCode(result.StatusCode, result);
         }
+
+        [HttpGet("suggest-price")]
+        public async Task<IActionResult> SuggestPrice([FromQuery] SuggestPriceRequestDTO request)
+        {
+            var result = await _itemService.SuggestPriceAsync(request);
+            return result.IsSuccess ? Ok(result) : StatusCode(result.StatusCode, result);
+        }
     }
 }
 
