@@ -21,8 +21,8 @@ namespace Ajar_Waffer.ServicesAbstraction
         Task<Result<PaginatedResult<ItemResponseDTO>>> GetMyListingsAsync(ItemQueryParams p, string ownerId);
         Task<Result<IEnumerable<CategoryResponseDTO>>> GetAllCategoriesAsync();
 
-        // This method is used to update the average rate of an item based on its reviews.
         Task UpdateAverageRateAsync(int itemId);
 
+        Task<Result<PriceSuggestionResponseDTO>> SuggestPriceAsync(SuggestPriceRequestDTO request);
     }
 }
